@@ -171,6 +171,9 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 .modal.wide{width:min(960px,100%);}
 /* ---------- Scanner ---------- */
 #scan-reader{width:100%;max-width:460px;margin:0 auto;border-radius:16px;overflow:hidden;background:#0c130e;aspect-ratio:1/1;}
+/* while the camera runs the box follows the video, so the white frame stays centred on what is really decoded */
+#scan-reader.live{aspect-ratio:auto;}
+#scan-reader video{display:block;}
 .scan-result{border-radius:18px;padding:22px;text-align:center;color:#fff;margin-top:14px;transition:.15s;min-height:120px;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere;}
 .scan-result .big{font-size:1.5rem;font-weight:800;letter-spacing:.02em;}
 .scan-result .nm{font-size:1.15rem;font-weight:700;margin-top:6px;}
@@ -933,12 +936,14 @@ async function startScanner(){
   if(!window.Html5Qrcode){ toast('Scanner library still loading…'); return; }
   html5Qr=new Html5Qrcode('scan-reader',{verbose:false});
   try{
-    await html5Qr.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},
+    await html5Qr.start({facingMode:'environment'},{fps:10,aspectRatio:1,qrbox:scanBoxSize},
       onScan, ()=>{});
-    scanRunning=true; $('#scan-start').disabled=true;
+    scanRunning=true; $('#scan-start').disabled=true; $('#scan-reader').classList.add('live');
   }catch(e){ toast('Camera unavailable — use Manual ID.'); showScanResult('idle','Camera unavailable','Use the Manual ID button.'); }
 }
-async function stopScanner(){ if(html5Qr&&scanRunning){ try{await html5Qr.stop();}catch(e){} try{html5Qr.clear();}catch(e){} } scanRunning=false; const b=$('#scan-start'); if(b)b.disabled=false; }
+// Square white frame filling most of the camera area, whatever the camera's shape.
+function scanBoxSize(w,h){ const s=Math.max(50,Math.floor(Math.min(w,h)*0.88)); return {width:s,height:s}; }
+async function stopScanner(){ if(html5Qr&&scanRunning){ try{await html5Qr.stop();}catch(e){} try{html5Qr.clear();}catch(e){} } scanRunning=false; const r=$('#scan-reader'); if(r)r.classList.remove('live'); const b=$('#scan-start'); if(b)b.disabled=false; }
 function onScan(text){
   const now=Date.now();
   if(text===lastToken && now-lastAt<3000) return; // anti-replay debounce
