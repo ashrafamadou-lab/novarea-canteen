@@ -237,7 +237,8 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
       <img class="brand-logo" src="assets/logo-novarea.png" alt="Novarea">
       <div class="brand-sub">Canteen Access</div>
     </div>
-    <div id="login-msg" class="small" style="min-height:18px;"></div>
+    <div id="login-msg" class="small" style="min-height:18px;" role="status"></div>
+    <div id="li-form">
     <label>Username</label>
     <input id="li-user" autocomplete="username" placeholder="e.g. admin">
     <label>Password</label>
@@ -249,6 +250,25 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
       <span class="link-btn" id="li-forgot" onclick="forgotPassword()">Forgot password?</span>
     </div>
     <button style="width:100%;margin-top:16px;" onclick="doLogin()">Sign in</button>
+    </div>
+    <!-- shown after following the password reset link -->
+    <div id="rp-form" style="display:none;">
+      <p class="small" style="font-weight:700;text-align:center;margin:0 0 8px;">Choose a new password</p>
+      <label for="rp-pass">New password</label>
+      <div class="pass-wrap">
+        <input id="rp-pass" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+        <button type="button" class="pass-eye" id="rp-eye" onclick="togglePass('rp-pass','rp-eye')" title="Show / hide password" aria-label="Show / hide password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <label for="rp-pass2">Confirm password</label>
+      <div class="pass-wrap">
+        <input id="rp-pass2" type="password" autocomplete="new-password" placeholder="Type it again">
+        <button type="button" class="pass-eye" id="rp-eye2" onclick="togglePass('rp-pass2','rp-eye2')" title="Show / hide password" aria-label="Show / hide password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <button style="width:100%;margin-top:16px;" id="rp-save" onclick="saveNewPassword()">Save new password</button>
+      <div style="text-align:center;margin-top:10px;">
+        <span class="link-btn" onclick="cancelRecovery()">Cancel</span>
+      </div>
+    </div>
     <div class="login-foot">
       <span class="lang-toggle">
         <button class="lang-btn" data-lang="fr" onclick="setLang('fr')">FR</button>
@@ -307,6 +327,8 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 const CC = window.CanteenCore;
 const CLOUD = !!(window.SUPABASE_URL && window.SUPABASE_ANON_KEY);
 let SB = null;
+// Read the auth redirect parameters before supabase-js consumes and clears the URL hash.
+const AUTH_HASH = new URLSearchParams(location.hash.replace(/^#/,''));
 
 /* ---------- tiny helpers ---------- */
 const $ = (s,r=document)=>r.querySelector(s);
@@ -333,6 +355,13 @@ const I18N = { fr: {
   'Enter your email in the Username field first.':"Saisissez d'abord votre e-mail dans le champ Nom d'utilisateur.",
   'Reset email sent — check your inbox (and spam).':'E-mail de réinitialisation envoyé — vérifiez votre boîte (et les spams).',
   'Password reset is available in cloud mode only.':"La réinitialisation n'est disponible qu'en mode cloud.",
+  'Choose a new password':'Choisissez un nouveau mot de passe','New password':'Nouveau mot de passe',
+  'Confirm password':'Confirmez le mot de passe','At least 8 characters':'Au moins 8 caractères',
+  'Type it again':'Saisissez-le à nouveau','Save new password':'Enregistrer le mot de passe',
+  'Password must be at least 8 characters.':'Le mot de passe doit contenir au moins 8 caractères.',
+  'The two passwords do not match.':'Les deux mots de passe ne correspondent pas.',
+  'Password updated — sign in with your new password.':'Mot de passe modifié — connectez-vous avec le nouveau.',
+  'This reset link is invalid or has expired — request a new one.':'Ce lien de réinitialisation est invalide ou expiré — demandez-en un nouveau.',
   'Local mode — data stays in this browser. Demo: admin / admin123':'Mode local — les données restent dans ce navigateur. Démo : admin / admin123',
   'Cloud mode (multi-device, server-enforced).':'Mode cloud (multi-postes, contrôlé par le serveur).',
   '⬇ Install app':"⬇ Installer l'app",'⎋ Sign out':'⎋ Se déconnecter','☰':'☰',
@@ -437,6 +466,9 @@ const I18N = { fr: {
   'Provider name':'Nom du prestataire'
 } };
 const PATTERNS = [
+  [/^Sign-in failed: (.+)$/, m=>`Échec de la connexion : ${m[1]}`],
+  [/^Could not send reset email: (.+)$/, m=>`Envoi de l'e-mail impossible : ${m[1]}`],
+  [/^Could not update password: (.+)$/, m=>`Modification impossible : ${m[1]}`],
   [/^Meals served \((.+)\)$/, m=>`Repas servis (${m[1]})`],
   [/^Generate (\d+) missing$/, m=>`Générer ${m[1]} manquant(s)`],
   [/^Reason: (.+)$/, m=>`Motif : ${I18N.fr[m[1]]||m[1]}`],
@@ -583,8 +615,22 @@ async function boot(){
   updateConn();
   window.addEventListener('online',updateConn); window.addEventListener('offline',updateConn);
   if(!CLOUD){ await seedIfEmpty(); }
-  // restore session
+  // password reset link: ask for the new password before opening the app
   if(CLOUD && SB){
+    if(AUTH_HASH.get('type')==='recovery') setRecovery(true);
+    SB.auth.onAuthStateChange(ev=>{ if(ev==='PASSWORD_RECOVERY' && !SESSION){ setRecovery(true); showRecovery(); } });
+  }
+  // restore session
+  if(CLOUD && SB && (inRecovery() || AUTH_HASH.get('error_description'))){
+    let session=null;
+    try{ session=(await SB.auth.getSession()).data.session; }catch(e){}
+    if(inRecovery() && session){ showRecovery(); }
+    else{
+      setRecovery(false); showLoginForm(); showLogin();
+      loginMsg('This reset link is invalid or has expired — request a new one.');
+      history.replaceState(null,'',location.pathname+location.search);
+    }
+  } else if(CLOUD && SB){
     // Cloud: rely on Supabase's own persisted session (survives PWA relaunch),
     // not sessionStorage. Re-derive the app SESSION from it and reload cloud data.
     try{
@@ -610,6 +656,7 @@ async function boot(){
   // install prompt
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._deferredPrompt=e;$('#installBtn').style.display='';});
   $('#li-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  $$('#rp-pass,#rp-pass2').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')saveNewPassword();}));
 }
 function updateConn(){
   const online=navigator.onLine;
@@ -672,8 +719,43 @@ function issueBadgeLocal(employeeId){
 /* ===================================================================
    AUTH
    =================================================================== */
-function loginMsg(text, ok){ const el=$('#login-msg'); if(!el)return; el.textContent=text||''; el.style.color = ok ? 'var(--green-dark)' : 'var(--danger)'; }
-function togglePass(){ const i=$('#li-pass'), b=$('#li-eye'); if(!i)return; const show=i.type==='password'; i.type=show?'text':'password'; if(b) b.innerHTML=show?SVG_EYE_OFF:SVG_EYE; i.focus(); }
+function loginMsg(text, ok){ const el=$('#login-msg'); if(!el)return; el.textContent=text||''; el.style.color = ok ? 'var(--green-dark)' : 'var(--danger)'; translateDOM(el); }
+function togglePass(inputId='li-pass', btnId='li-eye'){ const i=$('#'+inputId), b=$('#'+btnId); if(!i)return; const show=i.type==='password'; i.type=show?'text':'password'; if(b) b.innerHTML=show?SVG_EYE_OFF:SVG_EYE; i.focus(); }
+
+/* ---------- password recovery (after the e-mail link) ---------- */
+// The flag survives reloads: the recovery link opens a session, which must not
+// lead into the app until a new password has been saved (or the user cancels).
+function inRecovery(){ try{ return localStorage.getItem('ntbc_recovery')==='1'; }catch(e){ return AUTH_HASH.get('type')==='recovery'; } }
+function setRecovery(on){ try{ on ? localStorage.setItem('ntbc_recovery','1') : localStorage.removeItem('ntbc_recovery'); }catch(e){} }
+function showRecovery(){ $('#li-form').style.display='none'; $('#rp-form').style.display=''; showLogin(); }
+function showLoginForm(){
+  $('#rp-form').style.display='none'; $('#li-form').style.display='';
+  ['rp-pass','rp-pass2'].forEach(id=>{ const i=$('#'+id); i.value=''; i.type='password'; });
+  $('#rp-eye').innerHTML=SVG_EYE; $('#rp-eye2').innerHTML=SVG_EYE;
+}
+async function saveNewPassword(){
+  const a=$('#rp-pass').value, b=$('#rp-pass2').value;
+  if(a.length<8){ loginMsg('Password must be at least 8 characters.'); return; }
+  if(a!==b){ loginMsg('The two passwords do not match.'); return; }
+  const btn=$('#rp-save'); if(btn.disabled) return;
+  btn.disabled=true; loginMsg('');
+  try{
+    const {error}=await SB.auth.updateUser({password:a});
+    if(error) throw error;
+    setRecovery(false);
+    try{ await SB.auth.signOut(); }catch(e){}
+    localStorage.removeItem('ntbc_session');
+    showLoginForm(); $('#li-pass').value='';
+    loginMsg('Password updated — sign in with your new password.', true);
+  }catch(e){ loginMsg('Could not update password: '+(e.message||e)); }
+  finally{ btn.disabled=false; }
+}
+async function cancelRecovery(){
+  setRecovery(false);
+  try{ await SB.auth.signOut(); }catch(e){}
+  localStorage.removeItem('ntbc_session');
+  showLoginForm(); loginMsg('');
+}
 async function forgotPassword(){
   const email=($('#li-user').value||'').trim();
   if(!CLOUD){ loginMsg('Password reset is available in cloud mode only.'); return; }
