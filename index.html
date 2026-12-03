@@ -170,9 +170,9 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 .modal{width:min(720px,100%);max-height:88vh;overflow:auto;padding:22px;}
 .modal.wide{width:min(960px,100%);}
 /* ---------- Scanner ---------- */
-#scan-reader{width:100%;max-width:460px;margin:0 auto;border-radius:16px;overflow:hidden;background:#0c130e;aspect-ratio:1/1;}
-/* while the camera runs the box follows the video, so the white frame stays centred on what is really decoded */
-#scan-reader.live{aspect-ratio:auto;}
+#scan-view{width:100%;max-width:460px;margin:0 auto;border-radius:16px;overflow:hidden;background:#0c130e;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;}
+/* the reader keeps the video's own shape and stays centred, so the white frame matches what is really decoded */
+#scan-reader{width:100%;flex:none;}
 #scan-reader video{display:block;}
 .scan-result{border-radius:18px;padding:22px;text-align:center;color:#fff;margin-top:14px;transition:.15s;min-height:120px;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere;}
 .scan-result .big{font-size:1.5rem;font-weight:800;letter-spacing:.02em;}
@@ -453,6 +453,7 @@ const I18N = { fr: {
   'Look up & confirm':'Rechercher & confirmer','No employee with that ID.':'Aucun employé avec ce matricule.',
   'MEAL AUTHORIZED':'REPAS AUTORISÉ','MEAL ALREADY RECORDED':'REPAS DÉJÀ ENREGISTRÉ',
   'ACCESS NOT AUTHORIZED':'ACCÈS NON AUTORISÉ','INVALID OR REVOKED BADGE':'BADGE INVALIDE OU RÉVOQUÉ','BADGE NOT RECOGNIZED':'BADGE NON RECONNU',
+  'MEAL NOT RECORDED':'REPAS NON ENREGISTRÉ',
   'EMPLOYEE NOT FOUND':'EMPLOYÉ INTROUVABLE','Scanner library still loading…':'Bibliothèque scanner en cours de chargement…',
   'Camera unavailable — use Manual ID.':'Caméra indisponible — utilisez le Matricule manuel.',
   // eligibility reasons
@@ -502,6 +503,7 @@ const PATTERNS = [
   [/^Reason: (.+)$/, m=>`Motif : ${I18N.fr[m[1]]||m[1]}`],
   [/^First passage: (.+)$/, m=>`Premier passage : ${m[1]}`],
   [/^Time: (.+)$/, m=>`Heure : ${m[1]}`],
+  [/^Offline at (.+) — will be sent automatically$/, m=>`Hors ligne à ${m[1]} — sera envoyé automatiquement`],
   [/^(\d+) badges generated\.$/, m=>`${m[1]} badges générés.`],
   [/^Import applied: (\d+) new, (\d+) updated\.$/, m=>`Import appliqué : ${m[1]} nouveaux, ${m[2]} mis à jour.`],
   [/^(\d+) row\(s\) skipped for missing Employee ID\.$/, m=>`${m[1]} ligne(s) ignorée(s) — matricule manquant.`],
@@ -903,9 +905,14 @@ function recomputeEligibility(e){ const el=CC.computeEligibility(e); e.isEligibl
 /* ===================================================================
    SCANNER
    =================================================================== */
-let html5Qr=null, scanRunning=false, lastToken=null, lastAt=0, sessionCount=0;
+let html5Qr=null, scanRunning=false, camStarting=false, camQueue=Promise.resolve(), scanResume=false, sessionCount=0;
+let scanBusy=false, scanHoldUntil=0;
+const badgeSeen=new Map();                 // QR text -> last time the camera saw it
+const SAME_BADGE_GAP=3000, RESULT_HOLD=1500;
 function scanTodayCount(){ const t=todayISO(); return getMeals().filter(m=>m.mealDate===t && m.status!=='CANCELLED').length; }
 function renderScanner(){
+  // data reloads and language changes re-render screens: never rebuild under a running camera
+  if((scanRunning||camStarting) && $('#scan-reader')){ refreshScanCount(); updateScanConn(); setScanButton(true); return; }
   const svc=activeService();
   $('#s-scanner').innerHTML=`
    <div class="flex-between">
@@ -917,7 +924,7 @@ function renderScanner(){
      </div>
    </div>
    <div class="card solid" style="max-width:520px;margin:14px auto;">
-     <div id="scan-reader"></div>
+     <div id="scan-view"><div id="scan-reader"></div></div>
      <div class="row" style="margin-top:12px;justify-content:center;">
        <button id="scan-start" onclick="startScanner()">▶ Start camera</button>
        <button class="secondary" onclick="stopScanner()">⏸ Stop</button>
@@ -931,24 +938,44 @@ function renderScanner(){
 function updateScanConn(){ const el=$('#scan-conn'); if(!el)return; const online=navigator.onLine;
   el.className='conn-dot '+(CLOUD?(online?'conn-online':'conn-offline'):'conn-local');
   $('#scan-conn-t').textContent=CLOUD?(online?'Online':'Offline — queueing'):'Local'; }
-async function startScanner(){
-  if(scanRunning) return;
+function setScanButton(on){ const b=$('#scan-start'); if(b) b.disabled=on; }
+function refreshScanCount(){ const c=$('#scan-count'); if(c) c.textContent=' '+scanTodayCount(); }
+// Camera starts and stops run one after the other, so a double tap or a quick screen change cannot leave one behind.
+function camDo(fn){ camQueue=camQueue.then(fn).catch(()=>{}); return camQueue; }
+function startScanner(){ return camDo(openCamera); }
+function stopScanner(){ scanResume=false; return camDo(closeCamera); }
+async function openCamera(){
+  if(scanRunning || CURRENT!=='scanner' || !$('#scan-reader')) return;
   if(!window.Html5Qrcode){ toast('Scanner library still loading…'); return; }
-  html5Qr=new Html5Qrcode('scan-reader',{verbose:false});
+  camStarting=true; setScanButton(true); badgeSeen.clear(); scanHoldUntil=0;
   try{
-    await html5Qr.start({facingMode:'environment'},{fps:10,aspectRatio:1,qrbox:scanBoxSize},
-      onScan, ()=>{});
-    scanRunning=true; $('#scan-start').disabled=true; $('#scan-reader').classList.add('live');
-  }catch(e){ toast('Camera unavailable — use Manual ID.'); showScanResult('idle','Camera unavailable','Use the Manual ID button.'); }
+    const cam=new Html5Qrcode('scan-reader',{verbose:false,formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE]});
+    await cam.start({facingMode:'environment'},{fps:10,qrbox:scanBoxSize},onScan,()=>{});
+    html5Qr=cam; scanRunning=true;
+  }catch(e){ setScanButton(false); toast('Camera unavailable — use Manual ID.'); showScanResult('idle','Camera unavailable','Use the Manual ID button.'); }
+  finally{ camStarting=false; }
 }
+async function closeCamera(){
+  const cam=html5Qr; html5Qr=null; scanRunning=false;
+  if(cam){ try{ await cam.stop(); }catch(e){} try{ cam.clear(); }catch(e){} }
+  setScanButton(false);
+}
+// Phones cut the camera when the screen locks or another app opens: release it, then reopen on return.
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ if(scanRunning||camStarting){ scanResume=true; camDo(closeCamera); } }
+  else if(scanResume){ scanResume=false; startScanner(); }
+});
 // Square white frame filling most of the camera area, whatever the camera's shape.
 function scanBoxSize(w,h){ const s=Math.max(50,Math.floor(Math.min(w,h)*0.88)); return {width:s,height:s}; }
-async function stopScanner(){ if(html5Qr&&scanRunning){ try{await html5Qr.stop();}catch(e){} try{html5Qr.clear();}catch(e){} } scanRunning=false; const r=$('#scan-reader'); if(r)r.classList.remove('live'); const b=$('#scan-start'); if(b)b.disabled=false; }
 function onScan(text){
-  const now=Date.now();
-  if(text===lastToken && now-lastAt<3000) return; // anti-replay debounce
-  lastToken=text; lastAt=now;
-  processToken(text,'QR');
+  const now=Date.now(), seen=badgeSeen.get(text);
+  // a badge left in front of the camera is one presentation, however long it stays there
+  if(seen && now-seen<SAME_BADGE_GAP){ badgeSeen.set(text,now); return; }
+  if(scanBusy || now<scanHoldUntil) return;      // leave time to read the current result
+  badgeSeen.set(text,now); scanBusy=true;
+  processToken(text,'QR')
+    .catch(e=>{ showScanResult('no','MEAL NOT RECORDED','',String(e&&e.message||e)); beep(false); })
+    .finally(()=>{ scanBusy=false; scanHoldUntil=Date.now()+RESULT_HOLD; badgeSeen.set(text,Date.now()); });
 }
 async function processToken(token,method){
   const text=String(token||'').trim();
@@ -969,8 +996,7 @@ async function validateAndRecord(employeeId, method){
   const name=`${esc(e.fullName)} — ${esc(e.employeeId)} — ${esc(e.department||'')}`;
   if(!el.eligible){
     showScanResult(el.reasonCode==='NOT_AGENT'?'warn':'no','ACCESS NOT AUTHORIZED', name, 'Reason: '+el.reason);
-    await audit('SCAN_DENIED','employee',employeeId,null,{reason:el.reasonCode,method});
-    beep(false); return;
+    beep(false); audit('SCAN_DENIED','employee',employeeId,null,{reason:el.reasonCode,method}); return;
   }
   const check=CC.canServeMeal(getMeals(),employeeId,todayISO(),svc.id);
   if(!check.allowed){
@@ -983,29 +1009,64 @@ async function validateAndRecord(employeeId, method){
   const rec={ id:uid(), employeeId, mealDate:todayISO(), mealServiceId:svc.id, scannedAt:nowISO(),
     scannerUserId:SESSION.userId, scannerSessionId:SCAN_SESSION_ID, scanMethod:method,
     eligibilityStatusAtScan:el.reasonCode, sourceCategoryAtScan:e.sourceCategory, unitPrice:price, currency:'XOF',
-    status:'VALID', syncStatus:navigator.onLine?'SYNCED':'PENDING', createdAt:nowISO() };
-  let saved=false;
+    status:'VALID', syncStatus:'SYNCED', createdAt:nowISO() };
+  let queued=false;
   if(CLOUD){
-    try{
-      const {error}=await SB.from('meal_records').insert(mapMealToDb(rec));
-      if(error){ if((error.message||'').match(/duplicate|unique/i)){ showScanResult('no','MEAL ALREADY RECORDED',name,''); beep(false); return; } throw error; }
-      saved=true; state.meals.push(rec);
-    }catch(e2){ // offline queue
-      rec.syncStatus='PENDING'; state.meals.push(rec); saveLocal('meals'); saved=true;
-    }
-  } else { state.meals.push(rec); saveLocal('meals'); saved=true; }
-  if(saved){
-    sessionCount++; $('#scan-count')&&($('#scan-count').textContent=' '+scanTodayCount());
-    showScanResult('ok','MEAL AUTHORIZED', name, 'Time: '+new Date().toLocaleTimeString('fr-FR'));
-    beep(true); vibrate();
-    await audit('MEAL_SERVED','meal',rec.id,null,{employeeId,method,price});
-  }
+    const error=await insertMeal(rec);
+    if(error && isDuplicateError(error)){ showScanResult('no','MEAL ALREADY RECORDED',name,''); beep(false); return; }
+    if(error && !isNetworkError(error)){ showScanResult('no','MEAL NOT RECORDED',name,String(error.message||error)); beep(false); return; }
+    if(error){ queued=true; rec.syncStatus='PENDING'; setPendingMeals(pendingMeals().concat(rec)); }
+    state.meals.push(rec);
+  } else { state.meals.push(rec); saveLocal('meals'); }
+  sessionCount++; refreshScanCount();
+  const time=new Date().toLocaleTimeString('fr-FR');
+  showScanResult('ok','MEAL AUTHORIZED', name, queued? 'Offline at '+time+' — will be sent automatically' : 'Time: '+time);
+  beep(true); vibrate();
+  audit('MEAL_SERVED','meal',rec.id,null,{employeeId,method,price});
 }
+
+/* ---------- meals scanned without network: kept on the device until the server has them ---------- */
+const PENDING_KEY='ntbc_pending_meals';
+function pendingMeals(){ try{ return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]'); }catch(e){ return []; } }
+function setPendingMeals(list){ localStorage.setItem(PENDING_KEY,JSON.stringify(list)); }
+const mealKey=m=>m.employeeId+'|'+m.mealDate+'|'+m.mealServiceId;
+function withPendingMeals(list){
+  const have=new Set(list.filter(m=>m.status==='VALID').map(mealKey));
+  return list.concat(pendingMeals().filter(m=>!have.has(mealKey(m))));
+}
+const isDuplicateError=e=>e.code==='23505'||/duplicate|unique/i.test(e.message||'');
+const isNetworkError=e=>!navigator.onLine||/fetch|network|timeout|load failed/i.test(String(e.message||e));
+// Resolves to null on success, otherwise to the error. A hanging connection counts as a network error.
+async function insertMeal(rec){
+  try{
+    const res=await Promise.race([ SB.from('meal_records').insert(mapMealToDb(rec)),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('network timeout')),8000)) ]);
+    return res.error||null;
+  }catch(e){ return e; }
+}
+let flushingMeals=false;
+async function flushPendingMeals(){
+  if(!CLOUD||!SB||!SESSION||flushingMeals||!navigator.onLine||!pendingMeals().length) return;
+  flushingMeals=true;
+  try{
+    for(const rec of pendingMeals()){
+      const error=await insertMeal(rec);
+      if(error && !isDuplicateError(error)){ if(isNetworkError(error)) break; continue; }  // keep it for a later try
+      setPendingMeals(pendingMeals().filter(m=>m.id!==rec.id));
+    }
+  } finally { flushingMeals=false; }
+}
+window.addEventListener('online',()=>{ updateScanConn(); flushPendingMeals(); });
+window.addEventListener('offline',()=>updateScanConn());
+setInterval(flushPendingMeals,30000);
+// on small phones the verdict sits below the camera: bring it fully into view
+function revealResult(el){ if(el.getBoundingClientRect().bottom>window.innerHeight) el.scrollIntoView({block:'nearest',behavior:'smooth'}); }
 function showScanResult(kind,big,name,sub,target='#scan-result'){
   const el=$(target); if(!el)return;
   el.className='scan-result '+kind;
   el.innerHTML=`<div class="big">${esc(big)}</div>${name?`<div class="nm">${name}</div>`:''}${sub?`<div class="small" style="opacity:.9;margin-top:4px;">${esc(sub)}</div>`:''}`;
   translateDOM(el);
+  if(target==='#scan-result' && kind!=='idle') revealResult(el);
 }
 function beep(good){ try{ const a=new (window.AudioContext||window.webkitAudioContext)(); const o=a.createOscillator(),g=a.createGain(); o.connect(g);g.connect(a.destination); o.frequency.value=good?880:220; g.gain.value=.08; o.start(); setTimeout(()=>{o.stop();a.close();},good?140:320);}catch(e){} }
 function vibrate(){ if(navigator.vibrate) navigator.vibrate(80); }
@@ -1766,11 +1827,12 @@ async function cloudLoadAll(){
     ]);
     state.employees=(emps.data||[]).map(mapEmpFromDb);
     state.badges=(badges.data||[]).map(b=>({id:b.id,employeeId:b.employee_id,token:b.token,displayTokenReference:b.display_token_reference,status:b.status,issuedAt:b.issued_at,revokedAt:b.revoked_at}));
-    state.meals=(meals.data||[]).map(mapMealFromDb);
+    state.meals=withPendingMeals((meals.data||[]).map(mapMealFromDb));
     if(services.data&&services.data.length) state.services=services.data.map(s=>({id:s.id,label:s.label,isActive:s.is_active}));
     state.prices=(prices.data||[]).map(p=>({id:p.id,amount:p.amount,currency:p.currency,effectiveFrom:p.effective_from,effectiveTo:p.effective_to}));
     state.providers=(providers.data||[]).map(p=>({id:p.id,name:p.name,contact:p.contact,status:p.status}));
     if(CURRENT) showSection(CURRENT);
+    flushPendingMeals();
   }catch(e){ toast('Cloud load failed: '+(e.message||e)); }
   // realtime meals — subscribe ONCE, in its own guarded block so a realtime
   // hiccup never breaks the data load or shows an error toast.
@@ -1779,7 +1841,7 @@ async function cloudLoadAll(){
       _mealChannel = SB.channel('meals')
         .on('postgres_changes',{event:'*',schema:'public',table:'meal_records'}, ()=>{
           SB.from('meal_records').select('*').gte('meal_date',todayISO()).then(({data})=>{
-            if(data){ const others=state.meals.filter(m=>m.mealDate<todayISO()); state.meals=others.concat(data.map(mapMealFromDb)); if(CURRENT==='dashboard')renderDashboard(); }
+            if(data){ const others=state.meals.filter(m=>m.mealDate<todayISO()); state.meals=withPendingMeals(others.concat(data.map(mapMealFromDb))); refreshScanCount(); if(CURRENT==='dashboard')renderDashboard(); }
           });
         })
         .subscribe();
