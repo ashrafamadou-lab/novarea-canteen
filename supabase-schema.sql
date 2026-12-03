@@ -273,3 +273,121 @@ begin
   delete from employees where true;
 end; $$;
 grant execute on function reset_canteen_data() to authenticated;
+
+-- =====================================================================
+-- Meal coupons (paper tickets): control by serial number
+-- Serial NTB-YYMMDD-<employee id>-<code>: valid one day, accepted once.
+-- =====================================================================
+create table if not exists public.coupons (
+  serial       text primary key check (serial ~ '^NTB-[0-9]{6}-[0-9]+-[A-Z0-9]{4}$'),
+  employee_id  text not null,
+  valid_date   date not null,
+  value        numeric(12,2) not null default 300,
+  color        text,
+  presented_at timestamptz,
+  presented_by uuid,
+  created_at   timestamptz not null default now()
+);
+create index if not exists idx_coupons_valid_date on public.coupons (valid_date);
+
+create table if not exists public.coupon_checks (
+  id           bigint generated always as identity primary key,
+  serial       text not null,
+  service_date date not null,
+  verdict      text not null check (verdict in ('VALID','UNKNOWN','DUPLICATE','WRONG_DAY')),
+  checked_by   uuid,
+  checked_at   timestamptz not null default now()
+);
+create index if not exists idx_coupon_checks_date on public.coupon_checks (service_date, checked_at desc);
+
+alter table public.coupons enable row level security;
+alter table public.coupon_checks enable row level security;
+revoke all on public.coupons, public.coupon_checks from anon;
+
+-- Serial numbers are secrets (a readable list would allow forging tickets):
+-- only HR reads them. Nobody updates or deletes directly; presentation goes
+-- through redeem_coupon().
+drop policy if exists p_coupon_read on public.coupons;
+create policy p_coupon_read on public.coupons for select to authenticated using ((select public.is_hr_admin()));
+drop policy if exists p_coupon_insert on public.coupons;
+create policy p_coupon_insert on public.coupons for insert to authenticated with check ((select public.is_hr_admin()));
+drop policy if exists p_coupon_check_read on public.coupon_checks;
+create policy p_coupon_check_read on public.coupon_checks for select to authenticated using ((select public.is_hr_admin()));
+
+create or replace function public.redeem_coupon(p_serial text, p_service_date date default null)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_role    text;
+  v_today   date := (now() at time zone 'Africa/Porto-Novo')::date;
+  v_date    date;
+  v_serial  text := left(upper(trim(coalesce(p_serial,''))), 64);
+  v_verdict text;
+  c         public.coupons%rowtype;
+  v_name    text;
+  v_dept    text;
+begin
+  select p.role into v_role from public.profiles p where p.id = auth.uid() and p.is_active;
+  if v_role is null or v_role not in ('HR_ADMIN','SCANNER') then
+    raise exception 'NOT_ALLOWED' using errcode = '42501';
+  end if;
+  -- only HR may control tickets of an earlier day (evening / next-day check)
+  v_date := case when v_role = 'HR_ADMIN' then coalesce(p_service_date, v_today) else v_today end;
+  if v_date > v_today then raise exception 'FUTURE_DATE'; end if;
+
+  -- single atomic statement: two devices cannot both accept the same ticket
+  update public.coupons set presented_at = now(), presented_by = auth.uid()
+   where serial = v_serial and valid_date = v_date and presented_at is null
+  returning * into c;
+
+  if found then
+    v_verdict := 'VALID';
+  else
+    select * into c from public.coupons where serial = v_serial;
+    if not found then v_verdict := 'UNKNOWN';
+    elsif c.presented_at is not null then v_verdict := 'DUPLICATE';
+    else v_verdict := 'WRONG_DAY';
+    end if;
+  end if;
+
+  insert into public.coupon_checks (serial, service_date, verdict, checked_by)
+  values (v_serial, v_date, v_verdict, auth.uid());
+
+  select e.full_name, e.department into v_name, v_dept from public.employees e where e.employee_id = c.employee_id;
+
+  return jsonb_build_object(
+    'verdict', v_verdict, 'serial', v_serial, 'service_date', v_date,
+    'valid_date', c.valid_date, 'employee_id', c.employee_id, 'full_name', v_name,
+    'department', v_dept, 'value', c.value, 'color', c.color, 'presented_at', c.presented_at);
+end $$;
+
+create or replace function public.coupon_day_summary(p_date date)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_role  text;
+  v_from  date := date_trunc('month', p_date)::date;
+  v_to    date := (date_trunc('month', p_date) + interval '1 month')::date;
+begin
+  select p.role into v_role from public.profiles p where p.id = auth.uid() and p.is_active;
+  if v_role is null or v_role not in ('HR_ADMIN','SCANNER') then
+    raise exception 'NOT_ALLOWED' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
+    'issued',       (select count(*) from public.coupons where valid_date = p_date),
+    'accepted',     (select count(*) from public.coupons where valid_date = p_date and presented_at is not null),
+    'amount',       (select coalesce(sum(value),0) from public.coupons where valid_date = p_date and presented_at is not null),
+    'refused',      (select count(*) from public.coupon_checks where service_date = p_date and verdict <> 'VALID'),
+    'month_accepted', (select count(*) from public.coupons where valid_date >= v_from and valid_date < v_to and presented_at is not null),
+    'month_amount', (select coalesce(sum(value),0) from public.coupons where valid_date >= v_from and valid_date < v_to and presented_at is not null),
+    'recent',       (select coalesce(jsonb_agg(to_jsonb(r) order by r.checked_at desc), '[]'::jsonb) from (
+                       select k.serial, k.verdict, k.checked_at, c.employee_id, e.full_name
+                         from public.coupon_checks k
+                         left join public.coupons c on c.serial = k.serial
+                         left join public.employees e on e.employee_id = c.employee_id
+                        where k.service_date = p_date
+                        order by k.checked_at desc limit 30) r));
+end $$;
+
+revoke execute on function public.redeem_coupon(text, date) from public, anon;
+revoke execute on function public.coupon_day_summary(date) from public, anon;
+grant execute on function public.redeem_coupon(text, date) to authenticated;
+grant execute on function public.coupon_day_summary(date) to authenticated;

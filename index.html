@@ -171,7 +171,7 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 .modal.wide{width:min(960px,100%);}
 /* ---------- Scanner ---------- */
 #scan-reader{width:100%;max-width:460px;margin:0 auto;border-radius:16px;overflow:hidden;background:#0c130e;aspect-ratio:1/1;}
-.scan-result{border-radius:18px;padding:22px;text-align:center;color:#fff;margin-top:14px;transition:.15s;min-height:120px;display:flex;flex-direction:column;justify-content:center;}
+.scan-result{border-radius:18px;padding:22px;text-align:center;color:#fff;margin-top:14px;transition:.15s;min-height:120px;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere;}
 .scan-result .big{font-size:1.5rem;font-weight:800;letter-spacing:.02em;}
 .scan-result .nm{font-size:1.15rem;font-weight:700;margin-top:6px;}
 .scan-result.ok{background:linear-gradient(135deg,#1f8f4e,#146b39);}
@@ -305,6 +305,7 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
       <!-- sections injected/toggled -->
       <section class="section" id="s-dashboard"></section>
       <section class="section" id="s-scanner"></section>
+      <section class="section" id="s-coupons"></section>
       <section class="section" id="s-employees"></section>
       <section class="section" id="s-badges"></section>
       <section class="section" id="s-imports"></section>
@@ -464,9 +465,32 @@ const I18N = { fr: {
   // placeholders
   'e.g. admin':'ex. admin','e.g. 250015':'ex. 250015','Search name / ID / department':'Rechercher nom / matricule / département',
   'username':"nom d'utilisateur",'full name':'nom complet','password':'mot de passe',
-  'Provider name':'Nom du prestataire'
+  'Provider name':'Nom du prestataire',
+  // coupons
+  'Service day':'Jour de service','Service day:':'Jour de service :','Serial number':'Numéro de série','Check coupon':'Contrôler le coupon',
+  'Type the employee ID and the 4-character code printed on the coupon, or the full serial number, then press Enter.':'Saisissez le matricule et le code de 4 caractères imprimés sur le coupon, ou le numéro de série complet, puis Entrée.',
+  'Each coupon is accepted once, on its own day.':'Chaque coupon est accepté une seule fois, le jour prévu.',
+  'COUPON ACCEPTED':'COUPON VALABLE','ALREADY PRESENTED':'DOUBLON — DÉJÀ PRÉSENTÉ','UNKNOWN SERIAL NUMBER':'SÉRIE INCONNUE','WRONG DAY':'MAUVAIS JOUR',
+  'INCOMPLETE NUMBER':'NUMÉRO INCOMPLET','CHECK FAILED':'CONTRÔLE IMPOSSIBLE',
+  'Type the employee ID and the 4-character code, or the full serial number.':'Saisissez le matricule et le code de 4 caractères, ou le numéro de série complet.',
+  'No answer from the server — nothing was recorded. Try again.':'Pas de réponse du serveur — rien n\'a été enregistré. Réessayez.',
+  'Never issued — keep the ticket and report it to HR.':'Jamais émis — conservez le ticket et signalez-le aux RH.',
+  'Accepted':'Accepté','Duplicate':'Doublon','Unknown':'Inconnu','Wrong day':'Mauvais jour',
+  'Issued for this day':'Émis pour ce jour','Accepted coupons':'Coupons acceptés','Refused attempts':'Tentatives refusées',
+  'Amount due (day)':'Montant dû (jour)','Accepted this month':'Acceptés ce mois','Amount due (month)':'Montant dû (mois)',
+  'Latest checks':'Derniers contrôles','Result':'Résultat','Employee':'Employé',
+  'No coupon checked for this day.':'Aucun coupon contrôlé pour ce jour.','No coupons are loaded for this day.':'Aucun coupon n\'est chargé pour ce jour.',
+  'Day summary unavailable — check the connection.':'Synthèse du jour indisponible — vérifiez la connexion.',
+  'Load issued coupons':'Charger les coupons émis',
+  'Once a month: choose the coupon register (.xlsx) or the list of issued series (.csv) produced by the coupon generator. Loading a file again never resets coupons already presented.':'Une fois par mois : choisissez le registre des coupons (.xlsx) ou la liste des séries émises (.csv) produite par le générateur. Recharger un fichier ne réinitialise jamais les coupons déjà présentés.',
+  'Reading file…':'Lecture du fichier…','❌ No issued serial numbers found in this file.':'❌ Aucun numéro de série émis trouvé dans ce fichier.'
 } };
 const PATTERNS = [
+  [/^Value: (.+)$/, m=>`Valeur : ${m[1]}`],
+  [/^First presented: (.+)$/, m=>`Déjà présenté le ${m[1]}`],
+  [/^Valid only on (.+)$/, m=>`Valable uniquement le ${m[1]}`],
+  [/^Loading… (.+)$/, m=>`Chargement… ${m[1]}`],
+  [/^✅ (\d+) coupons added, (\d+) already loaded, (\d+) rows rejected\.$/, m=>`✅ ${m[1]} coupons ajoutés, ${m[2]} déjà chargés, ${m[3]} lignes rejetées.`],
   [/^Sign-in failed: (.+)$/, m=>`Échec de la connexion : ${m[1]}`],
   [/^Could not send reset email: (.+)$/, m=>`Envoi de l'e-mail impossible : ${m[1]}`],
   [/^Could not update password: (.+)$/, m=>`Modification impossible : ${m[1]}`],
@@ -519,7 +543,7 @@ function setLang(l){ LANG=l; localStorage.setItem('ntbc_lang',l); applyLang(); }
 function applyLang(){
   document.documentElement.lang=LANG;
   $$('.lang-btn[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===LANG));
-  if(SESSION && CURRENT){ try{ ({dashboard:renderDashboard,scanner:renderScanner,employees:renderEmployees,badges:renderBadges,imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,audit:renderAudit,tests:renderTests}[CURRENT]||(()=>{}))(); }catch(e){} }
+  if(SESSION && CURRENT){ try{ ({dashboard:renderDashboard,scanner:renderScanner,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,audit:renderAudit,tests:renderTests}[CURRENT]||(()=>{}))(); }catch(e){} }
   translateDOM(document.body);
 }
 
@@ -560,7 +584,7 @@ function toggleThemeQuick(){ setTheme(effectiveTheme()==='dark'?'light':'dark');
 if(window.matchMedia){ try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if(THEME==='auto') applyTheme(); }); }catch(e){} }
 
 /* ---------- local persistence ---------- */
-const COLLS = ['employees','badges','meals','services','prices','providers','users','audit','imports','settings'];
+const COLLS = ['employees','badges','meals','services','prices','providers','users','audit','imports','settings','coupons','couponChecks'];
 const KEY = c => 'ntbc_'+c;
 const state = {};
 function loadLocal(){ COLLS.forEach(c=>{ try{ state[c]=JSON.parse(localStorage.getItem(KEY(c))||(c==='settings'?'{}':'[]')); }catch(e){ state[c]=(c==='settings'?{}:[]); } }); }
@@ -577,6 +601,7 @@ const ROLES = {
 const NAV = [
   {id:'dashboard', ic:'▦', label:'Dashboard', roles:['HR_ADMIN','FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'scanner',   ic:'▣', label:'Scanner',   roles:['HR_ADMIN','SCANNER']},
+  {id:'coupons',   ic:'▥', label:'Coupons',   roles:['HR_ADMIN','SCANNER']},
   {id:'employees', ic:'▤', label:'Employees', roles:['HR_ADMIN']},
   {id:'badges',    ic:'❐', label:'Badges',    roles:['HR_ADMIN']},
   {id:'imports',   ic:'⇪', label:'Import',    roles:['HR_ADMIN']},
@@ -819,6 +844,7 @@ function enterApp(){
 const NAV_ICONS={
   dashboard:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
   scanner:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+  coupons:'<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15 6v2.5M15 11v2M15 15.5V18"/>',
   employees:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   badges:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="10" r="2"/><path d="M6 16a2.5 2.5 0 0 1 5 0"/><path d="M14 9h4"/><path d="M14 13h4"/>',
   imports:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>',
@@ -850,7 +876,7 @@ function showSection(id){
   $$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===id));
   $('#mtitle').textContent=(NAV.find(n=>n.id===id)||{}).label||'';
   closeNav();
-  ({dashboard:renderDashboard,scanner:renderScanner,employees:renderEmployees,badges:renderBadges,
+  ({dashboard:renderDashboard,scanner:renderScanner,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,
     imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,
     audit:renderAudit,tests:renderTests}[id]||(()=>{}))();
   translateDOM(document.body);
@@ -970,8 +996,8 @@ async function validateAndRecord(employeeId, method){
     await audit('MEAL_SERVED','meal',rec.id,null,{employeeId,method,price});
   }
 }
-function showScanResult(kind,big,name,sub){
-  const el=$('#scan-result'); if(!el)return;
+function showScanResult(kind,big,name,sub,target='#scan-result'){
+  const el=$(target); if(!el)return;
   el.className='scan-result '+kind;
   el.innerHTML=`<div class="big">${esc(big)}</div>${name?`<div class="nm">${name}</div>`:''}${sub?`<div class="small" style="opacity:.9;margin-top:4px;">${esc(sub)}</div>`:''}`;
   translateDOM(el);
@@ -993,6 +1019,144 @@ async function manualConfirm(){
   if(!e){ toast('No employee with that ID.'); return; }
   closeModal();
   await validateAndRecord(id,'MANUAL_ID');
+}
+
+/* ===================================================================
+   MEAL COUPONS (paper tickets) — control by serial number.
+   Independent from meal records: scanning badges is not affected.
+   =================================================================== */
+const COUPON_VERDICTS={
+  VALID:    {kind:'ok',  big:'COUPON ACCEPTED',       badge:'ok',   label:'Accepted'},
+  DUPLICATE:{kind:'no',  big:'ALREADY PRESENTED',     badge:'no',   label:'Duplicate'},
+  UNKNOWN:  {kind:'no',  big:'UNKNOWN SERIAL NUMBER', badge:'no',   label:'Unknown'},
+  WRONG_DAY:{kind:'warn',big:'WRONG DAY',             badge:'warn', label:'Wrong day'}
+};
+// Ticket days follow the factory's clock, not UTC.
+const beninToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Porto-Novo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const frDate=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'';
+let COUPON_DAY=null, couponBusy=false;   // COUPON_DAY: past day chosen by HR; null = today
+function couponDay(){ return (SESSION.role==='HR_ADMIN'&&COUPON_DAY)||beninToday(); }
+function setCouponDay(v){ COUPON_DAY=(v&&v<beninToday())?v:null; renderCoupons(); translateDOM($('#s-coupons')); }
+function renderCoupons(){
+  const day=couponDay(), hr=SESSION.role==='HR_ADMIN';
+  $('#s-coupons').innerHTML=`
+   <div class="flex-between">
+     <h2 style="margin:0;">Coupons</h2>
+     <div class="row">${hr
+       ? `<label for="cp-day" class="small" style="margin:0;">Service day</label><input type="date" id="cp-day" value="${day}" max="${beninToday()}" onchange="setCouponDay(this.value)" style="width:auto;">`
+       : `<span class="pill">Service day: <b>&nbsp;${frDate(day)}</b></span>`}</div>
+   </div>
+   <div class="card solid" style="max-width:520px;margin:14px auto;">
+     <label for="cp-input">Serial number</label>
+     <input id="cp-input" placeholder="250015 AB23" autocomplete="off" autocapitalize="characters" spellcheck="false">
+     <p class="small muted">Type the employee ID and the 4-character code printed on the coupon, or the full serial number, then press Enter.</p>
+     <button style="width:100%;" onclick="checkCoupon()">Check coupon</button>
+     <div id="cp-result" class="scan-result idle"><div>Each coupon is accepted once, on its own day.</div></div>
+   </div>
+   <div id="cp-summary"></div>
+   ${hr?`<div class="card"><h3>Load issued coupons</h3>
+     <p class="small muted">Once a month: choose the coupon register (.xlsx) or the list of issued series (.csv) produced by the coupon generator. Loading a file again never resets coupons already presented.</p>
+     <input type="file" id="cp-file" accept=".xlsx,.csv" onchange="importCoupons(event)"><div id="cp-import" class="small" style="margin-top:8px;"></div></div>`:''}`;
+  $('#cp-input').addEventListener('keydown',e=>{ if(e.key==='Enter') checkCoupon(); });
+  refreshCouponSummary();
+}
+async function redeemCoupon(serial,day){
+  if(CLOUD){ // the database decides, so two devices cannot accept the same ticket
+    const {data,error}=await SB.rpc('redeem_coupon',{p_serial:serial,p_service_date:day});
+    if(error) throw error; return data;
+  }
+  const c=state.coupons.find(x=>x.serial===serial);
+  const verdict=CC.couponVerdict(c,day);
+  if(verdict==='VALID'){ c.presentedAt=nowISO(); saveLocal('coupons'); }
+  state.couponChecks.unshift({serial,serviceDate:day,verdict,checkedAt:nowISO()}); saveLocal('couponChecks');
+  const e=c&&empById(c.employeeId);
+  return {verdict,serial,valid_date:c?.validDate,employee_id:c?.employeeId,full_name:e?.fullName,department:e?.department,value:c?.value,color:c?.color,presented_at:c?.presentedAt};
+}
+async function checkCoupon(){
+  const input=$('#cp-input'); if(!input||couponBusy||!input.value.trim())return;
+  const day=couponDay(), serial=CC.parseCouponSerial(input.value,day);
+  if(!serial){ showScanResult('warn','INCOMPLETE NUMBER','','Type the employee ID and the 4-character code, or the full serial number.','#cp-result'); beep(false); return; }
+  couponBusy=true;
+  try{
+    const r=await redeemCoupon(serial,day), v=COUPON_VERDICTS[r.verdict];
+    const who=r.employee_id?[r.full_name,r.employee_id,r.department].filter(Boolean).map(esc).join(' — '):esc(r.serial);
+    const sub={
+      VALID:`Value: ${fmtMoney(r.value)}${r.color?' · '+r.color:''}`,
+      DUPLICATE:r.presented_at?`First presented: ${new Date(r.presented_at).toLocaleString('fr-FR')}`:'',
+      WRONG_DAY:`Valid only on ${frDate(r.valid_date)}`,
+      UNKNOWN:'Never issued — keep the ticket and report it to HR.'
+    }[r.verdict];
+    showScanResult(v.kind,v.big,who,sub,'#cp-result');
+    beep(r.verdict==='VALID'); if(r.verdict==='VALID') vibrate();
+    input.value=''; refreshCouponSummary();
+  }catch(err){
+    showScanResult('warn','CHECK FAILED',esc(serial),'No answer from the server — nothing was recorded. Try again.','#cp-result'); beep(false);
+  }finally{ couponBusy=false; input.focus(); }
+}
+async function couponSummary(day){
+  if(CLOUD){ const {data,error}=await SB.rpc('coupon_day_summary',{p_date:day}); if(error) throw error; return data; }
+  const sum=a=>a.reduce((t,c)=>t+Number(c.value||0),0);
+  const ofDay=state.coupons.filter(c=>c.validDate===day), acc=ofDay.filter(c=>c.presentedAt);
+  const month=state.coupons.filter(c=>c.validDate.startsWith(day.slice(0,7))&&c.presentedAt);
+  const checks=state.couponChecks.filter(k=>k.serviceDate===day);
+  return { issued:ofDay.length, accepted:acc.length, amount:sum(acc), refused:checks.filter(k=>k.verdict!=='VALID').length,
+    month_accepted:month.length, month_amount:sum(month),
+    recent:checks.slice(0,30).map(k=>{ const c=state.coupons.find(x=>x.serial===k.serial), e=c&&empById(c.employeeId);
+      return {serial:k.serial,verdict:k.verdict,checked_at:k.checkedAt,employee_id:c?.employeeId,full_name:e?.fullName}; }) };
+}
+async function refreshCouponSummary(){
+  const day=couponDay(); let s=null;
+  try{ s=await couponSummary(day); }catch(e){}
+  const el=$('#cp-summary'); if(!el||day!==couponDay())return;
+  if(!s){ el.innerHTML='<div class="card"><p class="small muted">Day summary unavailable — check the connection.</p></div>'; translateDOM(el); return; }
+  const rows=(s.recent||[]).map(k=>{ const v=COUPON_VERDICTS[k.verdict];
+    return `<tr><td class="small">${new Date(k.checked_at).toLocaleTimeString('fr-FR')}</td><td class="small">${esc(k.serial)}</td><td>${esc(k.full_name||k.employee_id||'—')}</td><td><span class="badge ${v.badge}">${v.label}</span></td></tr>`; }).join('');
+  el.innerHTML=`
+   ${s.issued?'':'<div class="card"><p class="small" style="color:var(--danger);">No coupons are loaded for this day.</p></div>'}
+   <div class="card"><div class="kgrid">
+     ${kpi(s.issued,'Issued for this day')}${kpi(s.accepted,'Accepted coupons')}${kpi(s.refused,'Refused attempts')}
+     ${kpi(fmtMoney(s.amount),'Amount due (day)')}${kpi(s.month_accepted,'Accepted this month')}${kpi(fmtMoney(s.month_amount),'Amount due (month)')}
+   </div></div>
+   <div class="card"><h3>Latest checks</h3><div class="tablewrap"><table>
+     <thead><tr><th>Time</th><th>Serial number</th><th>Employee</th><th>Result</th></tr></thead>
+     <tbody>${rows||'<tr><td colspan="4" class="muted">No coupon checked for this day.</td></tr>'}</tbody></table></div></div>`;
+  translateDOM(el);
+}
+async function importCoupons(ev){
+  const file=ev.target.files[0]; if(!file)return;
+  const say=(t,bad)=>{ const el=$('#cp-import'); if(!el)return; el.textContent=t; el.style.color=bad?'var(--danger)':''; translateDOM(el); };
+  say('Reading file…');
+  try{
+    let table=null;
+    if(/\.csv$/i.test(file.name)){
+      const lines=(await file.text()).split(/\r?\n/), sep=(lines[0]||'').includes(';')?';':',';
+      table=lines.map(l=>l.split(sep).map(v=>v.replace(/^"|"$/g,'')));
+    }else{
+      const wb=new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+      wb.eachSheet(ws=>{ if(table)return; const t=[];
+        ws.eachRow((row,rn)=>{ const vals=[]; row.eachCell({includeEmpty:true},(c,col)=>{vals[col-1]=cellRaw(c);}); t[rn-1]=vals; });
+        const full=Array.from(t,r=>r||[]);
+        if(CC.parseCouponRows(full)) table=full; });
+    }
+    const parsed=table&&CC.parseCouponRows(table);
+    if(!parsed||!parsed.coupons.length){ say('❌ No issued serial numbers found in this file.',true); return; }
+    const list=parsed.coupons; let added=0;
+    if(CLOUD){
+      for(let i=0;i<list.length;i+=500){
+        const chunk=list.slice(i,i+500).map(c=>({serial:c.serial,employee_id:c.employeeId,valid_date:c.validDate,value:c.value,color:c.color||null}));
+        const {data,error}=await SB.from('coupons').upsert(chunk,{onConflict:'serial',ignoreDuplicates:true}).select('serial');
+        if(error) throw error;
+        added+=(data||[]).length; say(`Loading… ${Math.min(i+500,list.length)}/${list.length}`);
+      }
+    }else{
+      const known=new Set(state.coupons.map(c=>c.serial));
+      list.forEach(c=>{ if(!known.has(c.serial)){ state.coupons.push({...c,presentedAt:null}); added++; } }); saveLocal('coupons');
+    }
+    await audit('COUPON_IMPORT','coupons',file.name,null,{rows:list.length,added,rejected:parsed.invalid});
+    say(`✅ ${added} coupons added, ${list.length-added} already loaded, ${parsed.invalid} rows rejected.`);
+    refreshCouponSummary();
+  }catch(e){ say('❌ Import failed: '+(e.message||e),true); }
+  finally{ ev.target.value=''; }
 }
 
 /* ===================================================================

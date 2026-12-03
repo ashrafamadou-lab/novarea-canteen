@@ -100,6 +100,31 @@
     eq('ISO passthrough', C.excelSerialToISO('2026-08-06'), '2026-08-06');
     ok('Empty date -> null', C.excelSerialToISO('') === null);
 
+    // ---- Meal coupons ----
+    var S = 'NTB-261203-250015-AB23';
+    eq('Coupon: full serial', C.parseCouponSerial('ntb-261203-250015-ab23'), S);
+    eq('Coupon: serial typed with spaces', C.parseCouponSerial('NTB 261203 250015 AB23'), S);
+    eq('Coupon: serial without separators', C.parseCouponSerial('261203250015AB23'), S);
+    eq('Coupon: ID + code completed with service day', C.parseCouponSerial('250015 ab23', '2026-12-03'), S);
+    ok('Coupon: ID + code needs a service day', C.parseCouponSerial('250015AB23') === null);
+    ok('Coupon: incomplete number rejected', C.parseCouponSerial('250015 AB2', '2026-12-03') === null);
+    var cp = { serial: S, validDate: '2026-12-03', presentedAt: null };
+    eq('Coupon valid on its day', C.couponVerdict(cp, '2026-12-03'), 'VALID');
+    eq('Coupon refused another day', C.couponVerdict(cp, '2026-12-04'), 'WRONG_DAY');
+    eq('Coupon already presented', C.couponVerdict({ validDate: '2026-12-03', presentedAt: 'x' }, '2026-12-03'), 'DUPLICATE');
+    eq('Coupon never issued', C.couponVerdict(undefined, '2026-12-03'), 'UNKNOWN');
+    var reg = C.parseCouponRows([
+      ['SERIES EMISES'], [],
+      ['Date', 'Matricule', 'Nom', 'Numero de serie', 'Valeur (FCFA)', 'Couleur du jour'],
+      ['2026-12-03', '250015', 'X', S, '300', 'OLIVE'],
+      ['2026-12-04', '250015', 'X', S, '300', 'OLIVE']
+    ]);
+    eq('Coupon register: header found below title rows', reg.coupons.length, 1);
+    eq('Coupon register: serial contradicting its date rejected', reg.invalid, 1);
+    var csv = C.parseCouponRows([['date', 'matricule', 'numero_serie', 'valeur_fcfa'], ['2026-12-03', '250015', S, '300']]);
+    eq('Coupon CSV headers recognised', csv.coupons.length, 1);
+    ok('Coupon: sheet without serials ignored', C.parseCouponRows([['Employee ID', 'Name']]) === null);
+
     // ---- QR token shape ----
     var tok = C.genQrToken();
     ok('QR token has NTB-CAN prefix & 5 groups', /^NTB-CAN-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(tok));

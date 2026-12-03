@@ -289,6 +289,80 @@
     };
   }
 
+  // ---- Meal coupons (paper tickets) ----------------------------------
+  // Serial: NTB-YYMMDD-<employee id>-<4 control characters>. The ticket is
+  // valid on that one day, for that one employee, and can be presented once.
+  // Authenticity = the serial is in the list of issued tickets.
+
+  /**
+   * Turn what was typed into a full serial, or null if it is incomplete.
+   * Accepts the full serial (dashes, spaces or nothing between the parts) or,
+   * when serviceDate (YYYY-MM-DD) is given, just "<employee id> <code>".
+   */
+  function parseCouponSerial(input, serviceDate) {
+    var up = String(input == null ? '' : input).toUpperCase().trim();
+    var m = up.match(/^NTB[^A-Z0-9]*(\d{6})[^A-Z0-9]+(\d+)[^A-Z0-9]+([A-Z0-9]{4})$/);
+    if (m) return 'NTB-' + m[1] + '-' + m[2] + '-' + m[3];
+    var s = up.replace(/[^A-Z0-9]/g, '').replace(/^NTB/, '');
+    m = s.match(/^(\d{6})(\d{6})([A-Z0-9]{4})$/);
+    if (m) return 'NTB-' + m[1] + '-' + m[2] + '-' + m[3];
+    m = s.match(/^(\d{6})([A-Z0-9]{4})$/);
+    if (m && /^\d{4}-\d{2}-\d{2}$/.test(serviceDate || '')) {
+      return 'NTB-' + serviceDate.slice(2).replace(/-/g, '') + '-' + m[1] + '-' + m[2];
+    }
+    return null;
+  }
+
+  /** Verdict for one presentation. coupon is undefined when never issued. */
+  function couponVerdict(coupon, serviceDate) {
+    if (!coupon) return 'UNKNOWN';
+    if (coupon.presentedAt) return 'DUPLICATE';
+    if (coupon.validDate !== serviceDate) return 'WRONG_DAY';
+    return 'VALID';
+  }
+
+  /**
+   * Read the table of issued serials (register sheet or generator CSV).
+   * table: array of rows (arrays). The header row is searched in the first
+   * 10 rows. A row is rejected if its serial contradicts its date or ID.
+   */
+  function parseCouponRows(table) {
+    var cols = null, start = 0;
+    for (var h = 0; h < Math.min(table.length, 10) && !cols; h++) {
+      var names = Array.from(table[h] || [], normalizeHeader);
+      var pick = function (list) {
+        for (var i = 0; i < names.length; i++) if (list.indexOf(names[i]) !== -1) return i;
+        return -1;
+      };
+      var c = {
+        date: pick(['date']),
+        employeeId: pick(['matricule', 'employeeid']),
+        serial: pick(['numerodeserie', 'numeroserie', 'serialnumber', 'serial']),
+        value: pick(['valeurfcfa', 'valeur', 'value']),
+        color: pick(['couleurdujour', 'couleur', 'color'])
+      };
+      if (c.date >= 0 && c.employeeId >= 0 && c.serial >= 0) { cols = c; start = h + 1; }
+    }
+    if (!cols) return null;
+    var coupons = [], invalid = 0, seen = {};
+    var text = function (v) { return v == null ? '' : String(v).trim(); };
+    table.slice(start).forEach(function (row) {
+      if (!row || !Array.from(row).some(function (v) { return text(v) !== ''; })) return;
+      var serial = parseCouponSerial(row[cols.serial]);
+      var date = excelSerialToISO(row[cols.date]);
+      var id = text(row[cols.employeeId]);
+      if (!serial || !/^\d{4}-\d{2}-\d{2}$/.test(date || '') || !id ||
+          serial.indexOf('NTB-' + date.slice(2).replace(/-/g, '') + '-' + id + '-') !== 0 || seen[serial]) {
+        invalid++; return;
+      }
+      seen[serial] = true;
+      var value = Number(cols.value >= 0 ? row[cols.value] : 300);
+      coupons.push({ serial: serial, employeeId: id, validDate: date,
+        value: value > 0 ? value : 300, color: cols.color >= 0 ? text(row[cols.color]) : '' });
+    });
+    return { coupons: coupons, invalid: invalid };
+  }
+
   // ---- Opaque QR token ----------------------------------------------
   function randToken4() {
     var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no ambiguous 0/O/1/I
@@ -328,6 +402,9 @@
     excelSerialToISO: excelSerialToISO,
     parseEmployeeRow: parseEmployeeRow,
     diffImport: diffImport,
+    parseCouponSerial: parseCouponSerial,
+    couponVerdict: couponVerdict,
+    parseCouponRows: parseCouponRows,
     genQrToken: genQrToken,
     tokenReference: tokenReference
   };
