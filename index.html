@@ -152,7 +152,8 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 #login .brand-sub{font-size:.82rem;letter-spacing:.18em;}
 .pass-wrap{position:relative;display:flex;align-items:center;}
 .pass-wrap input{flex:1;padding-right:44px;}
-.pass-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;box-shadow:none;color:var(--muted);cursor:pointer;}
+/* centred without transform: the global button:active transform would move it away mid-click */
+.pass-eye{position:absolute;right:6px;top:calc(50% - 17px);width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;box-shadow:none;color:var(--muted);cursor:pointer;}
 .pass-eye:hover{color:var(--ink-2);}
 .pass-eye svg{width:19px;height:19px;}
 .link-btn{color:var(--green-dark);font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none;}
@@ -244,7 +245,7 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
     <label>Password</label>
     <div class="pass-wrap">
       <input id="li-pass" type="password" autocomplete="current-password" placeholder="••••••••">
-      <button type="button" class="pass-eye" id="li-eye" onclick="togglePass()" title="Show / hide password" aria-label="Show / hide password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button type="button" class="pass-eye" id="li-eye" onclick="togglePass()" title="Show / hide password" aria-label="Show / hide password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a10.6 10.6 0 0 0 20 0"/><path d="m4 11.5-1.8 2.2"/><path d="m9 13.8-.8 2.9"/><path d="m15 13.8.8 2.9"/><path d="m20 11.5 1.8 2.2"/></svg></button>
     </div>
     <div style="text-align:right;margin-top:6px;">
       <span class="link-btn" id="li-forgot" onclick="forgotPassword()">Forgot password?</span>
@@ -257,12 +258,12 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
       <label for="rp-pass">New password</label>
       <div class="pass-wrap">
         <input id="rp-pass" type="password" autocomplete="new-password" placeholder="At least 8 characters">
-        <button type="button" class="pass-eye" id="rp-eye" onclick="togglePass('rp-pass','rp-eye')" title="Show / hide password" aria-label="Show / hide password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button type="button" class="pass-eye" id="rp-eye" onclick="togglePass('rp-pass','rp-eye')" title="Show / hide password" aria-label="Show / hide password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a10.6 10.6 0 0 0 20 0"/><path d="m4 11.5-1.8 2.2"/><path d="m9 13.8-.8 2.9"/><path d="m15 13.8.8 2.9"/><path d="m20 11.5 1.8 2.2"/></svg></button>
       </div>
       <label for="rp-pass2">Confirm password</label>
       <div class="pass-wrap">
         <input id="rp-pass2" type="password" autocomplete="new-password" placeholder="Type it again">
-        <button type="button" class="pass-eye" id="rp-eye2" onclick="togglePass('rp-pass2','rp-eye2')" title="Show / hide password" aria-label="Show / hide password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button type="button" class="pass-eye" id="rp-eye2" onclick="togglePass('rp-pass2','rp-eye2')" title="Show / hide password" aria-label="Show / hide password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a10.6 10.6 0 0 0 20 0"/><path d="m4 11.5-1.8 2.2"/><path d="m9 13.8-.8 2.9"/><path d="m15 13.8.8 2.9"/><path d="m20 11.5 1.8 2.2"/></svg></button>
       </div>
       <button style="width:100%;margin-top:16px;" id="rp-save" onclick="saveNewPassword()">Save new password</button>
       <div style="text-align:center;margin-top:10px;">
@@ -537,7 +538,7 @@ function stepScale(d){
 
 /* ---------- Login control icons (SVG) ---------- */
 const SVG_EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
-const SVG_EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+const SVG_EYE_CLOSED='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a10.6 10.6 0 0 0 20 0"/><path d="m4 11.5-1.8 2.2"/><path d="m9 13.8-.8 2.9"/><path d="m15 13.8.8 2.9"/><path d="m20 11.5 1.8 2.2"/></svg>';
 const SVG_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
 const SVG_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 /* ---------- Theme (light / dark / auto) ---------- */
@@ -720,7 +721,7 @@ function issueBadgeLocal(employeeId){
    AUTH
    =================================================================== */
 function loginMsg(text, ok){ const el=$('#login-msg'); if(!el)return; el.textContent=text||''; el.style.color = ok ? 'var(--green-dark)' : 'var(--danger)'; translateDOM(el); }
-function togglePass(inputId='li-pass', btnId='li-eye'){ const i=$('#'+inputId), b=$('#'+btnId); if(!i)return; const show=i.type==='password'; i.type=show?'text':'password'; if(b) b.innerHTML=show?SVG_EYE_OFF:SVG_EYE; i.focus(); }
+function togglePass(inputId='li-pass', btnId='li-eye'){ const i=$('#'+inputId), b=$('#'+btnId); if(!i)return; const show=i.type==='password'; i.type=show?'text':'password'; if(b) b.innerHTML=show?SVG_EYE:SVG_EYE_CLOSED; i.focus(); } // open eye = password visible
 
 /* ---------- password recovery (after the e-mail link) ---------- */
 // The flag survives reloads: the recovery link opens a session, which must not
@@ -731,7 +732,7 @@ function showRecovery(){ $('#li-form').style.display='none'; $('#rp-form').style
 function showLoginForm(){
   $('#rp-form').style.display='none'; $('#li-form').style.display='';
   ['rp-pass','rp-pass2'].forEach(id=>{ const i=$('#'+id); i.value=''; i.type='password'; });
-  $('#rp-eye').innerHTML=SVG_EYE; $('#rp-eye2').innerHTML=SVG_EYE;
+  $('#rp-eye').innerHTML=SVG_EYE_CLOSED; $('#rp-eye2').innerHTML=SVG_EYE_CLOSED;
 }
 async function saveNewPassword(){
   const a=$('#rp-pass').value, b=$('#rp-pass2').value;
