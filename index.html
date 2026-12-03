@@ -134,6 +134,9 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 .userchip .av{width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;}
 .main-col{flex:1;min-width:0;display:flex;flex-direction:column;}
 .mtopbar{display:none;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.6);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;}
+/* on the narrowest phones the logo gives way instead of widening the page */
+.mtopbar #mtitle{min-width:0;overflow-wrap:anywhere;}
+.mtopbar .brand-logo{min-width:0;flex:0 1 auto;object-fit:contain;}
 .content{padding:20px;max-width:1200px;width:100%;margin:0 auto;}
 .section{display:none;} .section.on{display:block;animation:fade .2s;}
 @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;}}
@@ -454,6 +457,11 @@ const I18N = { fr: {
   'MEAL AUTHORIZED':'REPAS AUTORISÉ','MEAL ALREADY RECORDED':'REPAS DÉJÀ ENREGISTRÉ',
   'ACCESS NOT AUTHORIZED':'ACCÈS NON AUTORISÉ','INVALID OR REVOKED BADGE':'BADGE INVALIDE OU RÉVOQUÉ','BADGE NOT RECOGNIZED':'BADGE NON RECONNU',
   'MEAL NOT RECORDED':'REPAS NON ENREGISTRÉ',
+  'Cancel test meals':'Annuler des repas de test','Select all':'Tout sélectionner','Reason for cancellation':'Motif de l’annulation',
+  'Cancelled meals stay in the history and are no longer billed. The person can be served again.':'Les repas annulés restent dans l’historique et ne sont plus facturés. La personne peut être servie de nouveau.',
+  'Cancel selected meals':'Annuler les repas cochés','No meals to cancel on this date.':'Aucun repas à annuler à cette date.',
+  'Connection required to cancel meals.':'Une connexion est nécessaire pour annuler des repas.','Enter a reason.':'Indiquez un motif.',
+  'Cancellation failed — nothing was changed.':'Échec de l’annulation — rien n’a été modifié.',
   'EMPLOYEE NOT FOUND':'EMPLOYÉ INTROUVABLE','Scanner library still loading…':'Bibliothèque scanner en cours de chargement…',
   'Camera unavailable — use Manual ID.':'Caméra indisponible — utilisez le Matricule manuel.',
   // eligibility reasons
@@ -503,6 +511,9 @@ const PATTERNS = [
   [/^Reason: (.+)$/, m=>`Motif : ${I18N.fr[m[1]]||m[1]}`],
   [/^First passage: (.+)$/, m=>`Premier passage : ${m[1]}`],
   [/^Time: (.+)$/, m=>`Heure : ${m[1]}`],
+  [/^Meals of (.+)$/, m=>`Repas du ${m[1]}`],
+  [/^(\d+) selected$/, m=>`${m[1]} sélectionné(s)`],
+  [/^(\d+) meal\(s\) cancelled\.$/, m=>`${m[1]} repas annulé(s).`],
   [/^Offline at (.+) — will be sent automatically$/, m=>`Hors ligne à ${m[1]} — sera envoyé automatiquement`],
   [/^(\d+) badges generated\.$/, m=>`${m[1]} badges générés.`],
   [/^Import applied: (\d+) new, (\d+) updated\.$/, m=>`Import appliqué : ${m[1]} nouveaux, ${m[2]} mis à jour.`],
@@ -1266,6 +1277,7 @@ function renderDashboard(){
      ${kpi(fmtMoney(billWeek),'Billable 7 days')}
      ${kpi(fmtMoney(billMonth),'Billable this month')}
    </div></div>
+   ${SESSION.role==='HR_ADMIN'&&todays.length?`<div class="row" style="justify-content:flex-end;margin-bottom:12px;"><button class="secondary small" onclick="openCancelMeals()">Cancel test meals</button></div>`:''}
    <div class="row dash-charts">
      <div class="card grow"><h3>Meals by department</h3>${deptRows.length?deptRows.map(([d,n])=>`
         <div class="row" style="margin:6px 0;"><div style="width:120px;" class="small">${esc(d)}</div>
@@ -1276,6 +1288,64 @@ function renderDashboard(){
    </div>`;
 }
 function kpi(v,l){ return `<div class="kpi"><span class="v">${v}</span><span class="l">${esc(l)}</span></div>`; }
+
+/* ---------- cancelling test meals (HR only; the server enforces it too) ----------
+   A cancelled meal is never erased: it leaves the counters and the bill, and stays in the history. */
+let cancelList=[], cancelBusy=false;
+async function openCancelMeals(){
+  if(SESSION.role!=='HR_ADMIN') return;
+  const day=$('#db-date')?$('#db-date').value:todayISO();
+  if(CLOUD){ // read the server, so meals scanned on other devices are listed with their real ids
+    await flushPendingMeals();
+    let res; try{ res=await SB.from('meal_records').select('*').eq('meal_date',day).eq('status','VALID').order('scanned_at'); }catch(e){ res={error:e}; }
+    if(res.error){ toast('Connection required to cancel meals.'); return; }
+    cancelList=res.data.map(mapMealFromDb);
+  } else cancelList=getMeals().filter(m=>m.mealDate===day&&m.status==='VALID');
+  if(!cancelList.length){ toast('No meals to cancel on this date.'); return; }
+  openModal(`<h3>Meals of ${frDate(day)}</h3>
+    <p class="small muted">Cancelled meals stay in the history and are no longer billed. The person can be served again.</p>
+    <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" id="cm-all" style="width:20px;height:20px;flex:none;" onchange="cancelSelectAll(this.checked)"><span>Select all</span><span class="muted">(${cancelList.length})</span></label>
+    <div style="max-height:40vh;overflow:auto;border:1px solid var(--border-2);border-radius:12px;padding:2px 10px;">${cancelList.map((m,i)=>{const e=empById(m.employeeId);return `
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:8px 0;font-weight:500;"><input type="checkbox" class="cm-one" value="${i}" style="width:20px;height:20px;flex:none;" onchange="cancelCount()">
+      <span style="min-width:0;overflow-wrap:anywhere;"><b>${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</b> — ${esc(e?.fullName||'')} — ${esc(m.employeeId)}</span></label>`;}).join('')}</div>
+    <label for="cm-reason">Reason for cancellation</label><input id="cm-reason" value="Test" maxlength="200">
+    <p class="small muted" id="cm-count" style="margin:8px 0 0;">0 selected</p>
+    <div class="row" style="margin-top:12px;justify-content:flex-end;">
+      <button class="secondary" onclick="closeModal()">Close</button>
+      <button class="danger" id="cm-go" disabled onclick="confirmCancelMeals()">Cancel selected meals</button>
+    </div>`);
+}
+function cancelChosen(){ return $$('.cm-one').filter(c=>c.checked).map(c=>cancelList[Number(c.value)]); }
+function cancelCount(){
+  const n=cancelChosen().length;
+  $('#cm-go').disabled=!n; $('#cm-all').checked=n===cancelList.length;
+  const el=$('#cm-count'); el.textContent=n+' selected'; translateDOM(el);
+}
+function cancelSelectAll(on){ $$('.cm-one').forEach(c=>c.checked=on); cancelCount(); }
+async function confirmCancelMeals(){
+  if(cancelBusy) return;
+  const chosen=cancelChosen(), reason=$('#cm-reason').value.trim();
+  if(!chosen.length) return;
+  if(!reason){ toast('Enter a reason.'); return; }
+  cancelBusy=true; $('#cm-go').disabled=true;
+  try{
+    const at=nowISO(); let done=chosen;
+    if(CLOUD){
+      let res; try{ res=await SB.from('meal_records').update({status:'CANCELLED',cancel_reason:reason,cancelled_by:SESSION.userId,cancelled_at:at})
+        .in('id',chosen.map(m=>m.id)).eq('status','VALID').select('id'); }catch(e){ res={error:e}; }
+      // a refusal by the database rules returns no row rather than an error
+      if(res.error||!res.data.length){ toast('Cancellation failed — nothing was changed.'); $('#cm-go').disabled=false; return; }
+      const ok=new Set(res.data.map(r=>r.id)); done=chosen.filter(m=>ok.has(m.id));
+    }
+    const keys=new Set(done.map(mealKey));
+    state.meals.forEach(m=>{ if(m.status==='VALID'&&keys.has(mealKey(m))) Object.assign(m,{status:'CANCELLED',cancelReason:reason,cancelledBy:SESSION.userId,cancelledAt:at}); });
+    if(!CLOUD) saveLocal('meals');
+    closeModal();
+    if(CURRENT==='dashboard'){ renderDashboard(); translateDOM($('#s-dashboard')); }
+    toast(done.length+' meal(s) cancelled.');
+    await Promise.all(done.map(m=>audit('MEAL_CANCELLED','meal',m.id,{employeeId:m.employeeId,mealDate:m.mealDate,status:'VALID'},{status:'CANCELLED',reason})));
+  } finally { cancelBusy=false; }
+}
 
 /* ===================================================================
    EMPLOYEES
