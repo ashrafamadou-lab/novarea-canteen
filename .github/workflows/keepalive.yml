@@ -1,13 +1,15 @@
 name: Supabase keep-alive
 
-# Empêche le projet Supabase (plan gratuit) de se mettre en pause :
-# il suffit d'une requête API tous les quelques jours pour le garder actif.
-# La clé utilisée est la clé *publishable/anon* (déjà publique dans l'app) — rien de secret ici.
+# Limite le risque de mise en pause du projet Supabase (plan gratuit).
+# Supabase indique qu'il faut en général quelques requêtes base de données
+# chaque jour sur la semaine écoulée. Un ping tous les 3 jours ne suffisait pas
+# (projet mis en pause fin novembre 2026). Seul un plan payant garantit l'absence de pause.
+# La clé utilisée est la clé *publishable/anon* (déjà publique dans l'app).
 
 on:
   schedule:
-    - cron: '17 7 */3 * *'   # toutes les ~72 h (07:17 UTC). Supabase ne met en pause qu'après ~7 jours d'inactivité.
-  workflow_dispatch: {}       # permet aussi un déclenchement manuel depuis l'onglet Actions
+    - cron: '17 6,10,14,18 * * *'   # 4 fois par jour (UTC)
+  workflow_dispatch: {}             # déclenchement manuel depuis l'onglet Actions
 
 jobs:
   ping:
@@ -16,24 +18,19 @@ jobs:
       SUPABASE_URL: https://ooekcxbxxgbllcnzggod.supabase.co
       SUPABASE_ANON_KEY: sb_publishable_e4vGqESZy6df3UZVm9ZiZw_0K4OqJ-K
     steps:
-      - name: Ping REST + Auth
+      - name: Requêtes base de données
         run: |
           set -e
-          echo "Auth health:"
-          auth=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: ${SUPABASE_ANON_KEY}" \
-            "${SUPABASE_URL}/auth/v1/health")
-          echo "  HTTP ${auth}"
-
-          echo "REST ping:"
-          rest=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: ${SUPABASE_ANON_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
-            "${SUPABASE_URL}/rest/v1/meal_services?select=id&limit=1")
-          echo "  HTTP ${rest}"
-
-          # 200 (ou 206) = projet actif et joignable. Tout autre code = échec.
-          case "${rest}" in
-            200|206) echo "✅ Supabase actif." ;;
-            *) echo "❌ Réponse inattendue (${rest})"; exit 1 ;;
-          esac
+          # Chaque requête interroge la base. Avec la clé anonyme, la RLS renvoie une liste vide.
+          for table in meal_services employees meal_records; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 \
+              -H "apikey: ${SUPABASE_ANON_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+              "${SUPABASE_URL}/rest/v1/${table}?select=id&limit=1" || true)
+            echo "${table}: HTTP ${code}"
+            case "${code}" in
+              200|206) ;;
+              *) echo "❌ Supabase injoignable ou en pause (${code})"; exit 1 ;;
+            esac
+          done
+          echo "✅ Supabase actif."
