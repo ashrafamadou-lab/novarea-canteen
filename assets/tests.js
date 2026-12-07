@@ -125,6 +125,24 @@
     eq('Coupon CSV headers recognised', csv.coupons.length, 1);
     ok('Coupon: sheet without serials ignored', C.parseCouponRows([['Employee ID', 'Name']]) === null);
 
+    // ---- Monthly report ----
+    var mm = function (d, st, how) { return { mealDate: d, status: st || 'VALID', scanMethod: how || 'QR' }; };
+    var rep = C.monthReport([
+      mm('2026-12-01'), mm('2026-12-06'), mm('2026-12-07'), mm('2026-12-07', 'VALID', 'MANUAL_ID'),
+      mm('2026-12-07', 'CANCELLED'), mm('2026-11-30'), mm('2027-01-01')
+    ], { '2026-12-02': 3 }, '2026-12', '2026-12-31');
+    eq('Month report: other months and cancelled meals excluded', rep.total.served, 4);
+    eq('Month report: first week stops on Sunday', rep.weeks[0].to, '2026-12-06');
+    eq('Month report: second week starts on Monday', rep.weeks[1].from, '2026-12-07');
+    eq('Month report: weekly count', rep.weeks[1].served, 2);
+    eq('Month report: coupons counted apart', rep.weeks[0].coupons, 3);
+    eq('Month report: manual entries', rep.total.manual, 1);
+    eq('Month report: average per day with meals', rep.total.average, 1.3);
+    eq('Month report: five weeks in December 2026', rep.weeks.length, 5);
+    var part = C.monthReport([], {}, '2026-12', '2026-12-09');
+    eq('Month report: days to come are left out', part.days.length, 9);
+    eq('Month report: February length', C.monthReport([], {}, '2027-02', '2027-12-31').days.length, 28);
+
     // ---- QR token shape ----
     var tok = C.genQrToken();
     ok('QR token has NTB-CAN prefix & 5 groups', /^NTB-CAN-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(tok));

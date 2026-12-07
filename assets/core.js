@@ -388,6 +388,37 @@
     return parts.length >= 5 ? (parts[0] + '-' + parts[1] + '-••••-••••-' + parts[parts.length - 1]) : token;
   }
 
+  // Meals served per day and per week (Monday to Sunday, cut at the month's edges).
+  // month: 'YYYY-MM'; upTo: last day to include, so that days to come are not shown as zero.
+  function monthReport(meals, couponsByDay, month, upTo) {
+    var y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7));
+    var last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var days = [], weeks = [], byDay = {};
+    var total = { served: 0, manual: 0, coupons: 0, serviceDays: 0 };
+    (meals || []).forEach(function (r) {
+      if (r.status !== 'VALID') return;
+      var d = byDay[r.mealDate] || (byDay[r.mealDate] = { served: 0, manual: 0 });
+      d.served++;
+      if (r.scanMethod === 'MANUAL_ID') d.manual++;
+    });
+    for (var n = 1; n <= last; n++) {
+      var date = month + '-' + (n < 10 ? '0' : '') + n;
+      if (upTo && date > upTo) break;
+      var found = byDay[date] || { served: 0, manual: 0 };
+      var day = { date: date, served: found.served, manual: found.manual, coupons: Number((couponsByDay || {})[date]) || 0 };
+      days.push(day);
+      if (!weeks.length || new Date(Date.UTC(y, m - 1, n)).getUTCDay() === 1) {
+        weeks.push({ from: date, to: date, served: 0, manual: 0, coupons: 0 });
+      }
+      var week = weeks[weeks.length - 1];
+      week.to = date;
+      ['served', 'manual', 'coupons'].forEach(function (k) { week[k] += day[k]; total[k] += day[k]; });
+      if (day.served) total.serviceDays++;
+    }
+    total.average = total.serviceDays ? Math.round(total.served / total.serviceDays * 10) / 10 : 0;
+    return { month: month, days: days, weeks: weeks, total: total };
+  }
+
   var api = {
     CATEGORY: CATEGORY, ACCESS: ACCESS, STATUS: STATUS,
     SCAN_METHOD: SCAN_METHOD, MEAL_STATUS: MEAL_STATUS, REASON_TEXT: REASON_TEXT,
@@ -405,6 +436,7 @@
     parseCouponSerial: parseCouponSerial,
     couponVerdict: couponVerdict,
     parseCouponRows: parseCouponRows,
+    monthReport: monthReport,
     genQrToken: genQrToken,
     tokenReference: tokenReference
   };
