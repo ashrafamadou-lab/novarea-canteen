@@ -142,6 +142,15 @@
     var part = C.monthReport([], {}, '2026-12', '2026-12-09');
     eq('Month report: days to come are left out', part.days.length, 9);
     eq('Month report: February length', C.monthReport([], {}, '2027-02', '2027-12-31').days.length, 28);
+    var paid = function (d, price, st) { return { mealDate: d, status: st || 'VALID', unitPrice: price }; };
+    var bill = C.monthReport([
+      paid('2026-12-01', 300), paid('2026-12-02', '300.00'), paid('2026-12-07', 400),
+      paid('2026-12-07', 300, 'CANCELLED'), paid('2026-11-30', 300)
+    ], { '2026-12-02': 5 }, '2026-12', '2026-12-31');
+    eq('Month report: amount of the month', bill.total.amount, 1000);
+    eq('Month report: amount of a week', bill.weeks[0].amount, 600);
+    eq('Month report: coupons add no amount', bill.days[1].amount, 300);
+    eq('Month report: meals per price', JSON.stringify(bill.rates), '[{"price":400,"served":1},{"price":300,"served":2}]');
 
     // ---- QR token shape ----
     var tok = C.genQrToken();

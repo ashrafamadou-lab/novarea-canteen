@@ -461,6 +461,7 @@ const I18N = { fr: {
   'MEAL NOT RECORDED':'REPAS NON ENREGISTRÉ',
   'Monthly report':'Rapport du mois','Month':'Mois','Days with meals':'Jours avec repas','Average per day':'Moyenne par jour',
   'By week':'Par semaine','By day':'Par jour','Week':'Semaine','Meals':'Repas','Month total':'Total du mois',
+  'Amount due to the provider':'Montant dû au prestataire','Coupons are not added to the amount.':'Les coupons ne sont pas ajoutés au montant.',
   '⬇ Download Excel':'⬇ Télécharger Excel','Print / PDF':'Imprimer / PDF','Try again':'Réessayer',
   'Report unavailable — check the connection.':'Rapport indisponible — vérifiez la connexion.',
   'Excel library still loading…':'Bibliothèque Excel en cours de chargement…',
@@ -524,6 +525,7 @@ const PATTERNS = [
   [/^Time: (.+)$/, m=>`Heure : ${m[1]}`],
   [/^Meals of (.+)$/, m=>`Repas du ${m[1]}`],
   [/^Week (\d+)$/, m=>`Semaine ${m[1]}`],
+  [/^Calculation: (.+)$/, m=>`Calcul : ${m[1]}`],
   [/^Month in progress — figures up to (.+)\.$/, m=>`Mois en cours — chiffres arrêtés au ${m[1]}.`],
   [/^(\d+) cancelled meal\(s\) not counted\.$/, m=>`${m[1]} repas annulé(s) non compté(s).`],
   [/^(\d+) selected$/, m=>`${m[1]} sélectionné(s)`],
@@ -1166,7 +1168,7 @@ async function refreshJournal(){
 }
 
 /* ===================================================================
-   MONTHLY REPORT — meals served per week and per month. Counts only, no prices.
+   MONTHLY REPORT — meals served and amount due to the provider, per week and per month. No names.
    =================================================================== */
 let REPORT_MONTH=null, monthRequest=0, MONTH_DATA=null;   // REPORT_MONTH: past month chosen; null = this month
 const currentMonth=()=>todayISO().slice(0,7);
@@ -1187,6 +1189,8 @@ function renderMonthly(){
   refreshMonthly();
 }
 function setReportMonth(v){ REPORT_MONTH=(/^\d{4}-\d{2}$/.test(v)&&v<currentMonth())?v:null; renderMonthly(); translateDOM($('#s-monthly')); }
+// "592 × 300 FCFA", or one term per price when the price changed during the month
+const rateText=r=>r.rates.map(x=>x.served+' × '+fmtMoney(x.price)).join(' + ');
 // Reads everything the report needs; throws when the server cannot be reached, so no partial report is produced.
 async function loadMonth(month){
   const today=todayISO();
@@ -1219,6 +1223,12 @@ async function refreshMonthly(){
   MONTH_DATA=report;
   const t=report.total;
   box.innerHTML=`
+   <div class="card">
+     <div class="small muted">Amount due to the provider</div>
+     <div style="font-size:1.6rem;font-weight:800;color:var(--green-dark);overflow-wrap:anywhere;">${fmtMoney(t.amount)}</div>
+     ${t.served?`<p class="small muted" style="margin:2px 0 0;">Calculation: ${rateText(report)}</p>`:''}
+     ${t.coupons?'<p class="small muted" style="margin:2px 0 0;">Coupons are not added to the amount.</p>':''}
+   </div>
    <div class="card"><div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));">
      ${kpi(t.served,'Meals served by badge')}
      ${kpi(t.coupons,'Coupons accepted')}
@@ -1226,10 +1236,10 @@ async function refreshMonthly(){
      ${kpi(t.average,'Average per day')}
    </div>${month===currentMonth()?`<p class="small muted" style="margin:10px 0 0;">Month in progress — figures up to ${frDate(todayISO())}.</p>`:''}</div>
    <div class="card"><h3>By week</h3><div class="tablewrap"><table>
-     <thead><tr><th>Week</th><th style="text-align:right;">Meals</th><th style="text-align:right;">Coupons</th></tr></thead>
+     <thead><tr><th>Week</th><th style="text-align:right;">Meals</th><th style="text-align:right;">Amount (FCFA)</th></tr></thead>
      <tbody>${report.weeks.map((w,i)=>`<tr><td><b>Week ${i+1}</b><div class="small muted">${shortDate(w.from)} – ${shortDate(w.to)}</div></td>
-       <td style="text-align:right;"><b>${w.served}</b></td><td style="text-align:right;">${w.coupons}</td></tr>`).join('')}
-       <tr><td><b>Month total</b></td><td style="text-align:right;"><b>${t.served}</b></td><td style="text-align:right;"><b>${t.coupons}</b></td></tr></tbody>
+       <td style="text-align:right;">${w.served}</td><td style="text-align:right;white-space:nowrap;"><b>${w.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
+       <tr><td><b>Month total</b></td><td style="text-align:right;"><b>${t.served}</b></td><td style="text-align:right;white-space:nowrap;"><b>${t.amount.toLocaleString('fr-FR')}</b></td></tr></tbody>
    </table></div></div>
    <div class="row" style="justify-content:center;margin-top:6px;">
      <button onclick="exportMonthly()">⬇ Download Excel</button>
@@ -1243,23 +1253,26 @@ async function exportMonthly(){
   const r=MONTH_DATA; if(!r) return;
   if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
   const wb=new ExcelJS.Workbook();
-  const sheet=(name,heads,rows,total)=>{
+  const sheet=(name,heads,rows,total,amountCol)=>{
     const ws=wb.addWorksheet(name);
     ws.columns=heads.map((h,i)=>({header:h,width:i?18:22}));
     rows.forEach(x=>ws.addRow(x));
     ws.addRow(total).font={bold:true};
     styleHeader(ws);
+    ws.getColumn(amountCol).numFmt='#,##0';
     ws.addRow([]);
+    if(r.total.served) ws.addRow([trl('Calculation: '+rateText(r))]);
+    if(r.total.coupons) ws.addRow([trl('Coupons are not added to the amount.')]);
     ws.addRow(['Novarea Textiles Benin — '+trl('Canteen')+' — '+monthName(r.month)]);
     ws.addRow([trl('Generated on')+' '+frDate(todayISO())+' — '+(SESSION.name||'')]);
   };
   const t=r.total;
-  sheet(trl('By week'), [trl('Week'),trl('From'),trl('To'),trl('Meals served by badge'),trl('Coupons accepted')],
-    r.weeks.map((w,i)=>[trl('Week')+' '+(i+1),frDate(w.from),frDate(w.to),w.served,w.coupons]),
-    [trl('Month total'),'','',t.served,t.coupons]);
-  sheet(trl('By day'), [trl('Date'),trl('Meals served by badge'),trl('Manual entries'),trl('Coupons accepted')],
-    r.days.map(d=>[frDate(d.date),d.served,d.manual,d.coupons]),
-    [trl('Month total'),t.served,t.manual,t.coupons]);
+  sheet(trl('By week'), [trl('Week'),trl('From'),trl('To'),trl('Meals served by badge'),trl('Amount (FCFA)'),trl('Coupons accepted')],
+    r.weeks.map((w,i)=>[trl('Week')+' '+(i+1),frDate(w.from),frDate(w.to),w.served,w.amount,w.coupons]),
+    [trl('Month total'),'','',t.served,t.amount,t.coupons], 5);
+  sheet(trl('By day'), [trl('Date'),trl('Meals served by badge'),trl('Manual entries'),trl('Amount (FCFA)'),trl('Coupons accepted')],
+    r.days.map(d=>[frDate(d.date),d.served,d.manual,d.amount,d.coupons]),
+    [trl('Month total'),t.served,t.manual,t.amount,t.coupons], 4);
   await xlsxDownload(wb,`NTB_Cantine_${r.month}.xlsx`);
 }
 function printMonthly(){
@@ -1269,10 +1282,13 @@ function printMonthly(){
     <h2 style="margin:0 0 4px;color:#1f6b2b;">Novarea Textiles Benin — ${esc(trl('Canteen'))}</h2>
     <p style="margin:0 0 12px;">${esc(trl('Monthly report'))} — <b>${esc(monthName(r.month))}</b></p>
     <table style="width:100%;border-collapse:collapse;color:#000;">
-      <tr>${['Week','From','To','Meals served by badge','Coupons accepted'].map(h=>`<td style="${cell}font-weight:700;">${esc(trl(h))}</td>`).join('')}</tr>
-      ${r.weeks.map((w,i)=>`<tr><td style="${cell}">${esc(trl('Week'))} ${i+1}</td><td style="${cell}">${frDate(w.from)}</td><td style="${cell}">${frDate(w.to)}</td><td style="${num}">${w.served}</td><td style="${num}">${w.coupons}</td></tr>`).join('')}
-      <tr><td style="${cell}font-weight:700;" colspan="3">${esc(trl('Month total'))}</td><td style="${num}font-weight:700;">${t.served}</td><td style="${num}font-weight:700;">${t.coupons}</td></tr>
+      <tr>${['Week','From','To','Meals served by badge','Amount (FCFA)','Coupons accepted'].map(h=>`<td style="${cell}font-weight:700;">${esc(trl(h))}</td>`).join('')}</tr>
+      ${r.weeks.map((w,i)=>`<tr><td style="${cell}">${esc(trl('Week'))} ${i+1}</td><td style="${cell}">${frDate(w.from)}</td><td style="${cell}">${frDate(w.to)}</td><td style="${num}">${w.served}</td><td style="${num}">${w.amount.toLocaleString('fr-FR')}</td><td style="${num}">${w.coupons}</td></tr>`).join('')}
+      <tr><td style="${cell}font-weight:700;" colspan="3">${esc(trl('Month total'))}</td><td style="${num}font-weight:700;">${t.served}</td><td style="${num}font-weight:700;">${t.amount.toLocaleString('fr-FR')}</td><td style="${num}font-weight:700;">${t.coupons}</td></tr>
     </table>
+    <p style="margin:14px 0 0;font-size:1.15em;">${esc(trl('Amount due to the provider'))} : <b>${fmtMoney(t.amount)}</b></p>
+    ${t.served?`<p style="margin:4px 0 0;">${esc(trl('Calculation: '+rateText(r)))}</p>`:''}
+    ${t.coupons?`<p style="margin:4px 0 0;">${esc(trl('Coupons are not added to the amount.'))}</p>`:''}
     <p style="margin:12px 0 28px;">${esc(trl('Days with meals'))} : ${t.serviceDays} — ${esc(trl('Average per day'))} : ${t.average}<br>
       ${esc(trl('Generated on'))} ${frDate(todayISO())} — ${esc(SESSION.name||'')}</p>
     <p>${esc(trl('Signature'))} : ______________________</p></div>`;
