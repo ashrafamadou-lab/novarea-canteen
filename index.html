@@ -311,6 +311,7 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
       <!-- sections injected/toggled -->
       <section class="section" id="s-dashboard"></section>
       <section class="section" id="s-scanner"></section>
+      <section class="section" id="s-journal"></section>
       <section class="section" id="s-coupons"></section>
       <section class="section" id="s-employees"></section>
       <section class="section" id="s-badges"></section>
@@ -457,6 +458,9 @@ const I18N = { fr: {
   'MEAL AUTHORIZED':'REPAS AUTORISÉ','MEAL ALREADY RECORDED':'REPAS DÉJÀ ENREGISTRÉ',
   'ACCESS NOT AUTHORIZED':'ACCÈS NON AUTORISÉ','INVALID OR REVOKED BADGE':'BADGE INVALIDE OU RÉVOQUÉ','BADGE NOT RECOGNIZED':'BADGE NON RECONNU',
   'MEAL NOT RECORDED':'REPAS NON ENREGISTRÉ',
+  'Meal log':'Journal des repas','Loading…':'Chargement…','Meals served by badge':'Repas servis (badges)','Coupons accepted':'Coupons acceptés',
+  'No meals served on this date.':'Aucun repas servi à cette date.','Manual':'Saisie manuelle',
+  'No connection — only the meals known to this device are shown.':'Pas de connexion — seuls les repas connus de cet appareil sont affichés.',
   'Cancel test meals':'Annuler des repas de test','Select all':'Tout sélectionner','Reason for cancellation':'Motif de l’annulation',
   'Cancelled meals stay in the history and are no longer billed. The person can be served again.':'Les repas annulés restent dans l’historique et ne sont plus facturés. La personne peut être servie de nouveau.',
   'Cancel selected meals':'Annuler les repas cochés','No meals to cancel on this date.':'Aucun repas à annuler à cette date.',
@@ -512,6 +516,7 @@ const PATTERNS = [
   [/^First passage: (.+)$/, m=>`Premier passage : ${m[1]}`],
   [/^Time: (.+)$/, m=>`Heure : ${m[1]}`],
   [/^Meals of (.+)$/, m=>`Repas du ${m[1]}`],
+  [/^(\d+) cancelled meal\(s\) not counted\.$/, m=>`${m[1]} repas annulé(s) non compté(s).`],
   [/^(\d+) selected$/, m=>`${m[1]} sélectionné(s)`],
   [/^(\d+) meal\(s\) cancelled\.$/, m=>`${m[1]} repas annulé(s).`],
   [/^Offline at (.+) — will be sent automatically$/, m=>`Hors ligne à ${m[1]} — sera envoyé automatiquement`],
@@ -559,7 +564,7 @@ function setLang(l){ LANG=l; localStorage.setItem('ntbc_lang',l); applyLang(); }
 function applyLang(){
   document.documentElement.lang=LANG;
   $$('.lang-btn[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===LANG));
-  if(SESSION && CURRENT){ try{ ({dashboard:renderDashboard,scanner:renderScanner,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,audit:renderAudit,tests:renderTests}[CURRENT]||(()=>{}))(); }catch(e){} }
+  if(SESSION && CURRENT){ try{ ({dashboard:renderDashboard,scanner:renderScanner,journal:renderJournal,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,audit:renderAudit,tests:renderTests}[CURRENT]||(()=>{}))(); }catch(e){} }
   translateDOM(document.body);
 }
 
@@ -617,6 +622,7 @@ const ROLES = {
 const NAV = [
   {id:'dashboard', ic:'▦', label:'Dashboard', roles:['HR_ADMIN','FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'scanner',   ic:'▣', label:'Scanner',   roles:['HR_ADMIN','SCANNER']},
+  {id:'journal',   ic:'☰', label:'Meal log',  roles:['HR_ADMIN','SCANNER']},
   {id:'coupons',   ic:'▥', label:'Coupons',   roles:['HR_ADMIN','SCANNER']},
   {id:'employees', ic:'▤', label:'Employees', roles:['HR_ADMIN']},
   {id:'badges',    ic:'❐', label:'Badges',    roles:['HR_ADMIN']},
@@ -860,6 +866,7 @@ function enterApp(){
 const NAV_ICONS={
   dashboard:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
   scanner:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+  journal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/><path d="M7 13h10M7 17h6"/>',
   coupons:'<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15 6v2.5M15 11v2M15 15.5V18"/>',
   employees:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   badges:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="10" r="2"/><path d="M6 16a2.5 2.5 0 0 1 5 0"/><path d="M14 9h4"/><path d="M14 13h4"/>',
@@ -892,7 +899,7 @@ function showSection(id){
   $$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===id));
   $('#mtitle').textContent=(NAV.find(n=>n.id===id)||{}).label||'';
   closeNav();
-  ({dashboard:renderDashboard,scanner:renderScanner,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,
+  ({dashboard:renderDashboard,scanner:renderScanner,journal:renderJournal,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,
     imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,
     audit:renderAudit,tests:renderTests}[id]||(()=>{}))();
   translateDOM(document.body);
@@ -1096,6 +1103,55 @@ async function manualConfirm(){
   if(!e){ toast('No employee with that ID.'); return; }
   closeModal();
   await validateAndRecord(id,'MANUAL_ID');
+}
+
+/* ===================================================================
+   MEAL LOG — dishes served on a chosen day. No prices: this is the canteen's screen.
+   =================================================================== */
+let LOG_DAY=null, logRequest=0;          // LOG_DAY: past day chosen; null = today
+function renderJournal(){
+  const day=LOG_DAY||todayISO();
+  $('#s-journal').innerHTML=`
+   <div class="flex-between">
+     <h2 style="margin:0;">Meal log</h2>
+     <div class="row"><label for="jl-day" class="small" style="margin:0;">Date</label>
+       <input type="date" id="jl-day" value="${day}" max="${todayISO()}" onchange="setLogDay(this.value)" style="width:auto;"></div>
+   </div>
+   <div id="jl-body" style="margin-top:14px;"><p class="muted small">Loading…</p></div>`;
+  refreshJournal();
+}
+function setLogDay(v){ LOG_DAY=(v&&v<todayISO())?v:null; renderJournal(); translateDOM($('#s-journal')); }
+async function refreshJournal(){
+  const day=LOG_DAY||todayISO(), mine=++logRequest;
+  const local=()=>getMeals().filter(m=>m.mealDate===day);
+  let offline=false;
+  // the app only keeps recent weeks in memory, so older days are read from the server
+  const readMeals=async()=>{
+    if(!CLOUD) return local();
+    try{
+      const {data,error}=await SB.from('meal_records').select('*').eq('meal_date',day);
+      if(error) throw error;
+      return withPendingMeals(data.map(mapMealFromDb)).filter(m=>m.mealDate===day);
+    }catch(e){ offline=true; return local(); }
+  };
+  const [meals,coupons]=await Promise.all([ readMeals(), couponSummary(day).then(c=>c.accepted).catch(()=>null) ]);
+  const box=$('#jl-body'); if(!box||mine!==logRequest) return;      // a newer date was chosen meanwhile
+  const served=meals.filter(m=>m.status==='VALID').sort((a,b)=>new Date(b.scannedAt)-new Date(a.scannedAt));
+  const cancelled=meals.filter(m=>m.status==='CANCELLED').length;
+  box.innerHTML=`
+   ${offline?'<p class="small" style="color:var(--warn);font-weight:700;">No connection — only the meals known to this device are shown.</p>':''}
+   <div class="card"><div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));">
+     ${kpi(served.length,'Meals served by badge')}
+     ${kpi(served.filter(m=>m.scanMethod==='MANUAL_ID').length,'Manual entries')}
+     ${kpi(coupons==null?'—':coupons,'Coupons accepted')}
+   </div>${cancelled?`<p class="small muted" style="margin:10px 0 0;">${cancelled} cancelled meal(s) not counted.</p>`:''}</div>
+   <div class="card">${served.length?`<div class="tablewrap"><table>
+     <thead><tr><th>Time</th><th>Employee</th></tr></thead>
+     <tbody>${served.map(m=>{const e=empById(m.employeeId);return `<tr>
+       <td style="white-space:nowrap;vertical-align:top;">${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</td>
+       <td style="overflow-wrap:anywhere;"><b>${esc(e?.fullName||'')}</b><div class="small muted">${esc(m.employeeId)}${e?.department?' · '+esc(e.department):''}</div>${m.scanMethod==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}</td></tr>`;}).join('')}</tbody>
+   </table></div>`:'<p class="muted small" style="margin:0;">No meals served on this date.</p>'}</div>`;
+  translateDOM(box);
 }
 
 /* ===================================================================
@@ -1911,7 +1967,7 @@ async function cloudLoadAll(){
       _mealChannel = SB.channel('meals')
         .on('postgres_changes',{event:'*',schema:'public',table:'meal_records'}, ()=>{
           SB.from('meal_records').select('*').gte('meal_date',todayISO()).then(({data})=>{
-            if(data){ const others=state.meals.filter(m=>m.mealDate<todayISO()); state.meals=withPendingMeals(others.concat(data.map(mapMealFromDb))); refreshScanCount(); if(CURRENT==='dashboard')renderDashboard(); }
+            if(data){ const others=state.meals.filter(m=>m.mealDate<todayISO()); state.meals=withPendingMeals(others.concat(data.map(mapMealFromDb))); refreshScanCount(); if(CURRENT==='dashboard')renderDashboard(); if(CURRENT==='journal')refreshJournal(); }
           });
         })
         .subscribe();
