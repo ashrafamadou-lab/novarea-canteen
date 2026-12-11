@@ -1358,13 +1358,18 @@ async function exportMonthly(){
 function printMonthly(){
   const r=MONTH_DATA; if(!r) return;
   const t=r.total, cell='border:1px solid #999;padding:6px 10px;', num=cell+'text-align:right;';
-  $('#print-area').innerHTML=`<div style="width:100%;color:#000;font-family:Arial,sans-serif;">
-    <h2 style="margin:0 0 4px;color:#1f6b2b;">Novarea Textiles Benin — ${esc(trl('Canteen'))}</h2>
-    <p style="margin:0 0 12px;">${esc(trl('Monthly report'))} — <b>${esc(monthName(r.month))}</b></p>
+  // One A4 page on Novarea letterhead: the header and footer are taken from the company's letterhead file.
+  const area=$('#print-area');
+  area.innerHTML=`<style>@page{size:A4 portrait;margin:0}</style>
+  <div style="position:relative;width:100%;min-height:296mm;color:#000;font-family:Calibri,Arial,sans-serif;">
+    <img src="assets/letterhead-top.png" alt="Novarea Textiles — Bénin" style="display:block;width:100%;height:auto;">
+    <div style="padding:7mm 20mm 32mm;">
+    <h2 style="margin:0 0 4px;color:#1f6b2b;text-align:center;">${esc(trl('Monthly report'))} — ${esc(trl('Canteen'))}</h2>
+    <p style="margin:0 0 14px;text-align:center;font-size:1.1em;"><b>${esc(monthName(r.month))}</b></p>
     ${r.partial?`<p style="margin:0 0 12px;"><b>${esc(partialText(r))}</b></p>`:''}
     <table style="width:100%;border-collapse:collapse;color:#000;">
       <tr>${['Week','From','To','Meals served by badge','Amount (FCFA)','Coupons accepted'].map(h=>`<td style="${cell}font-weight:700;">${esc(trl(h))}</td>`).join('')}</tr>
-      ${r.weeks.map(w=>`<tr><td style="${cell}">${esc(trl('Week'))} ${w.n}</td><td style="${cell}">${frDate(w.from)}</td><td style="${cell}">${frDate(w.to)}</td><td style="${num}">${w.served}</td><td style="${num}">${w.amount.toLocaleString('fr-FR')}</td><td style="${num}">${w.coupons}</td></tr>`).join('')}
+      ${r.weeks.map(w=>`<tr><td style="${cell}white-space:nowrap;">${esc(trl('Week'))} ${w.n}</td><td style="${cell}">${frDate(w.from)}</td><td style="${cell}">${frDate(w.to)}</td><td style="${num}">${w.served}</td><td style="${num}">${w.amount.toLocaleString('fr-FR')}</td><td style="${num}">${w.coupons}</td></tr>`).join('')}
       <tr><td style="${cell}font-weight:700;" colspan="3">${esc(trl(r.partial?'Selected total':'Month total'))}</td><td style="${num}font-weight:700;">${t.served}</td><td style="${num}font-weight:700;">${t.amount.toLocaleString('fr-FR')}</td><td style="${num}font-weight:700;">${t.coupons}</td></tr>
     </table>
     <p style="margin:14px 0 0;font-size:1.15em;">${esc(trl('Amount due to the provider'))} : <b>${fmtMoney(t.amount)}</b></p>
@@ -1375,10 +1380,14 @@ function printMonthly(){
     <table style="width:100%;border-collapse:collapse;table-layout:fixed;color:#000;page-break-inside:avoid;break-inside:avoid;">
       <tr>${SIGNERS.map(x=>`<td style="${cell}vertical-align:top;overflow-wrap:anywhere;"><b>${esc(trl(x))}</b>
         <div style="margin-top:14px;">${esc(trl('Name'))} :</div><div style="margin-top:14px;">${esc(trl('Date'))} :</div>
-        <div style="margin-top:14px;height:80px;">${esc(trl('Signature'))} :</div></td>`).join('')}</tr>
-    </table></div>`;
+        <div style="margin-top:14px;height:68px;">${esc(trl('Signature'))} :</div></td>`).join('')}</tr>
+    </table>
+    </div>
+    <img src="assets/letterhead-bottom.png" alt="" style="position:absolute;left:0;bottom:0;display:block;width:100%;height:auto;">
+  </div>`;
   audit('EXPORT_REPORT','report','print-'+r.month);
-  setTimeout(()=>window.print(),300);
+  // print only once the letterhead pictures are ready
+  Promise.all([...area.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>window.print());
 }
 
 /* ===================================================================
