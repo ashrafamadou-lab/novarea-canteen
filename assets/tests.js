@@ -151,6 +151,15 @@
     eq('Month report: amount of a week', bill.weeks[0].amount, 600);
     eq('Month report: coupons add no amount', bill.days[1].amount, 300);
     eq('Month report: meals per price', JSON.stringify(bill.rates), '[{"price":400,"served":1},{"price":300,"served":2}]');
+    var part2 = C.pickDays(bill, new Set(['2026-12-07']));
+    eq('Pick days: amount of the days kept', part2.total.amount, 600);
+    eq('Pick days: only chosen days are listed', part2.days.map(function (d) { return d.date; }).join(), '2026-12-01,2026-12-02');
+    eq('Pick days: a week left out disappears', part2.weeks.length, 1);
+    eq('Pick days: price of a left-out day is not listed', JSON.stringify(part2.rates), '[{"price":300,"served":2}]');
+    var late = C.pickDays(bill, new Set(['2026-12-01', '2026-12-02']));
+    eq('Pick days: week numbers are kept', late.weeks[0].n, 2);
+    ok('Pick days: nothing left out gives the full report', C.pickDays(bill, new Set()) === bill);
+    eq('Pick days: nothing chosen gives zero', C.pickDays(bill, new Set(['2026-12-01', '2026-12-02', '2026-12-07'])).total.amount, 0);
 
     // ---- QR token shape ----
     var tok = C.genQrToken();

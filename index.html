@@ -87,6 +87,14 @@ button.small{padding:6px 10px;font-size:.85rem;}
 button:disabled{opacity:.5;cursor:not-allowed;}
 input,select,textarea{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--border-2);background:rgba(255,255,255,.8);color:var(--ink);width:100%;}
 label{display:block;font-size:.82rem;color:var(--ink-2);font-weight:600;margin:8px 0 4px;}
+/* monthly report: choice of days and weeks */
+#s-monthly summary{cursor:pointer;}
+#s-monthly summary .small{margin-top:2px;}
+.mr-week{margin-top:14px;}
+.mr-week label{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;min-width:0;}
+.mr-week input{width:20px;height:20px;flex:none;margin:0;accent-color:#2f8f3e;}
+.mr-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin-top:8px;}
+.mr-week label.mr-day{border:1px solid var(--border-2);border-radius:10px;padding:8px;}
 table{width:100%;border-collapse:collapse;font-size:.9rem;}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border-2);}
 th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;background:rgba(255,255,255,.9);backdrop-filter:blur(6px);}
@@ -187,7 +195,7 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 .conn-dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
 .conn-online{background:#22a35a;} .conn-offline{background:#c0392b;} .conn-local{background:#b7791f;}
 /* ---------- Badge print (portrait ID card) ---------- */
-#print-area{position:fixed;left:-9999px;top:0;}
+#print-area{position:fixed;left:-9999px;top:0;width:800px;visibility:hidden;}
 .id-card{width:300px;background:#fff;color:#1c2a20;border:1px solid #d3e2d7;border-radius:16px;overflow:hidden;display:inline-flex;flex-direction:column;vertical-align:top;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.08);-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 .id-card .hd{background:linear-gradient(135deg,#2f8f3e,#1f6b2b);color:#fff;padding:11px 14px;display:flex;align-items:center;gap:9px;}
 .id-card .hd img{height:26px;width:auto;}
@@ -212,7 +220,7 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
   html,body{ background:#fff !important; }
   body::before, body::after{ display:none !important; }
   body > *:not(#print-area){ display:none !important; }
-  #print-area{ position:static !important; left:auto !important; top:auto !important; display:flex !important; flex-wrap:wrap; gap:6mm; align-content:flex-start; }
+  #print-area{ position:static !important; left:auto !important; top:auto !important; width:auto !important; visibility:visible !important; display:flex !important; flex-wrap:wrap; gap:6mm; align-content:flex-start; }
   #print-area .id-card{ page-break-inside:avoid; break-inside:avoid; box-shadow:none !important; margin:0; }
   .id-card, .id-card *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
 }
@@ -461,6 +469,10 @@ const I18N = { fr: {
   'MEAL NOT RECORDED':'REPAS NON ENREGISTRÉ',
   'Monthly report':'Rapport du mois','Month':'Mois','Days with meals':'Jours avec repas','Average per day':'Moyenne par jour',
   'By week':'Par semaine','By day':'Par jour','Week':'Semaine','Meals':'Repas','Month total':'Total du mois',
+  'Choose days and weeks':'Choisir les jours et les semaines','Clear all':'Tout décocher','All days included':'Tous les jours sont inclus',
+  'Selected total':'Total sélectionné','No day selected.':'Aucun jour sélectionné.','Caterer':'Prestataire',
+  'Partial report — only the selected days are counted.':'Rapport partiel — seuls les jours cochés sont comptés.',
+  'Partial report — days included:':'Rapport partiel — jours retenus :',
   'Amount due to the provider':'Montant dû au prestataire','Coupons are not added to the amount.':'Les coupons ne sont pas ajoutés au montant.',
   '⬇ Download Excel':'⬇ Télécharger Excel','Print / PDF':'Imprimer / PDF','Try again':'Réessayer',
   'Report unavailable — check the connection.':'Rapport indisponible — vérifiez la connexion.',
@@ -526,6 +538,7 @@ const PATTERNS = [
   [/^Meals of (.+)$/, m=>`Repas du ${m[1]}`],
   [/^Week (\d+)$/, m=>`Semaine ${m[1]}`],
   [/^Calculation: (.+)$/, m=>`Calcul : ${m[1]}`],
+  [/^(\d+) of (\d+) days included$/, m=>`${m[1]} jour(s) retenu(s) sur ${m[2]}`],
   [/^Month in progress — figures up to (.+)\.$/, m=>`Mois en cours — chiffres arrêtés au ${m[1]}.`],
   [/^(\d+) cancelled meal\(s\) not counted\.$/, m=>`${m[1]} repas annulé(s) non compté(s).`],
   [/^(\d+) selected$/, m=>`${m[1]} sélectionné(s)`],
@@ -1171,6 +1184,8 @@ async function refreshJournal(){
    MONTHLY REPORT — meals served and amount due to the provider, per week and per month. No names.
    =================================================================== */
 let REPORT_MONTH=null, monthRequest=0, MONTH_DATA=null;   // REPORT_MONTH: past month chosen; null = this month
+// MONTH_FULL: whole month as read; MONTH_DATA: what the chosen days give (screen, Excel and print use it)
+let MONTH_FULL=null, PICK_OPEN=false, PICK_MONTH='', PICK_SKIP=new Set();
 const currentMonth=()=>todayISO().slice(0,7);
 const shortDate=iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
 function monthName(month){
@@ -1220,35 +1235,88 @@ async function refreshMonthly(){
       <button class="secondary" onclick="renderMonthly();translateDOM($('#s-monthly'))">Try again</button></div>`;
     translateDOM(box); return;
   }
-  MONTH_DATA=report;
-  const t=report.total;
+  MONTH_FULL=report;
+  if(PICK_MONTH!==month){ PICK_MONTH=month; PICK_SKIP=new Set(); }
+  box.innerHTML='<div id="mr-pick"></div><div id="mr-figures"></div>';
+  drawPicker(); drawFigures();
+}
+const activeDays=()=>MONTH_FULL.days.filter(d=>d.served||d.coupons);
+const weekDay=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString(LANG==='fr'?'fr-FR':'en-GB',{weekday:'short',timeZone:'UTC'});
+function drawPicker(){
+  const box=$('#mr-pick'); if(!box) return;
+  const days=activeDays();
+  if(!days.length){ box.innerHTML=''; return; }
+  box.innerHTML=`<details class="card" ${PICK_OPEN?'open':''} ontoggle="PICK_OPEN=this.open">
+    <summary><b>Choose days and weeks</b><div class="small muted" id="mr-picked"></div></summary>
+    <div class="row" style="margin-top:12px;">
+      <button class="small secondary" onclick="pickAll(true)">Select all</button>
+      <button class="small secondary" onclick="pickAll(false)">Clear all</button>
+    </div>
+    ${MONTH_FULL.weeks.map(w=>{
+      const list=days.filter(d=>d.week===w.n); if(!list.length) return '';
+      return `<div class="mr-week">
+        <label><input type="checkbox" data-week="${w.n}" onchange="pickWeek(${w.n},this.checked)"><span><b>Week ${w.n}</b> <span class="small muted">${shortDate(w.from)} – ${shortDate(w.to)}</span></span></label>
+        <div class="mr-days">${list.map(d=>`<label class="mr-day"><input type="checkbox" data-day="${d.date}" onchange="pickDay('${d.date}',this.checked)">
+          <span>${weekDay(d.date)} ${shortDate(d.date)}<span class="small muted" style="display:block;">${d.served}</span></span></label>`).join('')}</div>
+      </div>`;}).join('')}
+  </details>`;
+  syncPicker();
+  translateDOM(box);
+}
+// ticks the boxes from the selection without rebuilding them, so focus and scroll stay put
+function syncPicker(){
+  const days=activeDays(), kept=days.filter(d=>!PICK_SKIP.has(d.date)).length;
+  document.querySelectorAll('#mr-pick input[data-day]').forEach(b=>b.checked=!PICK_SKIP.has(b.dataset.day));
+  document.querySelectorAll('#mr-pick input[data-week]').forEach(b=>{
+    const list=days.filter(d=>d.week===Number(b.dataset.week)), on=list.filter(d=>!PICK_SKIP.has(d.date)).length;
+    b.checked=on===list.length; b.indeterminate=on>0&&on<list.length;
+  });
+  const note=$('#mr-picked');
+  if(note){
+    const text=kept===days.length?'All days included':`${kept} of ${days.length} days included`;
+    note.textContent=trl(text); if(note.firstChild) note.firstChild._en=text;
+  }
+}
+function pickChanged(){ syncPicker(); drawFigures(); }
+function pickDay(date,on){ on?PICK_SKIP.delete(date):PICK_SKIP.add(date); pickChanged(); }
+function pickWeek(n,on){ activeDays().filter(d=>d.week===n).forEach(d=>on?PICK_SKIP.delete(d.date):PICK_SKIP.add(d.date)); pickChanged(); }
+function pickAll(on){ PICK_SKIP=on?new Set():new Set(activeDays().map(d=>d.date)); pickChanged(); }
+function drawFigures(){
+  const box=$('#mr-figures'); if(!box) return;
+  const report=MONTH_DATA=CC.pickDays(MONTH_FULL,PICK_SKIP);
+  const t=report.total, none=report.partial&&!report.days.length;
+  const totalLabel=report.partial?'Selected total':'Month total';
   box.innerHTML=`
    <div class="card">
      <div class="small muted">Amount due to the provider</div>
      <div style="font-size:1.6rem;font-weight:800;color:var(--green-dark);overflow-wrap:anywhere;">${fmtMoney(t.amount)}</div>
      ${t.served?`<p class="small muted" style="margin:2px 0 0;">Calculation: ${rateText(report)}</p>`:''}
      ${t.coupons?'<p class="small muted" style="margin:2px 0 0;">Coupons are not added to the amount.</p>':''}
+     ${report.partial?'<p class="small" style="margin:8px 0 0;color:var(--warn);font-weight:700;">Partial report — only the selected days are counted.</p>':''}
    </div>
    <div class="card"><div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));">
      ${kpi(t.served,'Meals served by badge')}
      ${kpi(t.coupons,'Coupons accepted')}
      ${kpi(t.serviceDays,'Days with meals')}
      ${kpi(t.average,'Average per day')}
-   </div>${month===currentMonth()?`<p class="small muted" style="margin:10px 0 0;">Month in progress — figures up to ${frDate(todayISO())}.</p>`:''}</div>
-   <div class="card"><h3>By week</h3><div class="tablewrap"><table>
+   </div>${report.month===currentMonth()?`<p class="small muted" style="margin:10px 0 0;">Month in progress — figures up to ${frDate(todayISO())}.</p>`:''}</div>
+   <div class="card"><h3>By week</h3>${none?'<p class="muted small" style="margin:0;">No day selected.</p>':`<div class="tablewrap"><table>
      <thead><tr><th>Week</th><th style="text-align:right;">Meals</th><th style="text-align:right;">Amount (FCFA)</th></tr></thead>
-     <tbody>${report.weeks.map((w,i)=>`<tr><td><b>Week ${i+1}</b><div class="small muted">${shortDate(w.from)} – ${shortDate(w.to)}</div></td>
+     <tbody>${report.weeks.map(w=>`<tr><td><b>Week ${w.n}</b><div class="small muted">${shortDate(w.from)} – ${shortDate(w.to)}</div></td>
        <td style="text-align:right;">${w.served}</td><td style="text-align:right;white-space:nowrap;"><b>${w.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
-       <tr><td><b>Month total</b></td><td style="text-align:right;"><b>${t.served}</b></td><td style="text-align:right;white-space:nowrap;"><b>${t.amount.toLocaleString('fr-FR')}</b></td></tr></tbody>
-   </table></div></div>
+       <tr><td><b>${totalLabel}</b></td><td style="text-align:right;"><b>${t.served}</b></td><td style="text-align:right;white-space:nowrap;"><b>${t.amount.toLocaleString('fr-FR')}</b></td></tr></tbody>
+   </table></div>`}</div>
    <div class="row" style="justify-content:center;margin-top:6px;">
-     <button onclick="exportMonthly()">⬇ Download Excel</button>
-     <button class="secondary" onclick="printMonthly()">Print / PDF</button>
+     <button onclick="exportMonthly()" ${none?'disabled':''}>⬇ Download Excel</button>
+     <button class="secondary" onclick="printMonthly()" ${none?'disabled':''}>Print / PDF</button>
    </div>`;
   translateDOM(box);
 }
 // Report files follow the language of the screen.
 const trl=s=>trPhrase(s)||s;
+// The monthly report is signed by these four, in this order.
+const SIGNERS=['Caterer','Welfare Officer','HR Manager','COO'];
+const partialText=r=>trl('Partial report — days included:')+' '+r.days.map(d=>shortDate(d.date)).join(', ');
 async function exportMonthly(){
   const r=MONTH_DATA; if(!r) return;
   if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
@@ -1263,16 +1331,28 @@ async function exportMonthly(){
     ws.addRow([]);
     if(r.total.served) ws.addRow([trl('Calculation: '+rateText(r))]);
     if(r.total.coupons) ws.addRow([trl('Coupons are not added to the amount.')]);
+    if(r.partial) ws.addRow([partialText(r)]);
     ws.addRow(['Novarea Textiles Benin — '+trl('Canteen')+' — '+monthName(r.month)]);
     ws.addRow([trl('Generated on')+' '+frDate(todayISO())+' — '+(SESSION.name||'')]);
+    ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0};
+    return ws;
   };
   const t=r.total;
-  sheet(trl('By week'), [trl('Week'),trl('From'),trl('To'),trl('Meals served by badge'),trl('Amount (FCFA)'),trl('Coupons accepted')],
-    r.weeks.map((w,i)=>[trl('Week')+' '+(i+1),frDate(w.from),frDate(w.to),w.served,w.amount,w.coupons]),
-    [trl('Month total'),'','',t.served,t.amount,t.coupons], 5);
+  const summary=sheet(trl('By week'), [trl('Week'),trl('From'),trl('To'),trl('Meals served by badge'),trl('Amount (FCFA)'),trl('Coupons accepted')],
+    r.weeks.map(w=>[trl('Week')+' '+w.n,frDate(w.from),frDate(w.to),w.served,w.amount,w.coupons]),
+    [trl(r.partial?'Selected total':'Month total'),'','',t.served,t.amount,t.coupons], 5);
   sheet(trl('By day'), [trl('Date'),trl('Meals served by badge'),trl('Manual entries'),trl('Amount (FCFA)'),trl('Coupons accepted')],
     r.days.map(d=>[frDate(d.date),d.served,d.manual,d.amount,d.coupons]),
-    [trl('Month total'),t.served,t.manual,t.amount,t.coupons], 4);
+    [trl(r.partial?'Selected total':'Month total'),t.served,t.manual,t.amount,t.coupons], 4);
+  summary.addRow([]);
+  summary.addRow(SIGNERS.map(x=>trl(x))).font={bold:true};
+  ['Name','Date','Signature'].forEach(label=>{
+    const row=summary.addRow(SIGNERS.map(()=>trl(label)+' :'));
+    row.height=label==='Signature'?60:22;
+    row.alignment={vertical:'top'};
+  });
+  for(let n=summary.rowCount-3;n<=summary.rowCount;n++) for(let col=1;col<=SIGNERS.length;col++)
+    summary.getRow(n).getCell(col).border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
   await xlsxDownload(wb,`NTB_Cantine_${r.month}.xlsx`);
 }
 function printMonthly(){
@@ -1281,17 +1361,22 @@ function printMonthly(){
   $('#print-area').innerHTML=`<div style="width:100%;color:#000;font-family:Arial,sans-serif;">
     <h2 style="margin:0 0 4px;color:#1f6b2b;">Novarea Textiles Benin — ${esc(trl('Canteen'))}</h2>
     <p style="margin:0 0 12px;">${esc(trl('Monthly report'))} — <b>${esc(monthName(r.month))}</b></p>
+    ${r.partial?`<p style="margin:0 0 12px;"><b>${esc(partialText(r))}</b></p>`:''}
     <table style="width:100%;border-collapse:collapse;color:#000;">
       <tr>${['Week','From','To','Meals served by badge','Amount (FCFA)','Coupons accepted'].map(h=>`<td style="${cell}font-weight:700;">${esc(trl(h))}</td>`).join('')}</tr>
-      ${r.weeks.map((w,i)=>`<tr><td style="${cell}">${esc(trl('Week'))} ${i+1}</td><td style="${cell}">${frDate(w.from)}</td><td style="${cell}">${frDate(w.to)}</td><td style="${num}">${w.served}</td><td style="${num}">${w.amount.toLocaleString('fr-FR')}</td><td style="${num}">${w.coupons}</td></tr>`).join('')}
-      <tr><td style="${cell}font-weight:700;" colspan="3">${esc(trl('Month total'))}</td><td style="${num}font-weight:700;">${t.served}</td><td style="${num}font-weight:700;">${t.amount.toLocaleString('fr-FR')}</td><td style="${num}font-weight:700;">${t.coupons}</td></tr>
+      ${r.weeks.map(w=>`<tr><td style="${cell}">${esc(trl('Week'))} ${w.n}</td><td style="${cell}">${frDate(w.from)}</td><td style="${cell}">${frDate(w.to)}</td><td style="${num}">${w.served}</td><td style="${num}">${w.amount.toLocaleString('fr-FR')}</td><td style="${num}">${w.coupons}</td></tr>`).join('')}
+      <tr><td style="${cell}font-weight:700;" colspan="3">${esc(trl(r.partial?'Selected total':'Month total'))}</td><td style="${num}font-weight:700;">${t.served}</td><td style="${num}font-weight:700;">${t.amount.toLocaleString('fr-FR')}</td><td style="${num}font-weight:700;">${t.coupons}</td></tr>
     </table>
     <p style="margin:14px 0 0;font-size:1.15em;">${esc(trl('Amount due to the provider'))} : <b>${fmtMoney(t.amount)}</b></p>
     ${t.served?`<p style="margin:4px 0 0;">${esc(trl('Calculation: '+rateText(r)))}</p>`:''}
     ${t.coupons?`<p style="margin:4px 0 0;">${esc(trl('Coupons are not added to the amount.'))}</p>`:''}
-    <p style="margin:12px 0 28px;">${esc(trl('Days with meals'))} : ${t.serviceDays} — ${esc(trl('Average per day'))} : ${t.average}<br>
+    <p style="margin:12px 0 20px;">${esc(trl('Days with meals'))} : ${t.serviceDays} — ${esc(trl('Average per day'))} : ${t.average}<br>
       ${esc(trl('Generated on'))} ${frDate(todayISO())} — ${esc(SESSION.name||'')}</p>
-    <p>${esc(trl('Signature'))} : ______________________</p></div>`;
+    <table style="width:100%;border-collapse:collapse;table-layout:fixed;color:#000;page-break-inside:avoid;break-inside:avoid;">
+      <tr>${SIGNERS.map(x=>`<td style="${cell}vertical-align:top;overflow-wrap:anywhere;"><b>${esc(trl(x))}</b>
+        <div style="margin-top:14px;">${esc(trl('Name'))} :</div><div style="margin-top:14px;">${esc(trl('Date'))} :</div>
+        <div style="margin-top:14px;height:80px;">${esc(trl('Signature'))} :</div></td>`).join('')}</tr>
+    </table></div>`;
   audit('EXPORT_REPORT','report','print-'+r.month);
   setTimeout(()=>window.print(),300);
 }

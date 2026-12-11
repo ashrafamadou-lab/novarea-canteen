@@ -393,37 +393,59 @@
   function monthReport(meals, couponsByDay, month, upTo) {
     var y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7));
     var last = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    var days = [], weeks = [], byDay = {}, byPrice = {};
-    var total = { served: 0, manual: 0, coupons: 0, amount: 0, serviceDays: 0 };
+    var days = [], byDay = {}, week = 0;
     (meals || []).forEach(function (r) {
       if (r.status !== 'VALID') return;
-      var d = byDay[r.mealDate] || (byDay[r.mealDate] = { served: 0, manual: 0, amount: 0, prices: [] });
+      var d = byDay[r.mealDate] || (byDay[r.mealDate] = { served: 0, manual: 0, amount: 0, prices: {} });
       d.served++;
       // each meal is billed at the price in force when it was served
       var price = Number(r.unitPrice) || 0;
       d.amount += price;
-      d.prices.push(price);
+      d.prices[price] = (d.prices[price] || 0) + 1;
       if (r.scanMethod === 'MANUAL_ID') d.manual++;
     });
     for (var n = 1; n <= last; n++) {
       var date = month + '-' + (n < 10 ? '0' : '') + n;
       if (upTo && date > upTo) break;
-      var found = byDay[date] || { served: 0, manual: 0, amount: 0, prices: [] };
-      found.prices.forEach(function (p) { byPrice[p] = (byPrice[p] || 0) + 1; });
-      var day = { date: date, served: found.served, manual: found.manual, amount: found.amount, coupons: Number((couponsByDay || {})[date]) || 0 };
-      days.push(day);
-      if (!weeks.length || new Date(Date.UTC(y, m - 1, n)).getUTCDay() === 1) {
-        weeks.push({ from: date, to: date, served: 0, manual: 0, amount: 0, coupons: 0 });
-      }
-      var week = weeks[weeks.length - 1];
-      week.to = date;
-      ['served', 'manual', 'amount', 'coupons'].forEach(function (k) { week[k] += day[k]; total[k] += day[k]; });
-      if (day.served) total.serviceDays++;
+      if (!week || new Date(Date.UTC(y, m - 1, n)).getUTCDay() === 1) week++;
+      var found = byDay[date] || { served: 0, manual: 0, amount: 0, prices: {} };
+      days.push({ date: date, week: week, served: found.served, manual: found.manual, amount: found.amount,
+        prices: found.prices, coupons: Number((couponsByDay || {})[date]) || 0 });
     }
+    return summarizeDays(month, days);
+  }
+
+  // Totals, weeks and meals per price for a list of days. Weeks keep their number within the month.
+  function summarizeDays(month, days) {
+    var weeks = [], byPrice = {};
+    var total = { served: 0, manual: 0, coupons: 0, amount: 0, serviceDays: 0 };
+    days.forEach(function (day) {
+      var w = weeks[weeks.length - 1];
+      if (!w || w.n !== day.week) {
+        w = { n: day.week, from: day.date, to: day.date, served: 0, manual: 0, amount: 0, coupons: 0 };
+        weeks.push(w);
+      }
+      w.to = day.date;
+      ['served', 'manual', 'amount', 'coupons'].forEach(function (k) { w[k] += day[k]; total[k] += day[k]; });
+      if (day.served) total.serviceDays++;
+      Object.keys(day.prices).forEach(function (p) { byPrice[p] = (byPrice[p] || 0) + day.prices[p]; });
+    });
     total.average = total.serviceDays ? Math.round(total.served / total.serviceDays * 10) / 10 : 0;
     var rates = Object.keys(byPrice).map(Number).sort(function (a, b) { return b - a; })
       .map(function (p) { return { price: p, served: byPrice[p] }; });
     return { month: month, days: days, weeks: weeks, total: total, rates: rates };
+  }
+
+  // The report limited to chosen days. skipped: Set of dates left out by the user.
+  // Once something is left out, only days with a meal or a coupon are kept, so that
+  // the weeks and dates shown are exactly those that were chosen.
+  function pickDays(report, skipped) {
+    var active = report.days.filter(function (d) { return d.served || d.coupons; });
+    var kept = active.filter(function (d) { return !skipped.has(d.date); });
+    if (kept.length === active.length) return report;
+    var picked = summarizeDays(report.month, kept);
+    picked.partial = true;
+    return picked;
   }
 
   var api = {
@@ -444,6 +466,7 @@
     couponVerdict: couponVerdict,
     parseCouponRows: parseCouponRows,
     monthReport: monthReport,
+    pickDays: pickDays,
     genQrToken: genQrToken,
     tokenReference: tokenReference
   };
