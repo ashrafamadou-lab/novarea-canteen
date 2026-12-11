@@ -391,3 +391,107 @@ revoke execute on function public.redeem_coupon(text, date) from public, anon;
 revoke execute on function public.coupon_day_summary(date) from public, anon;
 grant execute on function public.redeem_coupon(text, date) to authenticated;
 grant execute on function public.coupon_day_summary(date) to authenticated;
+
+-- ====================================================================
+-- Control codes of printed reports (QR check)
+-- ====================================================================
+create table if not exists public.report_checks (
+  code              text primary key,
+  month             text not null,
+  days              date[] not null,
+  partial           boolean not null,
+  meals             integer not null,
+  amount            numeric(12,2) not null,
+  coupons           integer not null,
+  daily             jsonb not null,
+  output            text not null,
+  generated_at      timestamptz not null default now(),
+  generated_by      uuid not null,
+  generated_by_name text
+);
+alter table public.report_checks enable row level security;
+-- No insert/update/delete policy: rows are only written by register_report().
+revoke all on public.report_checks from anon, authenticated;
+grant select on public.report_checks to authenticated;
+drop policy if exists report_checks_read on public.report_checks;
+create policy report_checks_read on public.report_checks for select to authenticated using (public.is_hr_admin());
+
+-- Figures are computed here from meal_records; the caller only states what it displays.
+create or replace function public.register_report(p_month text, p_days date[], p_meals integer, p_amount numeric, p_output text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_role    text;
+  v_name    text;
+  v_from    date;
+  v_to      date;
+  v_days    date[];
+  v_daily   jsonb;
+  v_meals   integer;
+  v_amount  numeric;
+  v_coupons integer;
+  v_partial boolean;
+  v_code    text;
+  v_at      timestamptz := now();
+begin
+  select p.role, p.full_name into v_role, v_name from public.profiles p where p.id = auth.uid() and p.is_active;
+  if v_role is null or v_role not in ('HR_ADMIN','SCANNER') then
+    raise exception 'NOT_ALLOWED' using errcode = '42501';
+  end if;
+  if p_month is null or p_month !~ '^\d{4}-(0[1-9]|1[0-2])$' or p_output not in ('print','excel') then
+    raise exception 'BAD_REQUEST' using errcode = '22023';
+  end if;
+  v_from := (p_month || '-01')::date;
+  v_to   := (v_from + interval '1 month')::date;
+  select array_agg(distinct d order by d) into v_days from unnest(p_days) d where d >= v_from and d < v_to;
+  if v_days is null or cardinality(v_days) <> cardinality(p_days) then
+    raise exception 'BAD_REQUEST' using errcode = '22023';
+  end if;
+
+  with m as (
+    select meal_date as d, count(*)::int as meals, coalesce(sum(unit_price_at_scan),0) as amount
+      from public.meal_records where status = 'VALID' and meal_date = any(v_days) group by meal_date
+  ), c as (
+    select valid_date as d, count(*)::int as coupons
+      from public.coupons where presented_at is not null and valid_date = any(v_days) group by valid_date
+  ), j as (
+    select coalesce(m.d, c.d) as d, coalesce(m.meals,0) as meals, coalesce(m.amount,0) as amount, coalesce(c.coupons,0) as coupons
+      from m full join c on c.d = m.d
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('date', d, 'meals', meals, 'amount', amount, 'coupons', coupons) order by d), '[]'::jsonb),
+         coalesce(sum(meals),0)::int, coalesce(sum(amount),0), coalesce(sum(coupons),0)::int
+    into v_daily, v_meals, v_amount, v_coupons from j;
+
+  if v_meals is distinct from p_meals or v_amount is distinct from p_amount then
+    return jsonb_build_object('ok', false, 'meals', v_meals, 'amount', v_amount);
+  end if;
+
+  -- partial: at least one day of the month with a meal or a coupon was left out
+  v_partial := exists (select 1 from public.meal_records
+                        where status = 'VALID' and meal_date >= v_from and meal_date < v_to and not (meal_date = any(v_days)))
+            or exists (select 1 from public.coupons
+                        where presented_at is not null and valid_date >= v_from and valid_date < v_to and not (valid_date = any(v_days)));
+
+  -- 20 random hexadecimal characters, in groups of four
+  v_code := upper(replace(gen_random_uuid()::text, '-', ''));
+  v_code := substr(v_code,1,4)||'-'||substr(v_code,5,4)||'-'||substr(v_code,9,4)||'-'||substr(v_code,21,4)||'-'||substr(v_code,25,4);
+
+  insert into public.report_checks(code, month, days, partial, meals, amount, coupons, daily, output, generated_at, generated_by, generated_by_name)
+  values (v_code, p_month, v_days, v_partial, v_meals, v_amount, v_coupons, v_daily, p_output, v_at, auth.uid(), v_name);
+
+  return jsonb_build_object('ok', true, 'code', v_code, 'generated_at', v_at);
+end $$;
+
+-- Anyone holding the code printed on a report can read that report's totals. No employee data.
+create or replace function public.verify_report(p_code text)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('code', r.code, 'month', r.month, 'partial', r.partial, 'meals', r.meals, 'amount', r.amount,
+           'coupons', r.coupons, 'daily', r.daily, 'generated_at', r.generated_at,
+           'profile', (select p.role from public.profiles p where p.id = r.generated_by))
+    from public.report_checks r
+   where r.code = upper(trim(p_code));
+$$;
+
+revoke execute on function public.register_report(text, date[], integer, numeric, text) from public, anon;
+grant execute on function public.register_report(text, date[], integer, numeric, text) to authenticated;
+revoke execute on function public.verify_report(text) from public;
+grant execute on function public.verify_report(text) to anon, authenticated;

@@ -469,6 +469,9 @@ const I18N = { fr: {
   'MEAL NOT RECORDED':'REPAS NON ENREGISTRÉ',
   'Monthly report':'Rapport du mois','Month':'Mois','Days with meals':'Jours avec repas','Average per day':'Moyenne par jour',
   'By week':'Par semaine','By day':'Par jour','Week':'Semaine','Meals':'Repas','Month total':'Total du mois',
+  'Authenticity check':'Contrôle d’authenticité','Scan to verify this report':'Scannez pour vérifier ce rapport','Control number':'Numéro de contrôle',
+  'The figures changed: the report was updated. Check it, then try again.':'Les chiffres ont changé : le rapport a été mis à jour. Vérifiez-le, puis recommencez.',
+  'Control code unavailable — check the connection.':'Code de contrôle indisponible — vérifiez la connexion.',
   'Choose days and weeks':'Choisir les jours et les semaines','Clear all':'Tout décocher','All days included':'Tous les jours sont inclus',
   'Selected total':'Total sélectionné','No day selected.':'Aucun jour sélectionné.','Caterer':'Prestataire',
   'Partial report — only the selected days are counted.':'Rapport partiel — seuls les jours cochés sont comptés.',
@@ -1317,9 +1320,33 @@ const trl=s=>trPhrase(s)||s;
 // The monthly report is signed by these four, in this order.
 const SIGNERS=['Caterer','Welfare Officer','HR Manager','COO'];
 const partialText=r=>trl('Partial report — days included:')+' '+r.days.map(d=>shortDate(d.date)).join(', ');
+const checkUrl=code=>new URL('verify.html',location.href).href+'#'+code;
+// Records the report on the server, which recomputes the figures itself. The returned code is what
+// the QR on the report points to. Returns null (and says why) when the report must not be issued.
+async function registerReport(r,output){
+  try{
+    const {data,error}=await SB.rpc('register_report',{p_month:r.month,p_days:r.days.map(d=>d.date),p_meals:r.total.served,p_amount:r.total.amount,p_output:output});
+    if(error) throw error;
+    if(data.ok) return data;
+    toast('The figures changed: the report was updated. Check it, then try again.');
+    refreshMonthly();
+  }catch(e){ toast('Control code unavailable — check the connection.'); }
+  return null;
+}
+// QR code as a picture; null when the QR library did not load
+function qrPicture(text){
+  if(!window.QRCode) return null;
+  const holder=document.createElement('div');
+  new QRCode(holder,{text,width:480,height:480,correctLevel:QRCode.CorrectLevel.M});
+  const canvas=holder.querySelector('canvas');
+  return canvas?canvas.toDataURL('image/png'):null;
+}
+let reportBusy=false;   // one report at a time: a double tap must not register two
 async function exportMonthly(){
-  const r=MONTH_DATA; if(!r) return;
+  const r=MONTH_DATA; if(!r||reportBusy) return;
   if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
+  let check=null;
+  if(CLOUD){ reportBusy=true; check=await registerReport(r,'excel'); reportBusy=false; if(!check) return; }
   const wb=new ExcelJS.Workbook();
   const sheet=(name,heads,rows,total,amountCol)=>{
     const ws=wb.addWorksheet(name);
@@ -1353,10 +1380,24 @@ async function exportMonthly(){
   });
   for(let n=summary.rowCount-3;n<=summary.rowCount;n++) for(let col=1;col<=SIGNERS.length;col++)
     summary.getRow(n).getCell(col).border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
+  if(check){
+    summary.addRow([]);
+    summary.addRow([trl('Control number')+' : '+check.code]).font={bold:true};
+    summary.addRow([{text:checkUrl(check.code),hyperlink:checkUrl(check.code)}]);
+    const qr=qrPicture(checkUrl(check.code));
+    if(qr) summary.addImage(wb.addImage({base64:qr,extension:'png'}),{tl:{col:0,row:summary.rowCount},ext:{width:110,height:110}});
+  }
   await xlsxDownload(wb,`NTB_Cantine_${r.month}.xlsx`);
 }
-function printMonthly(){
-  const r=MONTH_DATA; if(!r) return;
+async function printMonthly(){
+  const r=MONTH_DATA; if(!r||reportBusy) return;
+  let check=null, qr=null;
+  if(CLOUD){
+    reportBusy=true; check=await registerReport(r,'print'); reportBusy=false;
+    if(!check) return;
+    qr=qrPicture(checkUrl(check.code));
+    if(!qr){ toast('Control code unavailable — check the connection.'); return; }
+  }
   const t=r.total, cell='border:1px solid #999;padding:6px 10px;', num=cell+'text-align:right;';
   // One A4 page on Novarea letterhead: the header and footer are taken from the company's letterhead file.
   const area=$('#print-area');
@@ -1375,8 +1416,15 @@ function printMonthly(){
     <p style="margin:14px 0 0;font-size:1.15em;">${esc(trl('Amount due to the provider'))} : <b>${fmtMoney(t.amount)}</b></p>
     ${t.served?`<p style="margin:4px 0 0;">${esc(trl('Calculation: '+rateText(r)))}</p>`:''}
     ${t.coupons?`<p style="margin:4px 0 0;">${esc(trl('Coupons are not added to the amount.'))}</p>`:''}
-    <p style="margin:12px 0 20px;">${esc(trl('Days with meals'))} : ${t.serviceDays} — ${esc(trl('Average per day'))} : ${t.average}<br>
-      ${esc(trl('Generated on'))} ${frDate(todayISO())} — ${esc(SESSION.name||'')}</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0 16px;">
+      <p style="margin:0;">${esc(trl('Days with meals'))} : ${t.serviceDays} — ${esc(trl('Average per day'))} : ${t.average}<br>
+        ${esc(trl('Generated on'))} ${frDate(todayISO())}<br>${esc(SESSION.name||'')}</p>
+      ${check?`<div style="display:flex;align-items:center;gap:16px;flex:none;">
+        <div style="font-size:9pt;line-height:1.35;text-align:right;"><b>${esc(trl('Authenticity check'))}</b><br>${esc(trl('Scan to verify this report'))}<br>
+          <b style="font-family:Consolas,monospace;">${check.code}</b><br>${esc(new URL('verify.html',location.href).href.replace(/^https?:\/\//,''))}</div>
+        <img src="${qr}" alt="QR" style="width:27mm;height:27mm;display:block;">
+      </div>`:''}
+    </div>
     <table style="width:100%;border-collapse:collapse;table-layout:fixed;color:#000;page-break-inside:avoid;break-inside:avoid;">
       <tr>${SIGNERS.map(x=>`<td style="${cell}vertical-align:top;overflow-wrap:anywhere;"><b>${esc(trl(x))}</b>
         <div style="margin-top:14px;">${esc(trl('Name'))} :</div><div style="margin-top:14px;">${esc(trl('Date'))} :</div>
@@ -1387,7 +1435,9 @@ function printMonthly(){
   </div>`;
   audit('EXPORT_REPORT','report','print-'+r.month);
   // print only once the letterhead pictures are ready
-  Promise.all([...area.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>window.print());
+  const ready=i=>i.complete?Promise.resolve():new Promise(done=>{i.onload=i.onerror=done;});
+  const waited=new Promise(done=>setTimeout(done,8000));   // never leave the button without effect
+  Promise.race([Promise.all([...area.querySelectorAll('img')].map(ready)),waited]).then(()=>setTimeout(()=>window.print(),300));
 }
 
 /* ===================================================================
