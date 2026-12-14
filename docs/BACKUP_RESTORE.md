@@ -33,7 +33,15 @@ location.reload();
 
 ## Cloud mode (Supabase)
 
-Supabase keeps automatic backups on paid plans. In addition:
+The free Supabase plan makes **no automatic backup**; only paid plans do.
+
+### Weekly backup from the app (HR Administrator)
+**Settings → Backup → Download full backup** saves every table (staff with photos, badges, meals, prices,
+coupons, reports, audit log, accounts) in one JSON file. The dashboard reminds you when the last one is
+more than a week old. The file holds personal data: keep it on a protected drive, never in the GitHub repository.
+To restore, give the file to the maintainer: it is re-inserted table by table with SQL.
+
+### Other options
 
 ### Manual backup
 - **Dashboard → Database → Backups** to download a snapshot, or

@@ -495,3 +495,87 @@ revoke execute on function public.register_report(text, date[], integer, numeric
 grant execute on function public.register_report(text, date[], integer, numeric, text) to authenticated;
 revoke execute on function public.verify_report(text) from public;
 grant execute on function public.verify_report(text) to anon, authenticated;
+
+
+-- v47 access rules: new accounts inactive, deactivated accounts blocked, meal date and price set by the server
+alter table public.profiles alter column is_active set default false;
+
+create or replace function public.my_role() returns text
+language sql stable security definer set search_path to '' as $f$
+  select role from public.profiles where id = auth.uid() and is_active;
+$f$;
+
+alter policy p_emp_read      on public.employees        to authenticated using ((select public.my_role()) is not null);
+alter policy p_badge_read    on public.badges           to authenticated using ((select public.my_role()) is not null);
+alter policy p_meal_read     on public.meal_records     to authenticated using ((select public.my_role()) is not null);
+alter policy p_service_read  on public.meal_services    to authenticated using ((select public.my_role()) is not null);
+alter policy p_price_read    on public.meal_prices      to authenticated using ((select public.my_role()) is not null);
+alter policy p_provider_read on public.providers        to authenticated using ((select public.my_role()) is not null);
+alter policy p_import_read   on public.employee_imports to authenticated using ((select public.my_role()) is not null);
+alter policy p_settings_read on public.app_settings     to authenticated using ((select public.my_role()) is not null);
+alter policy p_audit_insert  on public.audit_log        to authenticated with check ((select public.my_role()) is not null);
+
+create or replace function public.guard_meal_insert() returns trigger
+language plpgsql security definer set search_path to '' as $f$
+declare
+  v_today date := (now() at time zone 'Africa/Porto-Novo')::date;
+  v_price numeric;
+begin
+  if auth.uid() is null then return new; end if;  -- maintenance from the Supabase dashboard
+  -- 3 days back: meals scanned without network are sent later
+  if new.meal_date is null or new.meal_date > v_today or new.meal_date < v_today - 3 then
+    raise exception 'Date du repas refusée par le serveur';
+  end if;
+  if not exists (select 1 from public.employees e where e.employee_id = new.employee_id) then
+    raise exception 'Matricule inconnu';
+  end if;
+  select p.amount into v_price from public.meal_prices p
+   where p.effective_from <= new.meal_date and (p.effective_to is null or p.effective_to >= new.meal_date)
+   order by p.effective_from desc, p.created_at desc limit 1;
+  if v_price is null then raise exception 'Aucun tarif pour cette date'; end if;
+  new.unit_price_at_scan := v_price;
+  new.scanner_user_id := auth.uid();
+  new.created_at := now();
+  return new;
+end $f$;
+revoke execute on function public.guard_meal_insert() from public, anon, authenticated;
+drop trigger if exists guard_meal_insert on public.meal_records;
+create trigger guard_meal_insert before insert on public.meal_records
+  for each row execute function public.guard_meal_insert();
+
+
+-- v47 server checks (applied 2026-12-14): eligibility and revoked badge, audit stamp, no "delete everything" for the app
+create or replace function public.guard_meal_insert() returns trigger
+language plpgsql security definer set search_path to '' as $f$
+declare v_today date := (now() at time zone 'Africa/Porto-Novo')::date; v_price numeric; v_elig boolean;
+begin
+  if auth.uid() is null then return new; end if;  -- maintenance from the Supabase dashboard
+  -- 3 days back: meals scanned without network are sent later
+  if new.meal_date is null or new.meal_date > v_today or new.meal_date < v_today - 3 then raise exception 'Date du repas refusée par le serveur'; end if;
+  select e.is_eligible into v_elig from public.employees e where e.employee_id = new.employee_id;
+  if not found then raise exception 'Matricule inconnu'; end if;
+  if v_elig is not true then raise exception 'Employé non éligible'; end if;
+  if exists (select 1 from public.badges b where b.employee_id = new.employee_id and b.status = 'REVOKED')
+     and not exists (select 1 from public.badges b where b.employee_id = new.employee_id and b.status = 'ACTIVE') then
+    raise exception 'Badge révoqué';
+  end if;
+  select p.amount into v_price from public.meal_prices p where p.effective_from <= new.meal_date and (p.effective_to is null or p.effective_to >= new.meal_date) order by p.effective_from desc, p.created_at desc limit 1;
+  if v_price is null then raise exception 'Aucun tarif pour cette date'; end if;
+  new.unit_price_at_scan := v_price; new.scanner_user_id := auth.uid(); new.created_at := now();
+  return new;
+end $f$;
+
+create or replace function public.guard_audit_insert() returns trigger
+language plpgsql security definer set search_path to '' as $f$
+begin
+  if auth.uid() is null then return new; end if;  -- maintenance from the Supabase dashboard
+  new.user_id := auth.uid();
+  new.user_email := coalesce((select p.full_name from public.profiles p where p.id = auth.uid()), new.user_email);
+  new.created_at := now();
+  return new;
+end $f$;
+revoke execute on function public.guard_audit_insert() from public, anon, authenticated;
+drop trigger if exists guard_audit_insert on public.audit_log;
+create trigger guard_audit_insert before insert on public.audit_log for each row execute function public.guard_audit_insert();
+
+revoke execute on function public.reset_canteen_data() from public, anon, authenticated;

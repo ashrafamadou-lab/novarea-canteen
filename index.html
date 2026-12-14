@@ -15,10 +15,10 @@
 <script src="assets/supabase-config.js"></script>
 <script src="assets/core.js"></script>
 <script src="assets/tests.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js" defer></script>
+<script src="assets/vendor/supabase.js" defer></script>
+<script src="assets/vendor/exceljs.min.js" defer></script>
+<script src="assets/vendor/qrcode.min.js" defer></script>
+<script src="assets/vendor/html5-qrcode.min.js" defer></script>
 <style>
 :root{
   --green:#2f8f3e; --green-dark:#1f6b2b; --green-light:#8bc53f; --green-bg:#eaf5ec;
@@ -202,6 +202,7 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 .id-card .hd .co{font-size:.62rem;font-weight:800;letter-spacing:.08em;line-height:1.25;}
 .id-card .photo{width:104px;height:132px;border-radius:8px;margin:16px auto 8px;background:#eaf5ec;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:#1f6b2b;border:2px solid #2f8f3e;overflow:hidden;}
 .id-card .photo img{width:100%;height:100%;object-fit:cover;}
+.scan-result .scan-photo{display:block;margin:0 auto 8px;width:96px;height:120px;object-fit:cover;border-radius:10px;border:2px solid rgba(255,255,255,.7);}
 .id-card .nm{text-align:center;font-size:1.08rem;font-weight:800;color:#1f6b2b;padding:0 10px;line-height:1.15;}
 .id-card .pos{text-align:center;font-size:.78rem;color:#5a6b60;margin:2px 0 10px;}
 .id-card .rows{padding:0 16px;font-size:.72rem;}
@@ -472,6 +473,17 @@ const I18N = { fr: {
   'Authenticity check':'Contrôle d’authenticité','Scan to verify this report':'Scannez pour vérifier ce rapport','Control number':'Numéro de contrôle',
   'The figures changed: the report was updated. Check it, then try again.':'Les chiffres ont changé : le rapport a été mis à jour. Vérifiez-le, puis recommencez.',
   'Control code unavailable — check the connection.':'Code de contrôle indisponible — vérifiez la connexion.',
+  'Meal already recorded on the server — not counted twice.':'Repas déjà enregistré sur le serveur — non compté deux fois.',
+  'Some meals were refused by the server and are still waiting on this device.':'Certains repas ont été refusés par le serveur et attendent toujours sur cet appareil.',
+  'No connection to the server: using the data saved on this device.':'Pas de connexion au serveur : utilisation des données enregistrées sur cet appareil.',
+  'Not saved — refused by the server.':'Non enregistré — refusé par le serveur.',
+  'Could not read the meals from the server.':'Impossible de lire les repas sur le serveur.',
+  'Enter a valid amount.':'Saisissez un montant valide.',
+  'Backup':'Sauvegarde','Last backup':'Dernière sauvegarde','never':'jamais','⬇ Download full backup':'⬇ Télécharger la sauvegarde complète',
+  'Downloads every table (staff, badges, meals, reports, audit log) as one file. Do it every week and keep the file somewhere safe: it holds personal data, and the free Supabase plan has no automatic backup.':'Télécharge toutes les tables (personnel, badges, repas, rapports, journal) dans un seul fichier. À faire chaque semaine ; gardez le fichier en lieu sûr : il contient des données personnelles et l’offre gratuite de Supabase ne fait aucune sauvegarde automatique.',
+  '✅ Backup downloaded. Keep the file somewhere safe.':'✅ Sauvegarde téléchargée. Gardez le fichier en lieu sûr.',
+  'Backup failed — check the connection and try again.':'Échec de la sauvegarde — vérifiez la connexion et recommencez.',
+  'No backup for over a week — download one in Settings.':'Aucune sauvegarde depuis plus d’une semaine — téléchargez-en une dans Paramètres.',
   'Choose days and weeks':'Choisir les jours et les semaines','Clear all':'Tout décocher','All days included':'Tous les jours sont inclus',
   'Selected total':'Total sélectionné','No day selected.':'Aucun jour sélectionné.','Caterer':'Prestataire',
   'Partial report — only the selected days are counted.':'Rapport partiel — seuls les jours cochés sont comptés.',
@@ -871,6 +883,7 @@ async function logout(){
   if(CLOUD && SB){ try{ if(_mealChannel){ SB.removeChannel(_mealChannel); _mealChannel=null; } }catch(e){} try{ await SB.auth.signOut(); }catch(e){} }
   stopScanner();
   SESSION=null; localStorage.removeItem('ntbc_session'); sessionStorage.removeItem('ntbc_session');
+  if(CLOUD) OFFLINE_CACHE.forEach(c=>localStorage.removeItem(KEY(c)));
   $('#app').classList.remove('on'); $('#login').style.display='flex';
   $('#li-pass').value='';
 }
@@ -1040,10 +1053,16 @@ async function validateAndRecord(employeeId, method){
   if(!e){ showScanResult('no','EMPLOYEE NOT FOUND',employeeId); beep(false); return; }
   const el=CC.computeEligibility(e);
   const svc=activeService();
-  const name=`${esc(e.fullName)} — ${esc(e.employeeId)} — ${esc(e.department||'')}`;
+  const photo=e.photo?`<img class="scan-photo" alt="" src="${esc(e.photo)}">`:'';
+  const name=`${photo}${esc(e.fullName)} — ${esc(e.employeeId)} — ${esc(e.department||'')}`;
   if(!el.eligible){
     showScanResult(el.reasonCode==='NOT_AGENT'?'warn':'no','ACCESS NOT AUTHORIZED', name, 'Reason: '+el.reason);
     beep(false); audit('SCAN_DENIED','employee',employeeId,null,{reason:el.reasonCode,method}); return;
+  }
+  // a revoked badge (lost, stolen) must stop working even though the QR only holds the matricule
+  if(state.badges.some(b=>String(b.employeeId)===String(employeeId)&&b.status==='REVOKED') && !activeBadgeOf(employeeId)){
+    showScanResult('no','INVALID OR REVOKED BADGE',name,''); beep(false);
+    audit('SCAN_DENIED','employee',employeeId,null,{reason:'BADGE_REVOKED',method}); return;
   }
   const check=CC.canServeMeal(getMeals(),employeeId,todayISO(),svc.id);
   if(!check.allowed){
@@ -1091,16 +1110,22 @@ async function insertMeal(rec){
     return res.error||null;
   }catch(e){ return e; }
 }
-let flushingMeals=false;
+let flushingMeals=false, lastStuckToast=0;
 async function flushPendingMeals(){
   if(!CLOUD||!SB||!SESSION||flushingMeals||!navigator.onLine||!pendingMeals().length) return;
   flushingMeals=true;
   try{
+    let stuck=0;
     for(const rec of pendingMeals()){
       const error=await insertMeal(rec);
-      if(error && !isDuplicateError(error)){ if(isNetworkError(error)) break; continue; }  // keep it for a later try
+      if(error && !isDuplicateError(error)){ if(isNetworkError(error)) break; stuck++; continue; }  // kept for a later try
       setPendingMeals(pendingMeals().filter(m=>m.id!==rec.id));
+      if(error){  // the server already holds a meal for this person and day (often taken on another device)
+        toast('Meal already recorded on the server — not counted twice.');
+        audit('OFFLINE_MEAL_ALREADY_RECORDED','meal',rec.id,null,{employeeId:rec.employeeId,mealDate:rec.mealDate,scannedAt:rec.scannedAt});
+      }
     }
+    if(stuck && Date.now()-lastStuckToast>600000){ lastStuckToast=Date.now(); toast('Some meals were refused by the server and are still waiting on this device.'); }
   } finally { flushingMeals=false; }
 }
 window.addEventListener('online',()=>{ updateScanConn(); flushPendingMeals(); });
@@ -1609,6 +1634,7 @@ function renderDashboard(){
    <div class="flex-between"><h2 style="margin:0;">Dashboard</h2>
      <div class="date-zone"><label>Date</label><input type="date" id="db-date" value="${day}" onchange="renderDashboard()"></div>
    </div>
+   ${backupBanner()}
    <div class="card"><div class="kgrid">
      ${kpi(eligible.length,'Eligible employees')}
      ${kpi(todays.length,'Meals served ('+day+')')}
@@ -1817,7 +1843,10 @@ async function bulkImportPhotos(files){
 async function saveOverride(id){
   const e=empById(id); const old=e.accessOverride; e.accessOverride=$('#ed-override').value; e.updatedAt=nowISO();
   recomputeEligibility(e);
-  if(CLOUD){ try{ await SB.from('employees').update({access_override:e.accessOverride,is_eligible:e.isEligible,eligibility_reason:e.eligibilityReason}).eq('employee_id',id); }catch(err){toast('Cloud update failed');} }
+  if(CLOUD){
+    const saved=await cloudSaved(SB.from('employees').update({access_override:e.accessOverride,is_eligible:e.isEligible,eligibility_reason:e.eligibilityReason}).eq('employee_id',id).select('employee_id'));
+    if(!saved){ e.accessOverride=old; recomputeEligibility(e); return; }
+  }
   else saveLocal('employees');
   await audit('ACCESS_OVERRIDE','employee',id,{accessOverride:old},{accessOverride:e.accessOverride});
   toast('Access updated.'); closeModal(); renderEmployees();
@@ -1826,8 +1855,10 @@ async function issueBadge(id){ const b=issueBadgeLocal(id);
   if(CLOUD){ const {error}=await SB.from('badges').insert({employee_id:id,token:b.token,display_token_reference:b.displayTokenReference,status:'ACTIVE'}); if(error){ state.badges=state.badges.filter(x=>x!==b); toast('❌ Badge cloud échoué : '+error.message); empDetail(id); return; } }
   else saveLocal('badges');
   await audit('BADGE_ISSUE','badge',id,null,{ref:b.displayTokenReference}); toast('Badge généré.'); empDetail(id); }
-async function revokeBadge(id){ const b=activeBadgeOf(id); if(!b)return; b.status='REVOKED'; b.revokedAt=nowISO(); b.revokedBy=SESSION.userId;
-  if(CLOUD){try{await SB.from('badges').update({status:'REVOKED',revoked_at:nowISO()}).eq('token',b.token);}catch(e){}} else saveLocal('badges');
+async function revokeBadge(id){ const b=activeBadgeOf(id); if(!b)return;
+  if(CLOUD && !await cloudSaved(SB.from('badges').update({status:'REVOKED',revoked_at:nowISO()}).eq('token',b.token).select('token'))) return;
+  b.status='REVOKED'; b.revokedAt=nowISO(); b.revokedBy=SESSION.userId;
+  if(!CLOUD) saveLocal('badges');
   await audit('BADGE_REVOKE','badge',id,{ref:b.displayTokenReference},null); toast('Badge revoked.'); empDetail(id); }
 
 /* ===================================================================
@@ -2007,9 +2038,23 @@ async function confirmImport(){
 /* ===================================================================
    REPORTS (Excel export)
    =================================================================== */
-function renderReports(){
+async function mealsInRange(from,to){
+  if(!CLOUD) return getMeals().filter(m=>m.mealDate>=from&&m.mealDate<=to);
+  try{ return (await fetchAllRows(()=>SB.from('meal_records').select('*').gte('meal_date',from).lte('meal_date',to))).map(mapMealFromDb); }
+  catch(e){ toast('Could not read the meals from the server.'); throw e; }
+}
+async function deniedInRange(from,to){
+  const day=a=>(a.createdAt||'').slice(0,10);
+  if(!CLOUD) return (state.audit||[]).filter(a=>a.action==='SCAN_DENIED'&&day(a)>=from&&day(a)<=to);
+  try{
+    const rows=await fetchAllRows(()=>SB.from('audit_log').select('*').eq('action','SCAN_DENIED').gte('created_at',from+'T00:00:00Z').lte('created_at',to+'T23:59:59Z'));
+    return rows.map(a=>({action:a.action,entityId:a.entity_id,createdAt:a.created_at,newValue:a.new_value}));
+  }catch(e){ toast('Could not read the meals from the server.'); throw e; }
+}
+async function renderReports(){
   const from=$('#rp-from')?.value||todayISO(), to=$('#rp-to')?.value||todayISO();
-  const meals=getMeals().filter(m=>m.mealDate>=from&&m.mealDate<=to);
+  let meals; try{ meals=await mealsInRange(from,to); }catch(e){ meals=[]; }
+  if(CURRENT!=='reports') return;
   const valid=meals.filter(m=>m.status==='VALID');
   $('#s-reports').innerHTML=`
    <h2>Reports</h2>
@@ -2035,7 +2080,7 @@ function styleHeader(ws){ ws.getRow(1).eachCell(c=>{c.font={bold:true,color:{arg
 async function exportDaily(from,to){
   const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('Daily meals');
   ws.columns=[{header:'Date',width:12},{header:'Service',width:12},{header:'Employee ID',width:14},{header:'Full Name',width:26},{header:'Department',width:16},{header:'Category',width:12},{header:'Time',width:10},{header:'Method',width:12},{header:'Scanner',width:16},{header:'Unit Price',width:12},{header:'Status',width:12},{header:'Cancel reason',width:24}];
-  getMeals().filter(m=>m.mealDate>=from&&m.mealDate<=to).forEach(m=>{const e=empById(m.employeeId)||{};
+  (await mealsInRange(from,to)).forEach(m=>{const e=empById(m.employeeId)||{};
     ws.addRow([m.mealDate,svcLabel(m.mealServiceId),m.employeeId,e.fullName||'',e.department||'',m.sourceCategoryAtScan||e.sourceCategory||'',new Date(m.scannedAt).toLocaleTimeString('fr-FR'),m.scanMethod,m.scannerUserId||'',Number(m.unitPrice)||0,m.status,m.cancelReason||'']);});
   styleHeader(ws); await xlsxDownload(wb,`NTB_Canteen_Daily_${from}_${to}.xlsx`);
 }
@@ -2043,7 +2088,7 @@ async function exportProvider(from,to){
   const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('Provider summary');
   ws.columns=[{header:'Date',width:12},{header:'Service',width:12},{header:'Valid meals',width:12},{header:'Cancelled',width:12},{header:'Unit Price',width:12},{header:'Gross',width:14},{header:'Adjustment',width:12},{header:'Net billable',width:16}];
   const groups={};
-  getMeals().filter(m=>m.mealDate>=from&&m.mealDate<=to).forEach(m=>{const k=m.mealDate+'|'+m.mealServiceId;(groups[k]=groups[k]||[]).push(m);});
+  (await mealsInRange(from,to)).forEach(m=>{const k=m.mealDate+'|'+m.mealServiceId;(groups[k]=groups[k]||[]).push(m);});
   let tot=0;
   Object.keys(groups).sort().forEach(k=>{const [d,s]=k.split('|');const arr=groups[k];const valid=arr.filter(m=>m.status==='VALID');const price=valid[0]?Number(valid[0].unitPrice):currentPrice(d);const gross=CC.billableSum(valid);tot+=gross;
     ws.addRow([d,svcLabel(s),valid.length,arr.length-valid.length,price,gross,0,gross]);});
@@ -2059,9 +2104,10 @@ async function exportEligible(){
 async function exportExceptions(from,to){
   const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('Exceptions');
   ws.columns=[{header:'Type',width:20},{header:'Date',width:12},{header:'Employee ID',width:14},{header:'Detail',width:40}];
-  getMeals().filter(m=>m.mealDate>=from&&m.mealDate<=to&&m.status==='CANCELLED').forEach(m=>ws.addRow(['Cancelled meal',m.mealDate,m.employeeId,m.cancelReason||'']));
-  getMeals().filter(m=>m.mealDate>=from&&m.mealDate<=to&&m.scanMethod==='MANUAL_ID').forEach(m=>ws.addRow(['Manual entry',m.mealDate,m.employeeId,'']));
-  (state.audit||[]).filter(a=>a.action==='SCAN_DENIED').forEach(a=>ws.addRow(['Denied access',(a.createdAt||'').slice(0,10),a.entityId,JSON.stringify(a.newValue||{})]));
+  const inRange=await mealsInRange(from,to), denied=await deniedInRange(from,to);
+  inRange.filter(m=>m.status==='CANCELLED').forEach(m=>ws.addRow(['Cancelled meal',m.mealDate,m.employeeId,m.cancelReason||'']));
+  inRange.filter(m=>m.scanMethod==='MANUAL_ID').forEach(m=>ws.addRow(['Manual entry',m.mealDate,m.employeeId,'']));
+  denied.forEach(a=>ws.addRow(['Denied access',(a.createdAt||'').slice(0,10),a.entityId,JSON.stringify(a.newValue||{})]));
   styleHeader(ws); await xlsxDownload(wb,`NTB_Canteen_Exceptions_${from}_${to}.xlsx`);
 }
 
@@ -2076,21 +2122,27 @@ async function resetLocalData(){
   try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
   location.reload();
 }
-async function deleteCloudData(){
-  if(!CLOUD){ toast('Cloud not configured.'); return; }
-  if(!SESSION || SESSION.role!=='HR_ADMIN'){ toast('Not permitted for your role.'); return; }
-  const kw = LANG==='fr' ? 'SUPPRIMER' : 'DELETE';
-  const msg = LANG==='fr'
-    ? 'Ceci supprime DÉFINITIVEMENT toutes les données cloud (employés, badges, repas). Tapez '+kw+' pour confirmer.'
-    : 'This permanently deletes ALL cloud data (employees, badges, meals). Type '+kw+' to confirm.';
-  const typed=prompt(msg);
-  if((typed||'').trim().toUpperCase()!==kw){ toast(LANG==='fr'?'Annulé.':'Cancelled.'); return; }
-  const {error}=await SB.rpc('reset_canteen_data');
-  if(error){ toast('❌ '+error.message); return; }
-  await audit('CLOUD_DATA_RESET','system','*',null,null);
-  await cloudLoadAll();
-  toast(LANG==='fr'?'✅ Données cloud supprimées.':'✅ Cloud data deleted.');
-  renderSettings();
+const BACKUP_TABLES=[['employees','id'],['badges','id'],['meal_records','id'],['meal_services','id'],['meal_prices','id'],['providers','id'],['employee_imports','id'],['coupons','serial'],['coupon_checks','id'],['report_checks','code'],['audit_log','id'],['profiles','id']];
+function lastBackupDate(){ try{ const v=localStorage.getItem('ntbc_last_backup'); return v?new Date(v):null; }catch(e){ return null; } }
+function backupBanner(){
+  if(!CLOUD||!SESSION||SESSION.role!=='HR_ADMIN') return '';
+  const d=lastBackupDate(); if(d&&Date.now()-d<7*864e5) return '';
+  return `<div class="card" style="border-left:4px solid #e0a800;"><p class="small" style="margin:0;">No backup for over a week — download one in Settings.</p></div>`;
+}
+async function backupAll(){
+  if(!CLOUD||!SESSION||SESSION.role!=='HR_ADMIN') return;
+  const btn=$('#bk-btn'); if(btn) btn.disabled=true;
+  try{
+    const dump={app:'novarea-canteen',savedAt:nowISO(),tables:{}};
+    for(const [t,col] of BACKUP_TABLES) dump.tables[t]=await fetchAllRows(()=>SB.from(t).select('*'),col);
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(dump)],{type:'application/json'}));
+    a.download='NTB_Canteen_backup_'+todayISO()+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    localStorage.setItem('ntbc_last_backup',nowISO());
+    await audit('BACKUP_DOWNLOAD','system','*',null,Object.fromEntries(BACKUP_TABLES.map(([t])=>[t,dump.tables[t].length])));
+    toast('✅ Backup downloaded. Keep the file somewhere safe.');
+    renderSettings();
+  }catch(e){ toast('Backup failed — check the connection and try again.'); }
+  finally{ if(btn) btn.disabled=false; }
 }
 function renderSettings(){
   const isAdmin = SESSION.role==='HR_ADMIN';
@@ -2098,9 +2150,13 @@ function renderSettings(){
    <div class="card"><h3>Data</h3>
      <p class="small muted">Clears the cache on this device and reloads the latest version. Cloud data is not affected.</p>
      <button class="secondary" onclick="resetLocalData()">↺ Reset local data</button>
-     ${isAdmin && CLOUD ? `<hr style="border:none;border-top:1px solid var(--border-2);margin:16px 0;">
-       <p class="small" style="color:var(--danger);">Danger zone: permanently delete ALL cloud data (employees, badges, meals). Cannot be undone.</p>
-       <button class="danger" onclick="deleteCloudData()">🗑 Delete cloud data</button>` : ''}
+   </div>`;
+  const lb=lastBackupDate();
+  const backupCard=!(isAdmin&&CLOUD)?'':`
+   <div class="card"><h3>Backup</h3>
+     <p class="small muted">Downloads every table (staff, badges, meals, reports, audit log) as one file. Do it every week and keep the file somewhere safe: it holds personal data, and the free Supabase plan has no automatic backup.</p>
+     <p class="small"><span>Last backup</span> : <b>${lb?lb.toLocaleDateString('fr-FR'):'never'}</b></p>
+     <button id="bk-btn" onclick="backupAll()">⬇ Download full backup</button>
    </div>`;
   const prefCard=`
    <div class="card"><h3>Preferences</h3>
@@ -2151,24 +2207,28 @@ function renderSettings(){
      <div class="tablewrap" style="margin-top:10px;"><table><thead><tr><th>Name</th><th>Contact</th><th>Status</th></tr></thead>
        <tbody>${state.providers.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.contact||'')}</td><td>${esc(p.status)}</td></tr>`).join('')||'<tr><td colspan=3 class="muted">None</td></tr>'}</tbody></table></div>
    </div>`;
-  $('#s-settings').innerHTML=`<h2>Settings</h2>${prefCard}${dataCard}${adminCards}`;
+  $('#s-settings').innerHTML=`<h2>Settings</h2>${prefCard}${dataCard}${backupCard}${adminCards}`;
   $$('#s-settings .lang-btn[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
   $$('#s-settings .lang-btn[data-theme]').forEach(b=>b.classList.toggle('on',b.dataset.theme===THEME));
 }
-async function toggleService(id,on){ const s=state.services.find(x=>x.id===id); s.isActive=on; if(CLOUD){try{await SB.from('meal_services').update({is_active:on}).eq('id',id);}catch(e){}} else saveLocal('services'); await audit('SERVICE_TOGGLE','service',id,null,{active:on}); toast('Saved.'); }
+async function toggleService(id,on){ const s=state.services.find(x=>x.id===id);
+  if(CLOUD && !await cloudSaved(SB.from('meal_services').update({is_active:on}).eq('id',id).select('id'))){ renderSettings(); return; }
+  s.isActive=on; if(!CLOUD) saveLocal('services'); await audit('SERVICE_TOGGLE','service',id,null,{active:on}); toast('Saved.'); }
 async function addPrice(){ const amt=Number($('#pr-amt').value)||0; const from=$('#pr-from').value||todayISO();
+  if(!(amt>0)){ toast('Enter a valid amount.'); return; }
+  if(CLOUD && !await cloudSaved(SB.from('meal_prices').insert({amount:amt,effective_from:from}))) return;
   // close previous open price
   state.prices.filter(p=>!p.effectiveTo).forEach(p=>{ const d=new Date(from);d.setDate(d.getDate()-1);p.effectiveTo=d.toISOString().slice(0,10); });
   const rec={id:uid(),amount:amt,currency:'XOF',effectiveFrom:from,effectiveTo:null,changedBy:SESSION.userId,createdAt:nowISO()};
-  state.prices.push(rec); if(CLOUD){try{await SB.from('meal_prices').insert({amount:amt,effective_from:from});}catch(e){}} else saveLocal('prices');
+  state.prices.push(rec); if(!CLOUD) saveLocal('prices');
   await audit('PRICE_CHANGE','price',rec.id,null,{amount:amt,from}); toast('Price added.'); renderSettings(); }
-async function addProvider(){ const name=$('#pv-name').value.trim(); if(!name)return; const rec={id:uid(),name,contact:$('#pv-contact').value.trim(),status:'ACTIVE',createdAt:nowISO()}; state.providers.push(rec); if(CLOUD){try{await SB.from('providers').insert({name:rec.name,contact:rec.contact});}catch(e){}} else saveLocal('providers'); await audit('PROVIDER_ADD','provider',rec.id,null,rec); toast('Provider added.'); renderSettings(); }
+async function addProvider(){ const name=$('#pv-name').value.trim(); if(!name)return; const rec={id:uid(),name,contact:$('#pv-contact').value.trim(),status:'ACTIVE',createdAt:nowISO()}; if(CLOUD && !await cloudSaved(SB.from('providers').insert({name:rec.name,contact:rec.contact}))) return; state.providers.push(rec); if(!CLOUD) saveLocal('providers'); await audit('PROVIDER_ADD','provider',rec.id,null,rec); toast('Provider added.'); renderSettings(); }
 
 /* ===================================================================
    USERS (local mode management)
    =================================================================== */
 function renderUsers(){
-  if(CLOUD){ $('#s-users').innerHTML=`<h2>Users</h2><div class="card"><p>In cloud mode, create users in the <b>Supabase dashboard</b> (Authentication → Users), then set their role in the <code>profiles</code> table:</p><pre style="background:rgba(0,0,0,.05);padding:10px;border-radius:8px;overflow:auto;">update profiles set role='HR_ADMIN' where email='person@novarea.com';</pre></div>`; return; }
+  if(CLOUD){ $('#s-users').innerHTML=`<h2>Users</h2><div class="card"><p>In cloud mode, create users in the <b>Supabase dashboard</b> (Authentication → Users), then activate them and set their role in the <code>profiles</code> table (a new account stays inactive until then):</p><pre style="background:rgba(0,0,0,.05);padding:10px;border-radius:8px;overflow:auto;">update public.profiles set role='HR_ADMIN', is_active=true where email='person@novarea.com';</pre></div>`; return; }
   $('#s-users').innerHTML=`
    <h2>Users</h2>
    <div class="card"><h3>Add user</h3><div class="row">
@@ -2230,14 +2290,33 @@ function mapEmpFromDb(r){ return { employeeId:r.employee_id, fullName:r.full_nam
 function mapMealToDb(m){ return { employee_id:m.employeeId, meal_date:m.mealDate, meal_service_id:m.mealServiceId, scanned_at:m.scannedAt, scanner_user_id:m.scannerUserId, scanner_session_id:m.scannerSessionId, scan_method:m.scanMethod, eligibility_status_at_scan:m.eligibilityStatusAtScan, source_category_at_scan:m.sourceCategoryAtScan, unit_price_at_scan:m.unitPrice, status:m.status }; }
 function mapMealFromDb(r){ return { id:r.id, employeeId:r.employee_id, mealDate:r.meal_date, mealServiceId:r.meal_service_id, scannedAt:r.scanned_at, scannerUserId:r.scanner_user_id, scanMethod:r.scan_method, eligibilityStatusAtScan:r.eligibility_status_at_scan, sourceCategoryAtScan:r.source_category_at_scan, unitPrice:r.unit_price_at_scan, status:r.status, cancelReason:r.cancel_reason }; }
 // The API returns at most 1000 rows per request: read page after page, or totals silently stop growing.
-async function fetchAllRows(query){
+async function fetchAllRows(query,col='id'){
   const rows=[];
   for(;;){
-    const {data,error}=await query().order('id').range(rows.length, rows.length+999);
+    const {data,error}=await query().order(col).range(rows.length, rows.length+999);
     if(error) throw error;
     if(!data.length) return rows;
     rows.push(...data);
   }
+}
+// Scanning must still work when the app is reopened without network. Only what the scan screen needs is kept
+// (no photo, gender or contract details, no badge secret); it is erased when the user signs out.
+const OFFLINE_CACHE=['employees','badges','services','prices','providers'];
+function saveOfflineCache(){
+  try{
+    localStorage.setItem(KEY('employees'),JSON.stringify(state.employees.map(e=>({employeeId:e.employeeId,fullName:e.fullName,department:e.department,position:e.position,sourceCategory:e.sourceCategory,employmentStatus:e.employmentStatus,accessOverride:e.accessOverride,isEligible:e.isEligible,eligibilityReason:e.eligibilityReason,valid:true}))));
+    localStorage.setItem(KEY('badges'),JSON.stringify(state.badges.map(b=>({id:b.id,employeeId:b.employeeId,status:b.status}))));
+    ['services','prices','providers'].forEach(c=>localStorage.setItem(KEY(c),JSON.stringify(state[c])));
+  }catch(e){}
+}
+// supabase-js returns {error} instead of throwing, and a refused update returns no row: both mean "not saved".
+async function cloudSaved(query){
+  try{
+    const r=await query;
+    if(r.error){ toast('❌ '+r.error.message); return false; }
+    if(Array.isArray(r.data)&&!r.data.length){ toast('Not saved — refused by the server.'); return false; }
+    return true;
+  }catch(e){ toast('❌ '+(e&&e.message||e)); return false; }
 }
 let _mealChannel=null;
 async function cloudLoadAll(){
@@ -2247,12 +2326,15 @@ async function cloudLoadAll(){
       fetchAllRows(()=>SB.from('meal_records').select('*').gte('meal_date',new Date(Date.now()-60*864e5).toISOString().slice(0,10))).then(data=>({data}),()=>({data:null})),
       SB.from('meal_services').select('*'), SB.from('meal_prices').select('*'), SB.from('providers').select('*')
     ]);
-    state.employees=(emps.data||[]).map(mapEmpFromDb);
-    state.badges=(badges.data||[]).map(b=>({id:b.id,employeeId:b.employee_id,token:b.token,displayTokenReference:b.display_token_reference,status:b.status,issuedAt:b.issued_at,revokedAt:b.revoked_at}));
-    state.meals=withPendingMeals((meals.data||[]).map(mapMealFromDb));
-    if(services.data&&services.data.length) state.services=services.data.map(s=>({id:s.id,label:s.label,isActive:s.is_active}));
-    state.prices=(prices.data||[]).map(p=>({id:p.id,amount:p.amount,currency:p.currency,effectiveFrom:p.effective_from,effectiveTo:p.effective_to}));
-    state.providers=(providers.data||[]).map(p=>({id:p.id,name:p.name,contact:p.contact,status:p.status}));
+    // a request that failed must not wipe what the device already holds
+    const got=r=>!!(r&&r.data&&!r.error);
+    if(got(emps)) state.employees=emps.data.map(mapEmpFromDb);
+    if(got(badges)) state.badges=badges.data.map(b=>({id:b.id,employeeId:b.employee_id,token:b.token,displayTokenReference:b.display_token_reference,status:b.status,issuedAt:b.issued_at,revokedAt:b.revoked_at}));
+    state.meals=withPendingMeals(got(meals)?meals.data.map(mapMealFromDb):state.meals);
+    if(got(services)&&services.data.length) state.services=services.data.map(s=>({id:s.id,label:s.label,isActive:s.is_active}));
+    if(got(prices)) state.prices=prices.data.map(p=>({id:p.id,amount:p.amount,currency:p.currency,effectiveFrom:p.effective_from,effectiveTo:p.effective_to}));
+    if(got(providers)) state.providers=providers.data.map(p=>({id:p.id,name:p.name,contact:p.contact,status:p.status}));
+    if(got(emps)&&got(badges)) saveOfflineCache(); else toast('No connection to the server: using the data saved on this device.');
     if(CURRENT) showSection(CURRENT);
     flushPendingMeals();
   }catch(e){ toast('Cloud load failed: '+(e.message||e)); }

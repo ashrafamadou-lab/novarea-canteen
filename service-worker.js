@@ -1,5 +1,5 @@
 // Novarea — Canteen Access & Meal Control — Service Worker (offline PWA)
-const CACHE_NAME = 'ntb-canteen-v46';
+const CACHE_NAME = 'ntb-canteen-v47';
 const APP_SHELL = [
   './',
   './index.html',
@@ -12,19 +12,15 @@ const APP_SHELL = [
   './assets/emblem.png',
   './assets/letterhead-top.png',
   './assets/letterhead-bottom.png',
+  './assets/vendor/supabase.js',
+  './assets/vendor/exceljs.min.js',
+  './assets/vendor/qrcode.min.js',
+  './assets/vendor/html5-qrcode.min.js',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
   './apple-touch-icon.png'
 ];
-// CDN libraries cached for offline use after first visit
-const CDN_ASSETS = [
-  'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js'
-];
-
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL).catch(() => {}))
