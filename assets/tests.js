@@ -74,6 +74,14 @@
     ok('Valid row parses as valid', emp.valid && emp.employeeId === '250015' && emp.sourceCategory === 'Agent');
     var badRow = []; badRow[2] = 'Agent'; badRow[6] = 'NO ID';
     ok('Row without Employee ID is invalid', C.parseEmployeeRow(badRow, cmap).valid === false);
+    ['1\');alert(1);//', '25 0015', '<img src=x>', 'A"B', '12345678901234567890123456789012345'].forEach(function (bad) {
+      var r = []; r[1] = bad; r[2] = 'Agent'; r[6] = 'DOE John';
+      ok('Unsafe Employee ID is refused: ' + bad.slice(0, 12), C.parseEmployeeRow(r, cmap).valid === false);
+    });
+    ['250015', 'A-12', 'EXT_07.1'].forEach(function (good) {
+      var r = []; r[1] = good; r[2] = 'Agent'; r[6] = 'DOE John';
+      ok('Normal Employee ID is accepted: ' + good, C.parseEmployeeRow(r, cmap).valid === true);
+    });
 
     // ---- Import: dedup + newly-eligible on category change (ANPE -> Agent) ----
     var existing = [{ employeeId: '250015', fullName: 'DOE John', sourceCategory: 'ANPE', employmentStatus: 'Active', accessOverride: 'AUTO', valid: true }];

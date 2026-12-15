@@ -202,7 +202,8 @@
       email: String(get('email')).trim(),
       employmentStatus: STATUS.ACTIVE,
       accessOverride: ACCESS.AUTO,
-      valid: empId !== '' && full !== ''
+      // A matricule is a short code (letters, digits, . _ -). Anything else is refused: it ends up in buttons and QR codes.
+      valid: /^[A-Za-z0-9._-]{1,30}$/.test(empId) && full !== ''
     };
     return emp;
   }
