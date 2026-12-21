@@ -135,6 +135,31 @@
     return { total: total, providers: sorted(providers), lines: sorted(lines) };
   }
 
+  /** Finance meal log: totals and one line per employee. Cancelled meals are counted apart. */
+  function journalSummary(rows) {
+    var total = { served: 0, amount: 0, manual: 0, cancelled: 0 }, people = {};
+    (rows || []).forEach(function (r) {
+      if (r.status === MEAL_STATUS.CANCELLED) { total.cancelled++; return; }
+      var price = Number(r.price) || 0;
+      total.served++; total.amount += price;
+      if (r.method === SCAN_METHOD.MANUAL) total.manual++;
+      var p = people[r.employeeId] || (people[r.employeeId] = { employeeId: r.employeeId, name: r.name || '', department: r.department || '', served: 0, amount: 0 });
+      p.served++; p.amount += price;
+    });
+    return { total: total, employees: Object.keys(people).sort().map(function (k) { return people[k]; }) };
+  }
+
+  /** Paid and balance per provider; cancelled payments do not count. */
+  function paymentBalances(providers, payments) {
+    return (providers || []).map(function (p) {
+      var paid = (payments || []).reduce(function (sum, y) {
+        return !y.cancelled && String(y.providerId) === String(p.id) ? sum + (Number(y.amount) || 0) : sum;
+      }, 0);
+      var due = Number(p.due) || 0;
+      return { id: p.id, name: p.name, due: due, paid: paid, balance: due - paid };
+    });
+  }
+
   /** Billable amount = sum of unit prices of VALID (non-cancelled) meals. */
   function billableSum(records) {
     return (records || []).reduce(function (sum, m) {
@@ -518,6 +543,8 @@
     canServeMeal: canServeMeal,
     servicesForDay: servicesForDay,
     statementTotals: statementTotals,
+    paymentBalances: paymentBalances,
+    journalSummary: journalSummary,
     computeServiceEligibility: computeServiceEligibility,
     amountByProvider: amountByProvider,
     billableSum: billableSum,

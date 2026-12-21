@@ -203,6 +203,22 @@
     eq('Statement: one line per day and meal', st.lines.length, 3);
     eq('Statement: empty month', C.statementTotals([]).total.amount, 0);
 
+    // ---- Finance meal log ----
+    var js = C.journalSummary([
+      { employeeId: '1', price: 300, method: 'QR', status: 'VALID' },
+      { employeeId: '1', price: '700', method: 'MANUAL_ID', status: 'VALID' },
+      { employeeId: '2', price: 300, method: 'QR', status: 'CANCELLED' }
+    ]);
+    eq('Meal log: totals', [js.total.served, js.total.amount, js.total.manual, js.total.cancelled].join(), '2,1000,1,1');
+    eq('Meal log: one line per employee served', js.employees.map(function (p) { return p.employeeId + ':' + p.served + ':' + p.amount; }).join(), '1:2:1000');
+
+    // ---- Payment follow-up ----
+    var bal = C.paymentBalances([{ id: 2, name: 'A', due: '1000' }, { id: 3, name: 'B', due: 300 }], [
+      { providerId: 2, amount: '600' }, { providerId: 2, amount: 100, cancelled: true }, { providerId: 3, amount: 500 }
+    ]);
+    eq('Payments: cancelled ones do not count', bal[0].paid + '/' + bal[0].balance, '600/400');
+    eq('Payments: overpayment gives a negative balance', bal[1].balance, -200);
+
     // ---- QR token shape ----
     var tok = C.genQrToken();
     ok('QR token has NTB-CAN prefix & 5 groups', /^NTB-CAN-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(tok));

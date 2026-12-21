@@ -224,6 +224,7 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
   #print-area{ position:static !important; left:auto !important; top:auto !important; width:auto !important; visibility:visible !important; display:flex !important; flex-wrap:wrap; gap:6mm; align-content:flex-start; }
   #print-area .id-card{ page-break-inside:avoid; break-inside:avoid; box-shadow:none !important; margin:0; }
   .id-card, .id-card *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+  #print-area.doc{ display:block !important; }
 }
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;box-shadow:var(--shadow);z-index:200;opacity:0;transition:.2s;font-size:.9rem;}
 .toast.on{opacity:1;}
@@ -323,6 +324,7 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
       <section class="section" id="s-journal"></section>
       <section class="section" id="s-monthly"></section>
       <section class="section" id="s-statement"></section>
+      <section class="section" id="s-payments"></section>
       <section class="section" id="s-coupons"></section>
       <section class="section" id="s-employees"></section>
       <section class="section" id="s-badges"></section>
@@ -433,6 +435,17 @@ const I18N = { fr: {
   // reports
   'Valid meals':'Repas valides','Cancelled':'Annulés','Billable amount':'Montant facturable',
   'Two meals today — choose the one being served:':'Deux repas aujourd\'hui — choisissez celui que vous servez :',
+  'Payments':'Paiements','Paid':'Payé','Paid in advance':'Payé d\'avance','Remaining to pay':'Reste à payer','➕ Record a payment':'➕ Enregistrer un paiement',
+  'Record a payment':'Enregistrer un paiement','Payments made':'Paiements effectués','Payment':'Paiement','Period':'Période','Cancel this entry':'Annuler cette saisie',
+  'No payment recorded yet.':'Aucun paiement enregistré.','Payment date':'Date du paiement','Period paid, from':'Période payée, du','Period paid, to':'Période payée, au',
+  'Reference (cheque or transfer number)':'Référence (n° de chèque ou de virement)','Note':'Note','Close':'Fermer','Confirm payment':'Confirmer le paiement',
+  'Confirm this payment?':'Confirmer ce paiement ?','Payment recorded.':'Paiement enregistré.','Check the dates.':'Vérifiez les dates.','Why is this entry cancelled?':'Pourquoi annuler cette saisie ?',
+  'Bank transfer':'Virement','Cheque':'Chèque','Cash':'Espèces','Mobile money':'Mobile money','Recorded by':'Saisi par',
+  '⬇ Download PDF':'⬇ Télécharger PDF','All providers':'Tous les prestataires','People served':'Personnes servies','Cancelled meals':'Repas annulés',
+  'By employee':'Par employé','Time':'Heure','Method':'Méthode','Status':'Statut','Meals':'Repas',
+  'Choose a period of three months at most.':'Choisissez une période de trois mois au plus.',
+  'The screen shows the first 200 lines. The PDF and Excel files contain them all.':'L\'écran montre les 200 premières lignes. Les fichiers PDF et Excel les contiennent toutes.',
+  'No meals in this period.':'Aucun repas sur cette période.',
   'Amounts due':'Montants dus','By provider':'Par prestataire','By day':'Par jour',
   'This account is not linked to a provider yet. Ask HR.':'Ce compte n\'est pas encore rattaché à un prestataire. Voyez avec les RH.',
   'No meals served in this month.':'Aucun repas servi ce mois-ci.',
@@ -612,7 +625,7 @@ function setLang(l){ LANG=l; localStorage.setItem('ntbc_lang',l); applyLang(); }
 function applyLang(){
   document.documentElement.lang=LANG;
   $$('.lang-btn[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===LANG));
-  if(SESSION && CURRENT){ try{ ({dashboard:renderDashboard,statement:renderStatement,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,audit:renderAudit,tests:renderTests}[CURRENT]||(()=>{}))(); }catch(e){} }
+  if(SESSION && CURRENT){ try{ ({dashboard:renderDashboard,statement:renderStatement,payments:renderPayments,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,audit:renderAudit,tests:renderTests}[CURRENT]||(()=>{}))(); }catch(e){} }
   translateDOM(document.body);
 }
 
@@ -653,7 +666,7 @@ function toggleThemeQuick(){ setTheme(effectiveTheme()==='dark'?'light':'dark');
 if(window.matchMedia){ try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if(THEME==='auto') applyTheme(); }); }catch(e){} }
 
 /* ---------- local persistence ---------- */
-const COLLS = ['employees','badges','meals','services','prices','providers','users','audit','imports','settings','coupons','couponChecks'];
+const COLLS = ['employees','badges','meals','services','prices','providers','users','audit','imports','settings','coupons','couponChecks','payments'];
 const KEY = c => 'ntbc_'+c;
 const state = {};
 function loadLocal(){ COLLS.forEach(c=>{ try{ state[c]=JSON.parse(localStorage.getItem(KEY(c))||(c==='settings'?'{}':'[]')); }catch(e){ state[c]=(c==='settings'?{}:[]); } }); }
@@ -671,8 +684,9 @@ const NAV = [
   {id:'dashboard', ic:'▦', label:'Dashboard', roles:['HR_ADMIN']},
   {id:'statement', ic:'▧', label:'Amounts due', roles:['FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'scanner',   ic:'▣', label:'Scanner',   roles:['HR_ADMIN','SCANNER']},
-  {id:'journal',   ic:'☰', label:'Meal log',  roles:['HR_ADMIN','SCANNER']},
+  {id:'journal',   ic:'☰', label:'Meal log',  roles:['HR_ADMIN','SCANNER','FINANCE_VIEWER']},
   {id:'monthly',   ic:'▧', label:'Monthly report', roles:['HR_ADMIN','SCANNER']},
+  {id:'payments',  ic:'▨', label:'Payments', roles:['HR_ADMIN','FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'coupons',   ic:'▥', label:'Coupons',   roles:['HR_ADMIN','SCANNER']},
   {id:'employees', ic:'▤', label:'Employees', roles:['HR_ADMIN']},
   {id:'badges',    ic:'❐', label:'Badges',    roles:['HR_ADMIN']},
@@ -919,6 +933,7 @@ const NAV_ICONS={
   scanner:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
   journal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/><path d="M7 13h10M7 17h6"/>',
   monthly:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  payments:'<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/>',
   statement:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   coupons:'<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15 6v2.5M15 11v2M15 15.5V18"/>',
   employees:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -952,7 +967,7 @@ function showSection(id){
   $$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===id));
   $('#mtitle').textContent=(NAV.find(n=>n.id===id)||{}).label||'';
   closeNav();
-  ({dashboard:renderDashboard,statement:renderStatement,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,
+  ({dashboard:renderDashboard,statement:renderStatement,payments:renderPayments,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,
     imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,
     audit:renderAudit,tests:renderTests}[id]||(()=>{}))();
   translateDOM(document.body);
@@ -1199,6 +1214,7 @@ async function manualConfirm(){
    =================================================================== */
 let LOG_DAY=null, logRequest=0;          // LOG_DAY: past day chosen; null = today
 function renderJournal(){
+  if(SESSION.role==='FINANCE_VIEWER'){ renderFinanceJournal(); return; }
   const day=LOG_DAY||todayISO();
   $('#s-journal').innerHTML=`
    <div class="flex-between">
@@ -1229,7 +1245,9 @@ async function refreshJournal(){
   const cancelled=meals.filter(m=>m.status==='CANCELLED').length;
   const perService=[...new Set(served.map(m=>m.mealServiceId))];
   const split=perService.length>1||state.services.some(s=>s.onlyDate===day);
+  LOG_ROWS={day,list:served};
   box.innerHTML=`
+   ${served.length?'<div class="row" style="justify-content:center;margin-bottom:12px;"><button onclick="printJournal()">⬇ Download PDF</button></div>':''}
    ${offline?'<p class="small" style="color:var(--warn);font-weight:700;">No connection — only the meals known to this device are shown.</p>':''}
    <div class="card"><div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));">
      ${kpi(served.length,'Meals served by badge')}
@@ -1479,7 +1497,7 @@ async function printMonthly(){
   }
   const t=r.total, cell='border:1px solid #999;padding:6px 10px;', num=cell+'text-align:right;';
   // One A4 page on Novarea letterhead: the header and footer are taken from the company's letterhead file.
-  const area=$('#print-area');
+  const area=$('#print-area'); area.className='';
   area.innerHTML=`<style>@page{size:A4 portrait;margin:0}</style>
   <div style="position:relative;width:100%;min-height:296mm;color:#000;font-family:Calibri,Arial,sans-serif;">
     <img src="assets/letterhead-top.png" alt="Novarea Textiles — Bénin" style="display:block;width:100%;height:auto;">
@@ -1578,7 +1596,7 @@ async function refreshStatement(){
      <tbody>${s.providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name||trl('Provider not set'))}</b></td><td style="${num}">${p.served}</td><td style="${num}"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
    <div class="card"><h3>By day</h3>${s.lines.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
      <tbody>${s.lines.map(l=>`<tr><td>${frDate(l.date)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted small" style="margin:0;">No meals served in this month.</p>'}</div>
-   <div class="row" style="justify-content:center;margin-top:6px;"><button onclick="exportStatement()" ${s.lines.length?'':'disabled'}>⬇ Download Excel</button></div>`;
+   <div class="row" style="justify-content:center;margin-top:6px;"><button onclick="printStatement()" ${s.lines.length?'':'disabled'}>⬇ Download PDF</button><button class="secondary" onclick="exportStatement()" ${s.lines.length?'':'disabled'}>⬇ Download Excel</button></div>`;
   translateDOM(box);
 }
 async function exportStatement(){
@@ -1590,6 +1608,251 @@ async function exportStatement(){
   ws.addRow([trl('Month total'),'','','',s.total.served,s.total.amount]).font={bold:true};
   ws.getColumn(6).numFmt='#,##0';
   styleHeader(ws); await xlsxDownload(wb,`NTB_Cantine_montants_${s.month}.xlsx`);
+}
+
+/* ===================================================================
+   PAYMENT FOLLOW-UP — Finance records what was paid; HR and each provider see it.
+   Nothing is deleted: a wrong entry is cancelled with a reason and stays visible.
+   =================================================================== */
+const PAY_METHODS={TRANSFER:'Bank transfer',CHEQUE:'Cheque',CASH:'Cash',MOBILE_MONEY:'Mobile money'};
+let PAYMENTS=null, payRequest=0, payBusy=false;
+const canRecordPayments=()=>SESSION.role==='FINANCE_VIEWER';
+async function loadPayments(){
+  if(CLOUD){ const {data,error}=await SB.rpc('payments_overview'); if(error) throw error; return data; }
+  const providers=state.providers.map(p=>({id:p.id,name:p.name,
+    due:CC.billableSum(getMeals().filter(m=>providerName(m.mealServiceId)===p.name))}));
+  return {providers,payments:(state.payments||[]).slice().reverse(),unlinked:false};
+}
+function renderPayments(){
+  $('#s-payments').innerHTML=`
+   <h2 style="margin:0;">Payments</h2>
+   <div id="pay-body" style="margin-top:14px;"><p class="muted small">Loading…</p></div>`;
+  refreshPayments();
+}
+async function refreshPayments(){
+  const mine=++payRequest; PAYMENTS=null;
+  let data=null; try{ data=await loadPayments(); }catch(e){}
+  const box=$('#pay-body'); if(!box||mine!==payRequest) return;
+  if(!data){
+    box.innerHTML=`<div class="card"><p style="color:var(--warn);font-weight:700;margin-top:0;">Report unavailable — check the connection.</p>
+      <button class="secondary" onclick="renderPayments();translateDOM($('#s-payments'))">Try again</button></div>`;
+    translateDOM(box); return;
+  }
+  if(data.unlinked){ box.innerHTML='<div class="card"><p style="margin:0;">This account is not linked to a provider yet. Ask HR.</p></div>'; translateDOM(box); return; }
+  const balances=CC.paymentBalances(data.providers,data.payments);
+  PAYMENTS={...data,balances};
+  const num='text-align:right;white-space:nowrap;';
+  const nameOf=id=>(data.providers.find(p=>String(p.id)===String(id))||{}).name||'';
+  box.innerHTML=`
+   ${balances.map(b=>`<div class="card"><div style="font-weight:800;overflow-wrap:anywhere;">${esc(b.name)}</div>
+     <div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin-top:8px;">
+       ${kpi(fmtMoney(b.due),'Total amount due')}${kpi(fmtMoney(b.paid),'Paid')}${kpi(fmtMoney(Math.abs(b.balance)),b.balance<0?'Paid in advance':'Remaining to pay')}
+     </div></div>`).join('')}
+   <div class="row" style="justify-content:center;margin:6px 0 12px;">
+     ${canRecordPayments()?'<button onclick="paymentForm()">➕ Record a payment</button>':''}
+     <button class="secondary" onclick="printPayments()" ${data.payments.length?'':'disabled'}>⬇ Download PDF</button>
+     <button class="secondary" onclick="exportPayments()" ${data.payments.length?'':'disabled'}>⬇ Download Excel</button>
+   </div>
+   <div class="card"><h3>Payments made</h3>${data.payments.length?`<div class="tablewrap"><table><thead><tr><th>Payment</th><th style="${num}">FCFA</th></tr></thead>
+     <tbody>${data.payments.map(y=>`<tr><td style="overflow-wrap:anywhere;"><b>${frDate(y.paidOn)}</b> · ${esc(nameOf(y.providerId))}
+         <div class="small muted"><span>Period</span> : ${frDate(y.from)} – ${frDate(y.to)}<br><span>${PAY_METHODS[y.method]||esc(y.method)}</span>${y.reference?' · '+esc(y.reference):''}${y.note?'<br>'+esc(y.note):''}${y.by?'<br>'+esc(y.by):''}</div>
+         ${y.cancelled?`<span class="badge no">Cancelled</span> <span class="small">${esc(y.cancelReason)}</span>`:(canRecordPayments()?`<button class="small secondary" onclick="cancelPayment(${Number(y.id)})">Cancel this entry</button>`:'')}</td>
+       <td style="${num}${y.cancelled?'text-decoration:line-through;':''}"><b>${Number(y.amount).toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted small" style="margin:0;">No payment recorded yet.</p>'}</div>`;
+  translateDOM(box);
+}
+function paymentForm(){
+  if(!canRecordPayments()||!PAYMENTS) return;
+  const today=todayISO();
+  openModal(`<h3>Record a payment</h3>
+    <label>Provider</label><select id="py-prov">${PAYMENTS.balances.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select>
+    <label>Amount (FCFA)</label><input type="number" id="py-amt" min="1" step="1" inputmode="numeric">
+    <label>Payment date</label><input type="date" id="py-date" value="${today}" max="${today}">
+    <label>Period paid, from</label><input type="date" id="py-from" value="${today.slice(0,8)}01">
+    <label>Period paid, to</label><input type="date" id="py-to" value="${today}">
+    <label>Method</label><select id="py-method">${Object.keys(PAY_METHODS).map(k=>`<option value="${k}">${PAY_METHODS[k]}</option>`).join('')}</select>
+    <label>Reference (cheque or transfer number)</label><input id="py-ref" maxlength="80">
+    <label>Note</label><input id="py-note" maxlength="300">
+    <div class="row" style="margin-top:14px;justify-content:flex-end;">
+      <button class="secondary" onclick="closeModal()">Close</button>
+      <button id="py-ok" onclick="savePayment()">Confirm payment</button>
+    </div>`);
+}
+async function savePayment(){
+  if(payBusy) return;
+  const p={providerId:$('#py-prov').value,amount:Number($('#py-amt').value),paidOn:$('#py-date').value,from:$('#py-from').value,to:$('#py-to').value,
+    method:$('#py-method').value,reference:$('#py-ref').value.trim(),note:$('#py-note').value.trim()};
+  if(!(p.amount>0)){ toast('Enter a valid amount.'); return; }
+  if(!p.paidOn||!p.from||!p.to||p.to<p.from){ toast('Check the dates.'); return; }
+  const prov=PAYMENTS.balances.find(b=>String(b.id)===String(p.providerId));
+  if(!confirm(trl('Confirm this payment?')+'\n'+prov.name+' — '+fmtMoney(p.amount)+' — '+frDate(p.paidOn))) return;
+  payBusy=true; $('#py-ok').disabled=true;
+  try{
+    if(CLOUD){
+      const {error}=await SB.rpc('record_payment',{p_provider:Number(p.providerId),p_amount:p.amount,p_paid_on:p.paidOn,p_from:p.from,p_to:p.to,p_method:p.method,p_reference:p.reference,p_note:p.note});
+      if(error) throw error;
+    } else {
+      state.payments=(state.payments||[]).concat({...p,id:Date.now(),by:SESSION.name,cancelled:false,cancelReason:''}); saveLocal('payments');
+    }
+    closeModal(); toast('Payment recorded.'); renderPayments(); translateDOM($('#s-payments'));
+  }catch(e){ toast('❌ '+(e.message||e)); const b=$('#py-ok'); if(b) b.disabled=false; }
+  finally{ payBusy=false; }
+}
+async function cancelPayment(id){
+  if(!canRecordPayments()) return;
+  const reason=(prompt(trl('Why is this entry cancelled?'))||'').trim();
+  if(reason.length<3) return;
+  try{
+    if(CLOUD){ const {error}=await SB.rpc('cancel_payment',{p_id:id,p_reason:reason}); if(error) throw error; }
+    else { const y=(state.payments||[]).find(x=>x.id===id); if(y){ y.cancelled=true; y.cancelReason=reason; saveLocal('payments'); } }
+    renderPayments(); translateDOM($('#s-payments'));
+  }catch(e){ toast('❌ '+(e.message||e)); }
+}
+function paymentLines(){
+  const nameOf=id=>(PAYMENTS.providers.find(p=>String(p.id)===String(id))||{}).name||'';
+  return PAYMENTS.payments.map(y=>({date:frDate(y.paidOn),provider:nameOf(y.providerId),period:frDate(y.from)+' – '+frDate(y.to),method:trl(PAY_METHODS[y.method]||y.method),
+    reference:y.reference||'',amount:Number(y.amount),status:y.cancelled?(LANG==='fr'?'Annulé':'Cancelled'):'',by:y.by||''}));
+}
+function printPayments(){
+  if(!PAYMENTS||!PAYMENTS.payments.length) return;
+  const body=docTable(['Provider','Total amount due','Paid','Remaining to pay'],PAYMENTS.balances.map(b=>[b.name,b.due.toLocaleString('fr-FR'),b.paid.toLocaleString('fr-FR'),b.balance.toLocaleString('fr-FR')]),[1,2,3])+
+    `<div style="height:8px;"></div>`+
+    docTable(['Payment date','Provider','Period','Method','Reference','Amount (FCFA)','Status'],paymentLines().map(l=>[l.date,l.provider,l.period,l.method,l.reference,l.amount.toLocaleString('fr-FR'),l.status]),[5]);
+  printDocument(`NTB_Cantine_paiements_${todayISO()}`,trl('Payments'),frDate(todayISO()),body);
+}
+async function exportPayments(){
+  if(!PAYMENTS||!PAYMENTS.payments.length) return;
+  if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
+  const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet(trl('Payments'));
+  ws.columns=['Payment date','Provider','Period','Method','Reference','Amount (FCFA)','Status','Recorded by'].map((h,i)=>({header:trl(h),width:[14,26,26,18,20,16,10,20][i]}));
+  paymentLines().forEach(l=>ws.addRow([l.date,l.provider,l.period,l.method,l.reference,l.amount,l.status,l.by]));
+  ws.getColumn(6).numFmt='#,##0'; styleHeader(ws); await xlsxDownload(wb,`NTB_Cantine_paiements_${todayISO()}.xlsx`);
+}
+
+/* ===================================================================
+   FINANCE MEAL LOG — meals of a period with names and prices, for checking invoices.
+   =================================================================== */
+let FJ={from:null,to:null,provider:''}, fjRequest=0, FJ_ROWS=[];
+async function loadFinanceJournal(from,to){
+  if(CLOUD){
+    const {data,error}=await SB.rpc('viewer_journal',{p_from:from,p_to:to});
+    if(error) throw error;
+    return data;
+  }
+  return getMeals().filter(m=>m.mealDate>=from&&m.mealDate<=to).map(m=>{const e=empById(m.employeeId)||{};
+    return {date:m.mealDate,time:new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),employeeId:m.employeeId,name:e.fullName||'',department:e.department||'',
+      service:svcLabel(m.mealServiceId),provider:providerName(m.mealServiceId),price:m.unitPrice,method:m.scanMethod,status:m.status,reason:m.cancelReason||''};});
+}
+function renderFinanceJournal(){
+  if(!FJ.from){ FJ.from=currentMonth()+'-01'; FJ.to=todayISO(); }
+  const date=(id,label,v)=>`<label for="${id}" class="small" style="margin:0;">${label}</label><input type="date" id="${id}" value="${v}" max="${todayISO()}" onchange="setFinancePeriod()" style="width:auto;max-width:100%;">`;
+  $('#s-journal').innerHTML=`
+   <h2 style="margin:0;">Meal log</h2>
+   <div class="card" style="margin-top:14px;"><div class="row">${date('fj-from','From',FJ.from)}${date('fj-to','To',FJ.to)}</div>
+     <div class="row" style="margin-top:10px;"><label for="fj-prov" class="small" style="margin:0;">Provider</label><select id="fj-prov" onchange="FJ.provider=this.value;drawFinanceJournal()" style="width:auto;max-width:100%;"></select></div></div>
+   <div id="fj-body"><p class="muted small">Loading…</p></div>`;
+  refreshFinanceJournal();
+}
+function setFinancePeriod(){
+  const a=$('#fj-from').value, b=$('#fj-to').value;
+  if(!a||!b) return;
+  FJ.from=a<=b?a:b; FJ.to=a<=b?b:a; renderFinanceJournal(); translateDOM($('#s-journal'));
+}
+async function refreshFinanceJournal(){
+  const mine=++fjRequest; FJ_ROWS=[];
+  let rows=null, tooLong=(new Date(FJ.to)-new Date(FJ.from))/864e5>92;
+  if(!tooLong){ try{ rows=await loadFinanceJournal(FJ.from,FJ.to); }catch(e){} }
+  const box=$('#fj-body'); if(!box||mine!==fjRequest) return;
+  if(!rows){
+    box.innerHTML=`<div class="card"><p style="color:var(--warn);font-weight:700;margin:0;">${tooLong?'Choose a period of three months at most.':'Report unavailable — check the connection.'}</p></div>`;
+    translateDOM(box); return;
+  }
+  FJ_ROWS=rows;
+  const names=[...new Set(rows.map(r=>r.provider).filter(Boolean))].sort();
+  if(FJ.provider&&!names.includes(FJ.provider)) FJ.provider='';
+  $('#fj-prov').innerHTML=`<option value="">${esc(trl('All providers'))}</option>`+names.map(n=>`<option value="${esc(n)}" ${n===FJ.provider?'selected':''}>${esc(n)}</option>`).join('');
+  drawFinanceJournal();
+}
+const financeRows=()=>FJ_ROWS.filter(r=>!FJ.provider||r.provider===FJ.provider).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const periodText=()=>FJ.from===FJ.to?frDate(FJ.from):frDate(FJ.from)+' – '+frDate(FJ.to);
+function drawFinanceJournal(){
+  const box=$('#fj-body'); if(!box) return;
+  const rows=financeRows(), s=CC.journalSummary(rows), num='text-align:right;white-space:nowrap;';
+  const shown=rows.slice(0,200);
+  box.innerHTML=`
+   <div class="card"><div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));">
+     ${kpi(s.total.served,'Meals served by badge')}${kpi(fmtMoney(s.total.amount),'Total amount due')}
+     ${kpi(s.employees.length,'People served')}${kpi(s.total.manual,'Manual entries')}${kpi(s.total.cancelled,'Cancelled meals')}
+   </div></div>
+   <div class="row" style="justify-content:center;margin:6px 0 12px;">
+     <button onclick="printFinanceJournal()" ${rows.length?'':'disabled'}>⬇ Download PDF</button>
+     <button class="secondary" onclick="exportFinanceJournal()" ${rows.length?'':'disabled'}>⬇ Download Excel</button>
+   </div>
+   <div class="card">${rows.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Employee</th><th style="${num}">FCFA</th></tr></thead>
+     <tbody>${shown.map(r=>`<tr><td style="white-space:nowrap;vertical-align:top;">${frDate(r.date)}<div class="small muted">${esc(r.time)}</div></td>
+       <td style="overflow-wrap:anywhere;"><b>${esc(r.name)}</b><div class="small muted">${esc(r.employeeId)}${r.department?' · '+esc(r.department):''}<br>${esc(r.service)}${r.provider?' · '+esc(r.provider):''}</div>${r.method==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}${r.status==='CANCELLED'?'<span class="badge no">Cancelled</span>':''}</td>
+       <td style="${num}">${r.status==='CANCELLED'?'—':Number(r.price).toLocaleString('fr-FR')}</td></tr>`).join('')}</tbody></table></div>
+     ${rows.length>shown.length?`<p class="small muted" style="margin:10px 0 0;">The screen shows the first 200 lines. The PDF and Excel files contain them all.</p>`:''}`:'<p class="muted small" style="margin:0;">No meals in this period.</p>'}</div>`;
+  translateDOM(box);
+}
+async function exportFinanceJournal(){
+  const rows=financeRows(); if(!rows.length) return;
+  if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
+  const wb=new ExcelJS.Workbook();
+  const sheet=(name,heads,widths,data,amountCol)=>{ const ws=wb.addWorksheet(name); ws.columns=heads.map((h,i)=>({header:trl(h),width:widths[i]})); data.forEach(x=>ws.addRow(x)); ws.getColumn(amountCol).numFmt='#,##0'; styleHeader(ws); return ws; };
+  sheet(trl('Meal log'),['Date','Time','Employee ID','Name','Department','Service','Provider','Amount (FCFA)','Method','Status'],[12,8,12,34,22,26,22,14,10,12],
+    rows.map(r=>[frDate(r.date),r.time,r.employeeId,r.name,r.department,r.service,r.provider||'',r.status==='CANCELLED'?0:Number(r.price),r.method==='MANUAL_ID'?trl('Manual'):'QR',r.status==='CANCELLED'?(LANG==='fr'?'Annulé':'Cancelled')+(r.reason?' : '+r.reason:''):'']),8);
+  const s=CC.journalSummary(rows);
+  sheet(trl('By employee'),['Employee ID','Name','Department','Meals','Amount (FCFA)'],[12,34,22,10,16],s.employees.map(p=>[p.employeeId,p.name,p.department,p.served,p.amount]),5)
+    .addRow([trl('Selected total'),'','',s.total.served,s.total.amount]).font={bold:true};
+  await xlsxDownload(wb,`NTB_Cantine_journal_${FJ.from}_${FJ.to}.xlsx`);
+}
+/* ---------- PDF: a document on Novarea letterhead, saved through the print window ---------- */
+function printDocument(fileName,title,subtitle,body){
+  const area=$('#print-area');
+  area.className='doc';
+  area.innerHTML=`<style>@page{size:A4 portrait;margin:10mm}
+    #print-area.doc table{width:100%;border-collapse:collapse;color:#000;font-size:9pt;} #print-area.doc td,#print-area.doc th{border:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top;color:#000;background:none;}
+    #print-area.doc th{font-weight:700;} #print-area.doc thead{display:table-header-group;} #print-area.doc tr{break-inside:avoid;page-break-inside:avoid;} #print-area.doc .n{text-align:right;white-space:nowrap;}</style>
+  <div style="color:#000;font-family:Calibri,Arial,sans-serif;">
+    <img src="assets/letterhead-top.png" alt="Novarea Textiles — Bénin" style="display:block;width:100%;height:auto;">
+    <h2 style="margin:4mm 0 2px;color:#1f6b2b;text-align:center;">${esc(title)}</h2>
+    <p style="margin:0 0 10px;text-align:center;"><b>${esc(subtitle)}</b></p>
+    ${body}
+    <p style="margin:10px 0 0;font-size:9pt;">${esc(trl('Generated on'))} ${frDate(todayISO())} — ${esc(SESSION.name||'')}</p>
+  </div>`;
+  audit('EXPORT_REPORT','report',fileName);
+  // the browser proposes the page title as the PDF file name
+  const old=document.title; document.title=fileName;
+  window.addEventListener('afterprint',()=>{ document.title=old; },{once:true});
+  const ready=i=>i.complete?Promise.resolve():new Promise(done=>{i.onload=i.onerror=done;});
+  Promise.race([Promise.all([...area.querySelectorAll('img')].map(ready)),new Promise(done=>setTimeout(done,8000))]).then(()=>setTimeout(()=>window.print(),300));
+}
+const docTable=(heads,rows,numeric)=>`<table><thead><tr>${heads.map((h,i)=>`<th class="${numeric.includes(i)?'n':''}">${esc(trl(h))}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${numeric.includes(i)?'n':''}">${esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+function printFinanceJournal(){
+  const rows=financeRows(); if(!rows.length) return;
+  const s=CC.journalSummary(rows);
+  const body=`<p style="margin:0 0 8px;">${esc(trl('Meals served by badge'))} : <b>${s.total.served}</b> — ${esc(trl('Total amount due'))} : <b>${fmtMoney(s.total.amount)}</b></p>`+
+    docTable(['Date','Time','Employee ID','Name','Service','Provider','Amount (FCFA)'],
+      rows.map(r=>[frDate(r.date),r.time,r.employeeId,r.name,r.service,r.provider||'',r.status==='CANCELLED'?(LANG==='fr'?'Annulé':'Cancelled'):Number(r.price).toLocaleString('fr-FR')]),[6]);
+  printDocument(`NTB_Cantine_journal_${FJ.from}_${FJ.to}`,trl('Meal log'),periodText()+(FJ.provider?' — '+FJ.provider:''),body);
+}
+function printStatement(){
+  const s=STATEMENT; if(!s||!s.lines.length) return;
+  const body=`<p style="margin:0 0 8px;font-size:1.15em;">${esc(trl('Total amount due'))} : <b>${fmtMoney(s.total.amount)}</b> (${s.total.served} ${esc(trl('Meals').toLowerCase())})</p>`+
+    docTable(['Provider','Meals','Amount (FCFA)'],s.providers.map(p=>[p.name||trl('Provider not set'),p.served,p.amount.toLocaleString('fr-FR')]),[1,2])+
+    `<div style="height:8px;"></div>`+
+    docTable(['Date','Service','Provider','Unit Price','Meals','Amount (FCFA)'],s.lines.map(l=>[frDate(l.date),l.service,l.provider||'',l.price.toLocaleString('fr-FR'),l.served,l.amount.toLocaleString('fr-FR')]),[3,4,5]);
+  printDocument(`NTB_Cantine_montants_${s.month}`,trl('Amounts due'),monthName(s.month),body);
+}
+/* the canteen's daily log: same content as the screen, so no prices */
+let LOG_ROWS={day:null,list:[]};
+function printJournal(){
+  const {day,list}=LOG_ROWS; if(!list.length) return;
+  const rows=list.slice().reverse().map(m=>{const e=empById(m.employeeId)||{};
+    return [new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),m.employeeId,e.fullName||'',e.department||'',svcLabel(m.mealServiceId),m.scanMethod==='MANUAL_ID'?trl('Manual'):'QR'];});
+  const body=`<p style="margin:0 0 8px;">${esc(trl('Meals served by badge'))} : <b>${rows.length}</b></p>`+docTable(['Time','Employee ID','Name','Department','Service','Method'],rows,[]);
+  printDocument(`NTB_Cantine_journal_${day}`,trl('Meal log'),frDate(day),body);
 }
 
 /* ===================================================================
@@ -2023,7 +2286,7 @@ async function generateMissingBadges(){
   renderBadges();
 }
 function printBadges(ids){
-  const area=$('#print-area'); area.innerHTML='';
+  const area=$('#print-area'); area.className=''; area.innerHTML='';
   const dmy=iso=>{ if(!iso||!/^\d{4}-\d{2}-\d{2}/.test(iso))return '—'; const p=iso.slice(0,10).split('-'); return p[2]+'-'+p[1]+'-'+p[0]; };
   ids.forEach(id=>{
     const e=empById(id); const b=activeBadgeOf(id); if(!e||!b)return;
@@ -2250,7 +2513,7 @@ async function resetLocalData(){
   try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
   location.reload();
 }
-const BACKUP_TABLES=[['employees','id'],['badges','id'],['meal_records','id'],['meal_services','id'],['meal_prices','id'],['providers','id'],['employee_imports','id'],['coupons','serial'],['coupon_checks','id'],['report_checks','code'],['audit_log','id'],['profiles','id']];
+const BACKUP_TABLES=[['employees','id'],['badges','id'],['meal_records','id'],['meal_services','id'],['meal_prices','id'],['providers','id'],['employee_imports','id'],['coupons','serial'],['coupon_checks','id'],['report_checks','code'],['payments','id'],['audit_log','id'],['profiles','id']];
 function lastBackupDate(){ try{ const v=localStorage.getItem('ntbc_last_backup'); return v?new Date(v):null; }catch(e){ return null; } }
 function backupBanner(){
   if(!CLOUD||!SESSION||SESSION.role!=='HR_ADMIN') return '';
