@@ -219,6 +219,12 @@
     eq('Payments: cancelled ones do not count', bal[0].paid + '/' + bal[0].balance, '600/400');
     eq('Payments: overpayment gives a negative balance', bal[1].balance, -200);
 
+    // ---- Manual entries awaiting HR ----
+    var wait = [{ employeeId: '9', mealDate: '2026-12-23', mealServiceId: 'night', unitPrice: 300, price: 300, status: 'PENDING' }];
+    eq('Pending meal is not billed', C.billableSum(wait), 0);
+    eq('Pending meal is not in the Finance totals', C.journalSummary(wait).total.served, 0);
+    ok('Pending meal blocks a second one', !C.canServeMeal(wait, '9', '2026-12-23', 'night').allowed);
+
     // ---- QR token shape ----
     var tok = C.genQrToken();
     ok('QR token has NTB-CAN prefix & 5 groups', /^NTB-CAN-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(tok));

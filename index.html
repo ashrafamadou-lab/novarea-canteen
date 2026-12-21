@@ -446,6 +446,11 @@ const I18N = { fr: {
   'Choose a period of three months at most.':'Choisissez une période de trois mois au plus.',
   'The screen shows the first 200 lines. The PDF and Excel files contain them all.':'L\'écran montre les 200 premières lignes. Les fichiers PDF et Excel les contiennent toutes.',
   'No meals in this period.':'Aucun repas sur cette période.',
+  'Manual entries to confirm cannot be read — check the connection.':'Impossible de lire les saisies à confirmer — vérifiez la connexion.',
+  'Confirm':'Confirmer','Refuse':'Refuser','Meal confirmed.':'Repas confirmé.','Meal refused.':'Repas refusé.',
+  'Refuse this entry? The meal will not be paid.':'Refuser cette saisie ? Le repas ne sera pas payé.',
+  'AWAITING HR CONFIRMATION':'EN ATTENTE DE CONFIRMATION RH','Manual entry: it counts only once HR has confirmed it.':'Saisie manuelle : elle ne compte qu\'après confirmation des RH.',
+  'Manual entries to confirm':'Saisies manuelles à confirmer','Awaiting HR confirmation':'En attente de confirmation RH','Awaiting HR':'En attente RH','Confirmed by HR':'Confirmé par les RH',
   'None of your meals is served today.':'Aucun de vos repas n\'est servi aujourd\'hui.',
   'Amounts due':'Montants dus','By provider':'Par prestataire','By day':'Par jour',
   'This account is not linked to a provider yet. Ask HR.':'Ce compte n\'est pas encore rattaché à un prestataire. Voyez avec les RH.',
@@ -686,7 +691,7 @@ const NAV = [
   {id:'statement', ic:'▧', label:'Amounts due', roles:['FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'scanner',   ic:'▣', label:'Scanner',   roles:['HR_ADMIN','SCANNER','PROVIDER_VIEWER']},
   {id:'journal',   ic:'☰', label:'Meal log',  roles:['HR_ADMIN','SCANNER','FINANCE_VIEWER','PROVIDER_VIEWER']},
-  {id:'monthly',   ic:'▧', label:'Monthly report', roles:['HR_ADMIN','SCANNER']},
+  {id:'monthly',   ic:'▧', label:'Monthly report', roles:['HR_ADMIN','SCANNER','PROVIDER_VIEWER']},
   {id:'payments',  ic:'▨', label:'Payments', roles:['HR_ADMIN','FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'coupons',   ic:'▥', label:'Coupons',   roles:['HR_ADMIN','SCANNER','PROVIDER_VIEWER']},
   {id:'employees', ic:'▤', label:'Employees', roles:['HR_ADMIN','FINANCE_VIEWER']},
@@ -698,12 +703,7 @@ const NAV = [
   {id:'audit',     ic:'❏', label:'Audit log', roles:['HR_ADMIN']},
   {id:'tests',     ic:'✓', label:'Tests',     roles:['HR_ADMIN']}
 ];
-// paper coupons are lunch vouchers: only the provider serving the usual lunch controls them
-const servesUsualMeal=()=>(state.services||[]).some(s=>!s.onlyDate && String(s.providerId)===String(SESSION&&SESSION.providerId));
-function can(role, section){
-  if(role==='PROVIDER_VIEWER' && section==='coupons' && !servesUsualMeal()) return false;
-  const n=NAV.find(x=>x.id===section); return n && n.roles.includes(role);
-}
+function can(role, section){ const n=NAV.find(x=>x.id===section); return n && n.roles.includes(role); }
 
 /* ---------- audit ---------- */
 async function audit(action, entity, entityId, oldV, newV){
@@ -1027,7 +1027,7 @@ let html5Qr=null, scanRunning=false, camStarting=false, camQueue=Promise.resolve
 let scanBusy=false, scanHoldUntil=0;
 const badgeSeen=new Map();                 // QR text -> last time the camera saw it
 const SAME_BADGE_GAP=3000, RESULT_HOLD=1500;
-function scanTodayCount(){ const t=todayISO(), id=activeService().id; return getMeals().filter(m=>m.mealDate===t && m.mealServiceId===id && m.status!=='CANCELLED').length; }
+function scanTodayCount(){ const t=todayISO(), id=activeService().id; return getMeals().filter(m=>m.mealDate===t && m.mealServiceId===id && m.status==='VALID').length; }
 function renderScanner(){
   // data reloads and language changes re-render screens: never rebuild under a running camera
   if((scanRunning||camStarting) && $('#scan-reader')){ drawServiceBar(); refreshScanCount(); updateScanConn(); setScanButton(true); return; }
@@ -1140,7 +1140,7 @@ async function validateAndRecord(employeeId, method){
   const rec={ id:uid(), employeeId, mealDate:todayISO(), mealServiceId:svc.id, scannedAt:nowISO(),
     scannerUserId:SESSION.userId, scannerSessionId:SCAN_SESSION_ID, scanMethod:method,
     eligibilityStatusAtScan:el.reasonCode, sourceCategoryAtScan:e.sourceCategory, unitPrice:price, currency:'XOF',
-    status:'VALID', syncStatus:'SYNCED', createdAt:nowISO() };
+    status:SESSION.role==='PROVIDER_VIEWER'&&method==='MANUAL_ID'?'PENDING':'VALID', syncStatus:'SYNCED', createdAt:nowISO() };
   let queued=false;
   if(CLOUD){
     const error=await insertMeal(rec);
@@ -1152,6 +1152,10 @@ async function validateAndRecord(employeeId, method){
   sessionCount++; refreshScanCount();
   const time=new Date().toLocaleTimeString('fr-FR');
   if(dayServices().length>1 || svc.onlyDate) name+=`<br>${esc(svc.label)}`;
+  if(rec.status==='PENDING'){
+    showScanResult('warn','AWAITING HR CONFIRMATION', name, 'Manual entry: it counts only once HR has confirmed it.');
+    beep(true); vibrate(); audit('MANUAL_MEAL_REQUESTED','meal',rec.id,null,{employeeId,price}); return;
+  }
   showScanResult('ok','MEAL AUTHORIZED', name, queued? 'Offline at '+time+' — will be sent automatically' : 'Time: '+time);
   beep(true); vibrate();
   audit('MEAL_SERVED','meal',rec.id,null,{employeeId,method,price});
@@ -1262,8 +1266,10 @@ async function refreshJournal(){
   const perService=[...new Set(served.map(m=>m.mealServiceId))];
   const split=perService.length>1||state.services.some(s=>s.onlyDate===day);
   LOG_ROWS={day,list:served};
+  const waiting=meals.filter(m=>m.status==='PENDING');
   box.innerHTML=`
    ${served.length?'<div class="row" style="justify-content:center;margin-bottom:12px;"><button onclick="printJournal()">⬇ Download PDF</button></div>':''}
+   ${waiting.length?`<div class="card" style="border-left:4px solid #e0a800;"><p style="margin:0 0 6px;font-weight:700;"><span>Awaiting HR confirmation</span> (${waiting.length})</p>${waiting.map(m=>`<div class="small" style="overflow-wrap:anywhere;">${esc(empById(m.employeeId)?.fullName||'')} — ${esc(m.employeeId)}</div>`).join('')}</div>`:''}
    ${offline?'<p class="small" style="color:var(--warn);font-weight:700;">No connection — only the meals known to this device are shown.</p>':''}
    <div class="card"><div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));">
      ${kpi(served.length,'Meals served by badge')}
@@ -1756,7 +1762,7 @@ async function loadFinanceJournal(from,to){
   }
   return getMeals().filter(m=>m.mealDate>=from&&m.mealDate<=to).map(m=>{const e=empById(m.employeeId)||{};
     return {date:m.mealDate,time:new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),employeeId:m.employeeId,name:e.fullName||'',department:e.department||'',
-      service:svcLabel(m.mealServiceId),provider:providerName(m.mealServiceId),price:m.unitPrice,method:m.scanMethod,status:m.status,reason:m.cancelReason||''};});
+      service:svcLabel(m.mealServiceId),provider:providerName(m.mealServiceId),price:m.unitPrice,method:m.scanMethod,status:m.status,reason:m.cancelReason||'',confirmedBy:m.confirmedBy||'',confirmedAt:(m.confirmedAt||'').slice(0,10)};});
 }
 function renderFinanceJournal(){
   if(!FJ.from){ FJ.from=currentMonth()+'-01'; FJ.to=todayISO(); }
@@ -1789,6 +1795,8 @@ async function refreshFinanceJournal(){
   drawFinanceJournal();
 }
 const financeRows=()=>FJ_ROWS.filter(r=>!FJ.provider||r.provider===FJ.provider).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+// a provider's manual entry once HR has confirmed it
+const hrConfirmed=r=>r.confirmedBy?trl('Confirmed by HR')+' : '+r.confirmedBy+(r.confirmedAt?' ('+frDate(r.confirmedAt)+')':''):'';
 const periodText=()=>FJ.from===FJ.to?frDate(FJ.from):frDate(FJ.from)+' – '+frDate(FJ.to);
 function drawFinanceJournal(){
   const box=$('#fj-body'); if(!box) return;
@@ -1805,8 +1813,8 @@ function drawFinanceJournal(){
    </div>
    <div class="card">${rows.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Employee</th><th style="${num}">FCFA</th></tr></thead>
      <tbody>${shown.map(r=>`<tr><td style="white-space:nowrap;vertical-align:top;">${frDate(r.date)}<div class="small muted">${esc(r.time)}</div></td>
-       <td style="overflow-wrap:anywhere;"><b>${esc(r.name)}</b><div class="small muted">${esc(r.employeeId)}${r.department?' · '+esc(r.department):''}<br>${esc(r.service)}${r.provider?' · '+esc(r.provider):''}</div>${r.method==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}${r.status==='CANCELLED'?'<span class="badge no">Cancelled</span>':''}</td>
-       <td style="${num}">${r.status==='CANCELLED'?'—':Number(r.price).toLocaleString('fr-FR')}</td></tr>`).join('')}</tbody></table></div>
+       <td style="overflow-wrap:anywhere;"><b>${esc(r.name)}</b><div class="small muted">${esc(r.employeeId)}${r.department?' · '+esc(r.department):''}<br>${esc(r.service)}${r.provider?' · '+esc(r.provider):''}</div>${r.method==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}${r.status==='CANCELLED'?'<span class="badge no">Cancelled</span>':''}${r.status==='PENDING'?'<span class="badge warn">Awaiting HR</span>':''}${r.confirmedBy?`<div class="small" style="margin-top:4px;color:var(--green-dark);font-weight:700;">${esc(hrConfirmed(r))}</div>`:''}</td>
+       <td style="${num}">${r.status!=='VALID'?'—':Number(r.price).toLocaleString('fr-FR')}</td></tr>`).join('')}</tbody></table></div>
      ${rows.length>shown.length?`<p class="small muted" style="margin:10px 0 0;">The screen shows the first 200 lines. The PDF and Excel files contain them all.</p>`:''}`:'<p class="muted small" style="margin:0;">No meals in this period.</p>'}</div>`;
   translateDOM(box);
 }
@@ -1816,7 +1824,7 @@ async function exportFinanceJournal(){
   const wb=new ExcelJS.Workbook();
   const sheet=(name,heads,widths,data,amountCol)=>{ const ws=wb.addWorksheet(name); ws.columns=heads.map((h,i)=>({header:trl(h),width:widths[i]})); data.forEach(x=>ws.addRow(x)); ws.getColumn(amountCol).numFmt='#,##0'; styleHeader(ws); return ws; };
   sheet(trl('Meal log'),['Date','Time','Employee ID','Name','Department','Service','Provider','Amount (FCFA)','Method','Status'],[12,8,12,34,22,26,22,14,10,12],
-    rows.map(r=>[frDate(r.date),r.time,r.employeeId,r.name,r.department,r.service,r.provider||'',r.status==='CANCELLED'?0:Number(r.price),r.method==='MANUAL_ID'?trl('Manual'):'QR',r.status==='CANCELLED'?(LANG==='fr'?'Annulé':'Cancelled')+(r.reason?' : '+r.reason:''):'']),8);
+    rows.map(r=>[frDate(r.date),r.time,r.employeeId,r.name,r.department,r.service,r.provider||'',r.status!=='VALID'?0:Number(r.price),r.method==='MANUAL_ID'?trl('Manual'):'QR',r.status==='CANCELLED'?(LANG==='fr'?'Annulé':'Cancelled')+(r.reason?' : '+r.reason:''):r.status==='PENDING'?trl('Awaiting HR'):hrConfirmed(r)]),8);
   const s=CC.journalSummary(rows);
   sheet(trl('By employee'),['Employee ID','Name','Department','Meals','Amount (FCFA)'],[12,34,22,10,16],s.employees.map(p=>[p.employeeId,p.name,p.department,p.served,p.amount]),5)
     .addRow([trl('Selected total'),'','',s.total.served,s.total.amount]).font={bold:true};
@@ -1850,7 +1858,7 @@ function printFinanceJournal(){
   const s=CC.journalSummary(rows);
   const body=`<p style="margin:0 0 8px;">${esc(trl('Meals served by badge'))} : <b>${s.total.served}</b> — ${esc(trl('Total amount due'))} : <b>${fmtMoney(s.total.amount)}</b></p>`+
     docTable(['Date','Time','Employee ID','Name','Service','Provider','Amount (FCFA)'],
-      rows.map(r=>[frDate(r.date),r.time,r.employeeId,r.name,r.service,r.provider||'',r.status==='CANCELLED'?(LANG==='fr'?'Annulé':'Cancelled'):Number(r.price).toLocaleString('fr-FR')]),[6]);
+      rows.map(r=>[frDate(r.date),r.time,r.employeeId,r.name+(r.confirmedBy?' — '+hrConfirmed(r):''),r.service,r.provider||'',r.status==='CANCELLED'?(LANG==='fr'?'Annulé':'Cancelled'):r.status==='PENDING'?trl('Awaiting HR'):Number(r.price).toLocaleString('fr-FR')]),[6]);
   printDocument(`NTB_Cantine_journal_${FJ.from}_${FJ.to}`,trl('Meal log'),periodText()+(FJ.provider?' — '+FJ.provider:''),body);
 }
 function printStatement(){
@@ -2041,6 +2049,7 @@ function renderDashboard(){
      <div class="date-zone"><label>Date</label><input type="date" id="db-date" value="${day}" onchange="renderDashboard()"></div>
    </div>
    ${backupBanner()}
+   <div id="db-pending"></div>
    <div class="card"><div class="kgrid">
      ${kpi(eligible.length,'Eligible employees')}
      ${kpi(todays.length,'Meals served ('+day+')')}
@@ -2060,8 +2069,46 @@ function renderDashboard(){
         <div class="row" style="margin:6px 0;"><div style="width:60px;" class="small">${String(h).padStart(2,'0')}:00</div>
         <div class="grow"><div class="bar" style="width:${Math.round(n/Math.max(1,...hourRows.map(r=>r[1]))*100)}%;"></div></div><b>${n}</b></div>`).join(''):'<p class="muted small">No meals yet.</p>'}</div>
    </div>`;
+  if(SESSION.role==='HR_ADMIN') refreshApprovals();
 }
 function kpi(v,l){ return `<div class="kpi"><span class="v">${v}</span><span class="l">${esc(l)}</span></div>`; }
+
+/* ---------- manual entries made by a provider: HR confirms or refuses them ---------- */
+let approvalBusy=false;
+async function pendingApprovals(){
+  if(!CLOUD) return getMeals().filter(m=>m.status==='PENDING');
+  await flushPendingMeals();
+  const {data,error}=await SB.from('meal_records').select('*').eq('status','PENDING').order('scanned_at');
+  if(error) throw error;
+  return data.map(mapMealFromDb);
+}
+let APPROVALS=[];
+async function refreshApprovals(){
+  let list=null; try{ list=await pendingApprovals(); }catch(e){}
+  const box=$('#db-pending'); if(!box) return;
+  if(!list){ box.innerHTML='<div class="card"><p class="small" style="margin:0;color:var(--warn);font-weight:700;">Manual entries to confirm cannot be read — check the connection.</p></div>'; translateDOM(box); return; }
+  APPROVALS=list;
+  box.innerHTML=list.length?`<div class="card" style="border-left:4px solid #e0a800;"><h3><span>Manual entries to confirm</span> (${list.length})</h3>
+    ${list.map((m,i)=>{const e=empById(m.employeeId)||{};return `<div style="padding:10px 0;border-top:1px solid var(--border-2);">
+      <div style="overflow-wrap:anywhere;"><b>${esc(e.fullName||'')}</b> — ${esc(m.employeeId)}</div>
+      <div class="small muted" style="overflow-wrap:anywhere;">${frDate(m.mealDate)} ${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${esc(svcLabel(m.mealServiceId))} · ${esc(providerName(m.mealServiceId))}</div>
+      <div class="row" style="margin-top:8px;"><button class="small" onclick="decideMeal(${i},true)">Confirm</button><button class="small danger" onclick="decideMeal(${i},false)">Refuse</button></div></div>`;}).join('')}
+  </div>`:'';
+  translateDOM(box);
+}
+async function decideMeal(i,accept){
+  const m=APPROVALS[i]; if(SESSION.role!=='HR_ADMIN'||!m||approvalBusy) return;
+  if(!accept && !confirm(trl('Refuse this entry? The meal will not be paid.'))) return;
+  approvalBusy=true;
+  try{
+    const change=accept?{status:'VALID'}:{status:'CANCELLED',cancel_reason:'Saisie manuelle refusée par les RH'};
+    if(CLOUD && !await cloudSaved(SB.from('meal_records').update(change).eq('id',m.id).eq('status','PENDING').select('id'))) return;
+    state.meals.forEach(x=>{ if(x.status==='PENDING'&&mealKey(x)===mealKey(m)){ x.status=change.status; if(accept){ x.confirmedBy=SESSION.name; x.confirmedAt=nowISO(); } } });
+    if(!CLOUD) saveLocal('meals');
+    await audit(accept?'MANUAL_MEAL_CONFIRMED':'MANUAL_MEAL_REFUSED','meal',m.id,{status:'PENDING'},{status:change.status,employeeId:m.employeeId,mealDate:m.mealDate});
+    toast(accept?'Meal confirmed.':'Meal refused.');
+  } finally { approvalBusy=false; renderDashboard(); translateDOM($('#s-dashboard')); }
+}
 
 /* ---------- cancelling test meals (HR only; the server enforces it too) ----------
    A cancelled meal is never erased: it leaves the counters and the bill, and stays in the history. */
@@ -2511,7 +2558,7 @@ async function exportProvider(from,to){
   (await mealsInRange(from,to)).forEach(m=>{const k=m.mealDate+'|'+m.mealServiceId;(groups[k]=groups[k]||[]).push(m);});
   let tot=0;
   Object.keys(groups).sort().forEach(k=>{const [d,s]=k.split('|');const arr=groups[k];const valid=arr.filter(m=>m.status==='VALID');const price=valid[0]?Number(valid[0].unitPrice):currentPrice(d);const gross=CC.billableSum(valid);tot+=gross;
-    ws.addRow([d,svcLabel(s),providerName(s),valid.length,arr.length-valid.length,price,gross,0,gross]);});
+    ws.addRow([d,svcLabel(s),providerName(s),valid.length,arr.filter(m=>m.status==='CANCELLED').length,price,gross,0,gross]);});
   ws.addRow([]); const tr=ws.addRow(['','','','','','TOTAL','',' ',tot]); tr.font={bold:true};
   styleHeader(ws); await xlsxDownload(wb,`NTB_Canteen_Provider_${from}_${to}.xlsx`);
 }

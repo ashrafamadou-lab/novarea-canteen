@@ -13,7 +13,8 @@
   var ACCESS = { AUTO: 'AUTO', ALLOWED: 'ALLOWED', BLOCKED: 'BLOCKED' };
   var STATUS = { ACTIVE: 'Active', INACTIVE: 'Inactive', EXITED: 'Exited' };
   var SCAN_METHOD = { QR: 'QR', MANUAL: 'MANUAL_ID' };
-  var MEAL_STATUS = { VALID: 'VALID', CANCELLED: 'CANCELLED' };
+  var MEAL_STATUS = { VALID: 'VALID', CANCELLED: 'CANCELLED', PENDING: 'PENDING' };
+  // PENDING: a provider's manual entry that HR has not confirmed yet; it blocks a second meal but is not billed.
 
   // ---- Eligibility reason codes -> human readable --------------------
   var REASON_TEXT = {
@@ -103,7 +104,7 @@
     var wanted = {}, rows = {};
     (days || []).forEach(function (d) { wanted[d] = true; });
     (meals || []).forEach(function (m) {
-      if (m.status === MEAL_STATUS.CANCELLED || !wanted[m.mealDate]) return;
+      if (m.status === MEAL_STATUS.CANCELLED || m.status === MEAL_STATUS.PENDING || !wanted[m.mealDate]) return;
       var svc = (services || []).filter(function (s) { return s.id === m.mealServiceId; })[0] || {};
       var p = (providers || []).filter(function (x) { return String(x.id) === String(svc.providerId); })[0];
       var name = p ? p.name : '';
@@ -140,6 +141,7 @@
     var total = { served: 0, amount: 0, manual: 0, cancelled: 0 }, people = {};
     (rows || []).forEach(function (r) {
       if (r.status === MEAL_STATUS.CANCELLED) { total.cancelled++; return; }
+      if (r.status === MEAL_STATUS.PENDING) return;
       var price = Number(r.price) || 0;
       total.served++; total.amount += price;
       if (r.method === SCAN_METHOD.MANUAL) total.manual++;
@@ -163,7 +165,7 @@
   /** Billable amount = sum of unit prices of VALID (non-cancelled) meals. */
   function billableSum(records) {
     return (records || []).reduce(function (sum, m) {
-      if (m.status === MEAL_STATUS.CANCELLED) return sum;
+      if (m.status === MEAL_STATUS.CANCELLED || m.status === MEAL_STATUS.PENDING) return sum;
       return sum + (Number(m.unitPrice) || 0);
     }, 0);
   }
