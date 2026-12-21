@@ -431,6 +431,9 @@ const I18N = { fr: {
   'Duplicates in file':'Doublons fichier','Invalid rows':'Lignes invalides','Missing from file':'Absents du fichier',
   // reports
   'Valid meals':'Repas valides','Cancelled':'Annulés','Billable amount':'Montant facturable',
+  'Two meals today — choose the one being served:':'Deux repas aujourd\'hui — choisissez celui que vous servez :',
+  'Total amount due':'Montant total dû','Provider':'Prestataire','Provider not set':'Prestataire non renseigné',
+  'Eligible — special meal open to all':'Éligible — repas spécial ouvert à tous',
   '⬇ Daily report':'⬇ Rapport journalier','⬇ Provider summary':'⬇ Synthèse prestataire',
   '⬇ Eligible list':'⬇ Liste des éligibles','⬇ Exceptions':'⬇ Exceptions',
   // settings
@@ -952,7 +955,29 @@ function showSection(id){
 /* ---------- data access (works local or cloud in-memory mirror) ---------- */
 function getEmployees(){ return state.employees; }
 function getMeals(){ return state.meals; }
-function activeService(){ const s=state.services.find(x=>x.isActive); return s||state.services.find(x=>x.id==='lunch')||{id:'lunch',label:'Lunch'}; }
+let PICKED_SERVICE=null;   // {day,id}: meal chosen on this device when a day has more than one
+const dayServices=()=>CC.servicesForDay(state.services,todayISO());
+function activeService(){
+  const list=dayServices(), day=todayISO();
+  const picked=PICKED_SERVICE&&PICKED_SERVICE.day===day&&list.find(x=>x.id===PICKED_SERVICE.id);
+  if(picked) return picked;
+  // until the scanner chooses: the usual meal by day, the evening event from 16:00
+  return (new Date().getHours()>=16 && list.find(x=>x.onlyDate===day)) || list[0];
+}
+function pickService(id){
+  PICKED_SERVICE={day:todayISO(),id}; badgeSeen.clear(); scanHoldUntil=0;
+  drawServiceBar(); refreshScanCount();
+  showScanResult('idle','Point the camera at a badge QR code.');
+}
+function drawServiceBar(){
+  const box=$('#scan-services'); if(!box) return;
+  const list=dayServices(), current=activeService();
+  box.innerHTML=list.length<2?'':`<div class="card solid" style="max-width:520px;margin:14px auto 0;">
+    <div class="small muted" style="margin-bottom:8px;">Two meals today — choose the one being served:</div>
+    <div class="row">${list.map(s=>`<button class="grow ${s.id===current.id?'':'secondary'}" aria-pressed="${s.id===current.id}" onclick="pickService('${jsa(s.id)}')">${esc(s.label)}</button>`).join('')}</div></div>`;
+  const name=$('#scan-svc'); if(name) name.textContent=current.label;
+  translateDOM(box);
+}
 function currentPrice(dateISO){
   const d=dateISO||todayISO();
   const applicable=state.prices.filter(p=>p.effectiveFrom<=d && (!p.effectiveTo||p.effectiveTo>=d));
@@ -971,20 +996,21 @@ let html5Qr=null, scanRunning=false, camStarting=false, camQueue=Promise.resolve
 let scanBusy=false, scanHoldUntil=0;
 const badgeSeen=new Map();                 // QR text -> last time the camera saw it
 const SAME_BADGE_GAP=3000, RESULT_HOLD=1500;
-function scanTodayCount(){ const t=todayISO(); return getMeals().filter(m=>m.mealDate===t && m.status!=='CANCELLED').length; }
+function scanTodayCount(){ const t=todayISO(), id=activeService().id; return getMeals().filter(m=>m.mealDate===t && m.mealServiceId===id && m.status!=='CANCELLED').length; }
 function renderScanner(){
   // data reloads and language changes re-render screens: never rebuild under a running camera
-  if((scanRunning||camStarting) && $('#scan-reader')){ refreshScanCount(); updateScanConn(); setScanButton(true); return; }
+  if((scanRunning||camStarting) && $('#scan-reader')){ drawServiceBar(); refreshScanCount(); updateScanConn(); setScanButton(true); return; }
   const svc=activeService();
   $('#s-scanner').innerHTML=`
    <div class="flex-between">
      <h2 style="margin:0;">Scanner</h2>
      <div class="row">
        <span class="pill"><span class="conn-dot" id="scan-conn"></span><span id="scan-conn-t"></span></span>
-       <span class="pill">Service: <b>&nbsp;${esc(svc.label)}</b></span>
+       <span class="pill">Service: <b>&nbsp;<span id="scan-svc">${esc(svc.label)}</span></b></span>
        <span class="pill">Served today: <b id="scan-count">&nbsp;${scanTodayCount()}</b></span>
      </div>
    </div>
+   <div id="scan-services"></div>
    <div class="card solid" style="max-width:520px;margin:14px auto;">
      <div id="scan-view"><div id="scan-reader"></div></div>
      <div class="row" style="margin-top:12px;justify-content:center;">
@@ -994,7 +1020,7 @@ function renderScanner(){
      </div>
      <div id="scan-result" class="scan-result idle"><div>Point the camera at a badge QR code.</div></div>
    </div>`;
-  updateScanConn();
+  updateScanConn(); drawServiceBar();
   if(!SCAN_SESSION_ID) SCAN_SESSION_ID=uid();
 }
 function updateScanConn(){ const el=$('#scan-conn'); if(!el)return; const online=navigator.onLine;
@@ -1053,10 +1079,10 @@ async function processToken(token,method){
 async function validateAndRecord(employeeId, method){
   const e=empById(employeeId);
   if(!e){ showScanResult('no','EMPLOYEE NOT FOUND',employeeId); beep(false); return; }
-  const el=CC.computeEligibility(e);
   const svc=activeService();
+  const el=CC.computeServiceEligibility(e,svc);
   const photo=e.photo?`<img class="scan-photo" alt="" src="${esc(e.photo)}">`:'';
-  const name=`${photo}${esc(e.fullName)} — ${esc(e.employeeId)} — ${esc(e.department||'')}`;
+  let name=`${photo}${esc(e.fullName)} — ${esc(e.employeeId)} — ${esc(e.department||'')}`;
   if(!el.eligible){
     showScanResult(el.reasonCode==='NOT_AGENT'?'warn':'no','ACCESS NOT AUTHORIZED', name, 'Reason: '+el.reason);
     beep(false); audit('SCAN_DENIED','employee',employeeId,null,{reason:el.reasonCode,method}); return;
@@ -1073,7 +1099,7 @@ async function validateAndRecord(employeeId, method){
     beep(false); return;
   }
   // record
-  const price=currentPrice();
+  const price=svc.price!=null?svc.price:currentPrice();
   const rec={ id:uid(), employeeId, mealDate:todayISO(), mealServiceId:svc.id, scannedAt:nowISO(),
     scannerUserId:SESSION.userId, scannerSessionId:SCAN_SESSION_ID, scanMethod:method,
     eligibilityStatusAtScan:el.reasonCode, sourceCategoryAtScan:e.sourceCategory, unitPrice:price, currency:'XOF',
@@ -1088,6 +1114,7 @@ async function validateAndRecord(employeeId, method){
   } else { state.meals.push(rec); saveLocal('meals'); }
   sessionCount++; refreshScanCount();
   const time=new Date().toLocaleTimeString('fr-FR');
+  if(dayServices().length>1 || svc.onlyDate) name+=`<br>${esc(svc.label)}`;
   showScanResult('ok','MEAL AUTHORIZED', name, queued? 'Offline at '+time+' — will be sent automatically' : 'Time: '+time);
   beep(true); vibrate();
   audit('MEAL_SERVED','meal',rec.id,null,{employeeId,method,price});
@@ -1194,10 +1221,13 @@ async function refreshJournal(){
   const box=$('#jl-body'); if(!box||mine!==logRequest) return;      // a newer date was chosen meanwhile
   const served=meals.filter(m=>m.status==='VALID').sort((a,b)=>new Date(b.scannedAt)-new Date(a.scannedAt));
   const cancelled=meals.filter(m=>m.status==='CANCELLED').length;
+  const perService=[...new Set(served.map(m=>m.mealServiceId))];
+  const split=perService.length>1||state.services.some(s=>s.onlyDate===day);
   box.innerHTML=`
    ${offline?'<p class="small" style="color:var(--warn);font-weight:700;">No connection — only the meals known to this device are shown.</p>':''}
    <div class="card"><div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));">
      ${kpi(served.length,'Meals served by badge')}
+     ${split?perService.map(id=>kpi(served.filter(m=>m.mealServiceId===id).length,svcLabel(id))).join(''):''}
      ${kpi(served.filter(m=>m.scanMethod==='MANUAL_ID').length,'Manual entries')}
      ${kpi(coupons==null?'—':coupons,'Coupons accepted')}
    </div>${cancelled?`<p class="small muted" style="margin:10px 0 0;">${cancelled} cancelled meal(s) not counted.</p>`:''}</div>
@@ -1205,7 +1235,7 @@ async function refreshJournal(){
      <thead><tr><th>Time</th><th>Employee</th></tr></thead>
      <tbody>${served.map(m=>{const e=empById(m.employeeId);return `<tr>
        <td style="white-space:nowrap;vertical-align:top;">${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</td>
-       <td style="overflow-wrap:anywhere;"><b>${esc(e?.fullName||'')}</b><div class="small muted">${esc(m.employeeId)}${e?.department?' · '+esc(e.department):''}</div>${m.scanMethod==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}</td></tr>`;}).join('')}</tbody>
+       <td style="overflow-wrap:anywhere;"><b>${esc(e?.fullName||'')}</b><div class="small muted">${esc(m.employeeId)}${e?.department?' · '+esc(e.department):''}</div>${split?`<div class="small">${esc(svcLabel(m.mealServiceId))}</div>`:''}${m.scanMethod==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}</td></tr>`;}).join('')}</tbody>
    </table></div>`:'<p class="muted small" style="margin:0;">No meals served on this date.</p>'}</div>`;
   translateDOM(box);
 }
@@ -1253,7 +1283,14 @@ async function loadMonth(month){
     const sums=await Promise.all(days.map(d=>couponSummary(d)));
     days.forEach((d,i)=>coupons[d]=sums[i].accepted);
   }
+  MONTH_MEALS=meals;
   return CC.monthReport(meals,coupons,month,today);
+}
+let MONTH_MEALS=[];
+// one line per provider, only when the period has more than one
+function providerRows(r){
+  const rows=CC.amountByProvider(MONTH_MEALS,state.services,state.providers,r.days.map(d=>d.date));
+  return rows.length>1?rows.map(x=>({...x,name:x.name||trl('Provider not set')})):[];
 }
 async function refreshMonthly(){
   const month=REPORT_MONTH||currentMonth(), mine=++monthRequest;
@@ -1316,11 +1353,14 @@ function drawFigures(){
   const report=MONTH_DATA=CC.pickDays(MONTH_FULL,PICK_SKIP);
   const t=report.total, none=report.partial&&!report.days.length;
   const totalLabel=report.partial?'Selected total':'Month total';
+  const providers=providerRows(report);
   box.innerHTML=`
    <div class="card">
-     <div class="small muted">Amount due to the provider</div>
+     <div class="small muted">${providers.length?'Total amount due':'Amount due to the provider'}</div>
      <div style="font-size:1.6rem;font-weight:800;color:var(--green-dark);overflow-wrap:anywhere;">${fmtMoney(t.amount)}</div>
      ${t.served?`<p class="small muted" style="margin:2px 0 0;">Calculation: ${rateText(report)}</p>`:''}
+     ${providers.length?`<div class="tablewrap" style="margin-top:10px;"><table><thead><tr><th>Provider</th><th style="text-align:right;">Meals</th><th style="text-align:right;">Amount (FCFA)</th></tr></thead>
+       <tbody>${providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name)}</b><div class="small muted">${rateText(p)}</div></td><td style="text-align:right;">${p.served}</td><td style="text-align:right;white-space:nowrap;"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div>`:''}
      ${t.coupons?'<p class="small muted" style="margin:2px 0 0;">Coupons are not added to the amount.</p>':''}
      ${report.partial?'<p class="small" style="margin:8px 0 0;color:var(--warn);font-weight:700;">Partial report — only the selected days are counted.</p>':''}
    </div>
@@ -1398,6 +1438,12 @@ async function exportMonthly(){
   sheet(trl('By day'), [trl('Date'),trl('Meals served by badge'),trl('Manual entries'),trl('Amount (FCFA)'),trl('Coupons accepted')],
     r.days.map(d=>[frDate(d.date),d.served,d.manual,d.amount,d.coupons]),
     [trl(r.partial?'Selected total':'Month total'),t.served,t.manual,t.amount,t.coupons], 4);
+  const providers=providerRows(r);
+  if(providers.length){
+    summary.addRow([]);
+    summary.addRow([trl('Provider'),trl('Meals served by badge'),trl('Amount (FCFA)')]).font={bold:true};
+    providers.forEach(p=>summary.addRow([p.name,p.served,p.amount]).getCell(3).numFmt='#,##0');
+  }
   summary.addRow([]);
   summary.addRow(SIGNERS.map(x=>trl(x))).font={bold:true};
   ['Name','Date','Signature'].forEach(label=>{
@@ -1440,7 +1486,8 @@ async function printMonthly(){
       ${r.weeks.map(w=>`<tr><td style="${cell}white-space:nowrap;">${esc(trl('Week'))} ${w.n}</td><td style="${cell}">${frDate(w.from)}</td><td style="${cell}">${frDate(w.to)}</td><td style="${num}">${w.served}</td><td style="${num}">${w.amount.toLocaleString('fr-FR')}</td><td style="${num}">${w.coupons}</td></tr>`).join('')}
       <tr><td style="${cell}font-weight:700;" colspan="3">${esc(trl(r.partial?'Selected total':'Month total'))}</td><td style="${num}font-weight:700;">${t.served}</td><td style="${num}font-weight:700;">${t.amount.toLocaleString('fr-FR')}</td><td style="${num}font-weight:700;">${t.coupons}</td></tr>
     </table>
-    <p style="margin:14px 0 0;font-size:1.15em;">${esc(trl('Amount due to the provider'))} : <b>${fmtMoney(t.amount)}</b></p>
+    <p style="margin:14px 0 0;font-size:1.15em;">${esc(trl(providerRows(r).length?'Total amount due':'Amount due to the provider'))} : <b>${fmtMoney(t.amount)}</b></p>
+    ${providerRows(r).map(p=>`<p style="margin:4px 0 0;">${esc(p.name)} : <b>${fmtMoney(p.amount)}</b> (${esc(rateText(p))})</p>`).join('')}
     ${t.served?`<p style="margin:4px 0 0;">${esc(trl('Calculation: '+rateText(r)))}</p>`:''}
     ${t.coupons?`<p style="margin:4px 0 0;">${esc(trl('Coupons are not added to the amount.'))}</p>`:''}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0 16px;">
@@ -2077,6 +2124,7 @@ async function renderReports(){
    </div></div>`;
 }
 function svcLabel(id){ const s=state.services.find(x=>x.id===id); return s?s.label:id; }
+function providerName(serviceId){ const s=state.services.find(x=>x.id===serviceId), p=s&&state.providers.find(x=>String(x.id)===String(s.providerId)); return p?p.name:''; }
 async function xlsxDownload(wb,name){ const buf=await wb.xlsx.writeBuffer(); const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); await audit('EXPORT_REPORT','report',name); }
 function styleHeader(ws){ ws.getRow(1).eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F6B2B'}};}); ws.getRow(1).height=20; }
 async function exportDaily(from,to){
@@ -2088,13 +2136,13 @@ async function exportDaily(from,to){
 }
 async function exportProvider(from,to){
   const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('Provider summary');
-  ws.columns=[{header:'Date',width:12},{header:'Service',width:12},{header:'Valid meals',width:12},{header:'Cancelled',width:12},{header:'Unit Price',width:12},{header:'Gross',width:14},{header:'Adjustment',width:12},{header:'Net billable',width:16}];
+  ws.columns=[{header:'Date',width:12},{header:'Service',width:28},{header:'Provider',width:24},{header:'Valid meals',width:12},{header:'Cancelled',width:12},{header:'Unit Price',width:12},{header:'Gross',width:14},{header:'Adjustment',width:12},{header:'Net billable',width:16}];
   const groups={};
   (await mealsInRange(from,to)).forEach(m=>{const k=m.mealDate+'|'+m.mealServiceId;(groups[k]=groups[k]||[]).push(m);});
   let tot=0;
   Object.keys(groups).sort().forEach(k=>{const [d,s]=k.split('|');const arr=groups[k];const valid=arr.filter(m=>m.status==='VALID');const price=valid[0]?Number(valid[0].unitPrice):currentPrice(d);const gross=CC.billableSum(valid);tot+=gross;
-    ws.addRow([d,svcLabel(s),valid.length,arr.length-valid.length,price,gross,0,gross]);});
-  ws.addRow([]); const tr=ws.addRow(['','','','','TOTAL','',' ',tot]); tr.font={bold:true};
+    ws.addRow([d,svcLabel(s),providerName(s),valid.length,arr.length-valid.length,price,gross,0,gross]);});
+  ws.addRow([]); const tr=ws.addRow(['','','','','','TOTAL','',' ',tot]); tr.font={bold:true};
   styleHeader(ws); await xlsxDownload(wb,`NTB_Canteen_Provider_${from}_${to}.xlsx`);
 }
 async function exportEligible(){
@@ -2192,7 +2240,7 @@ function renderSettings(){
   const adminCards = !isAdmin ? '' : `
    <div class="card"><h3>Meal service</h3><p class="small muted">Lunch is the only meal service served.</p>
      <table><thead><tr><th>Service</th><th>Active</th></tr></thead><tbody>
-     ${state.services.map(s=>`<tr><td>${esc(s.label)}</td><td><input type="checkbox" style="width:auto;" ${s.isActive?'checked':''} onchange="toggleService('${jsa(s.id)}',this.checked)"></td></tr>`).join('')}
+     ${state.services.filter(s=>!s.onlyDate).map(s=>`<tr><td>${esc(s.label)}</td><td><input type="checkbox" style="width:auto;" ${s.isActive?'checked':''} onchange="toggleService('${jsa(s.id)}',this.checked)"></td></tr>`).join('')}
      </tbody></table></div>
    <div class="card"><h3>Meal price (versioned)</h3>
      <p class="small muted">Adding a new price keeps the old one for historical reports. Current: <b>${fmtMoney(currentPrice())}</b></p>
@@ -2333,7 +2381,7 @@ async function cloudLoadAll(){
     if(got(emps)) state.employees=emps.data.map(mapEmpFromDb);
     if(got(badges)) state.badges=badges.data.map(b=>({id:b.id,employeeId:b.employee_id,token:b.token,displayTokenReference:b.display_token_reference,status:b.status,issuedAt:b.issued_at,revokedAt:b.revoked_at}));
     state.meals=withPendingMeals(got(meals)?meals.data.map(mapMealFromDb):state.meals);
-    if(got(services)&&services.data.length) state.services=services.data.map(s=>({id:s.id,label:s.label,isActive:s.is_active}));
+    if(got(services)&&services.data.length) state.services=services.data.map(s=>({id:s.id,label:s.label,isActive:s.is_active,onlyDate:s.only_date||null,price:s.price==null?null:Number(s.price),providerId:s.provider_id,openToAll:!!s.open_to_all,replacesRegular:!!s.replaces_regular}));
     if(got(prices)) state.prices=prices.data.map(p=>({id:p.id,amount:p.amount,currency:p.currency,effectiveFrom:p.effective_from,effectiveTo:p.effective_to}));
     if(got(providers)) state.providers=providers.data.map(p=>({id:p.id,name:p.name,contact:p.contact,status:p.status}));
     if(got(emps)&&got(badges)) saveOfflineCache(); else toast('No connection to the server: using the data saved on this device.');

@@ -19,6 +19,7 @@
   var REASON_TEXT = {
     ELIGIBLE_AGENT: 'Eligible — Agent, active',
     ALLOWED_OVERRIDE: 'Eligible — manually allowed',
+    SPECIAL_EVENT: 'Eligible — special meal open to all',
     NOT_AGENT: 'Not eligible — category is not Agent',
     EMPLOYEE_INACTIVE: 'Not eligible — employee is inactive',
     EMPLOYEE_EXITED: 'Not eligible — employee has left the company',
@@ -71,6 +72,51 @@
       return { allowed: false, reasonCode: 'ALREADY_SERVED', firstRecord: prior[0] };
     }
     return { allowed: true, reasonCode: 'OK', firstRecord: null };
+  }
+
+  // ---- Special event meals (one day only) ----------------------------
+  /** Meal services that can be served on a day: the usual one, unless a special meal replaces it. */
+  function servicesForDay(services, day) {
+    var list = services || [];
+    var specials = list.filter(function (s) { return s.onlyDate === day; });
+    if (specials.some(function (s) { return s.replacesRegular; })) return specials;
+    var regulars = list.filter(function (s) { return !s.onlyDate; });
+    var usual = regulars.filter(function (s) { return s.isActive; })[0] ||
+                regulars.filter(function (s) { return s.id === 'lunch'; })[0] ||
+                { id: 'lunch', label: 'Lunch' };
+    return [usual].concat(specials);
+  }
+
+  /** A meal open to all serves every active employee; other meals follow the usual rule. */
+  function computeServiceEligibility(emp, service) {
+    if (!service || !service.openToAll) return computeEligibility(emp);
+    emp = emp || {};
+    var status = (emp.employmentStatus || STATUS.ACTIVE).trim();
+    if (emp.valid === false) return result(false, 'INVALID_EMPLOYEE_RECORD');
+    if (status === STATUS.EXITED || emp.archived === true) return result(false, 'EMPLOYEE_EXITED');
+    if (status !== STATUS.ACTIVE) return result(false, 'EMPLOYEE_INACTIVE');
+    return result(true, 'SPECIAL_EVENT');
+  }
+
+  /** Meals and amount owed to each provider, for the valid meals of the given days. */
+  function amountByProvider(meals, services, providers, days) {
+    var wanted = {}, rows = {};
+    (days || []).forEach(function (d) { wanted[d] = true; });
+    (meals || []).forEach(function (m) {
+      if (m.status === MEAL_STATUS.CANCELLED || !wanted[m.mealDate]) return;
+      var svc = (services || []).filter(function (s) { return s.id === m.mealServiceId; })[0] || {};
+      var p = (providers || []).filter(function (x) { return String(x.id) === String(svc.providerId); })[0];
+      var name = p ? p.name : '';
+      var row = rows[name] || (rows[name] = { name: name, served: 0, amount: 0, rates: {} });
+      var price = Number(m.unitPrice) || 0;
+      row.served++; row.amount += price;
+      row.rates[price] = (row.rates[price] || 0) + 1;
+    });
+    return Object.keys(rows).sort().map(function (k) {
+      var r = rows[k];
+      r.rates = Object.keys(r.rates).map(function (price) { return { price: Number(price), served: r.rates[price] }; });
+      return r;
+    });
   }
 
   /** Billable amount = sum of unit prices of VALID (non-cancelled) meals. */
@@ -454,6 +500,9 @@
     SCAN_METHOD: SCAN_METHOD, MEAL_STATUS: MEAL_STATUS, REASON_TEXT: REASON_TEXT,
     computeEligibility: computeEligibility,
     canServeMeal: canServeMeal,
+    servicesForDay: servicesForDay,
+    computeServiceEligibility: computeServiceEligibility,
+    amountByProvider: amountByProvider,
     billableSum: billableSum,
     utilizationRate: utilizationRate,
     normalizeHeader: normalizeHeader,

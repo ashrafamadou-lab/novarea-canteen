@@ -169,6 +169,29 @@
     ok('Pick days: nothing left out gives the full report', C.pickDays(bill, new Set()) === bill);
     eq('Pick days: nothing chosen gives zero', C.pickDays(bill, new Set(['2026-12-01', '2026-12-02', '2026-12-07'])).total.amount, 0);
 
+    // ---- Special event meals ----
+    var svcs = [
+      { id: 'lunch', label: 'Lunch', isActive: true, providerId: 2 },
+      { id: 'night', onlyDate: '2026-12-23', price: 300, providerId: 3, openToAll: true },
+      { id: 'xmas', onlyDate: '2026-12-24', price: 700, providerId: 2, openToAll: true, replacesRegular: true }
+    ];
+    var ids = function (d) { return C.servicesForDay(svcs, d).map(function (s) { return s.id; }).join(); };
+    eq('Ordinary day: lunch only', ids('2026-12-22'), 'lunch');
+    eq('23 Dec: lunch and cultural night', ids('2026-12-23'), 'lunch,night');
+    eq('24 Dec: special meal replaces lunch', ids('2026-12-24'), 'xmas');
+    eq('After the event: lunch again', ids('2026-12-25'), 'lunch');
+    var staff = { sourceCategory: 'Staff', employmentStatus: 'Active', accessOverride: 'BLOCKED' };
+    ok('Blocked staff: no usual lunch', !C.computeServiceEligibility(staff, svcs[0]).eligible);
+    ok('Blocked staff: served at a meal open to all', C.computeServiceEligibility(staff, svcs[1]).eligible);
+    ok('Exited employee: never served', !C.computeServiceEligibility({ employmentStatus: 'Exited' }, svcs[1]).eligible);
+    var due = C.amountByProvider([
+      { mealDate: '2026-12-23', mealServiceId: 'lunch', unitPrice: 300, status: 'VALID' },
+      { mealDate: '2026-12-23', mealServiceId: 'night', unitPrice: 300, status: 'VALID' },
+      { mealDate: '2026-12-24', mealServiceId: 'xmas', unitPrice: 700, status: 'VALID' },
+      { mealDate: '2026-12-24', mealServiceId: 'xmas', unitPrice: 700, status: 'CANCELLED' }
+    ], svcs, [{ id: 2, name: 'AZ' }, { id: 3, name: 'B' }], ['2026-12-23', '2026-12-24']);
+    eq('Amount per provider', due.map(function (r) { return r.name + ':' + r.served + ':' + r.amount; }).join(), 'AZ:2:1000,B:1:300');
+
     // ---- QR token shape ----
     var tok = C.genQrToken();
     ok('QR token has NTB-CAN prefix & 5 groups', /^NTB-CAN-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(tok));
