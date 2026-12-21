@@ -446,6 +446,7 @@ const I18N = { fr: {
   'Choose a period of three months at most.':'Choisissez une période de trois mois au plus.',
   'The screen shows the first 200 lines. The PDF and Excel files contain them all.':'L\'écran montre les 200 premières lignes. Les fichiers PDF et Excel les contiennent toutes.',
   'No meals in this period.':'Aucun repas sur cette période.',
+  'None of your meals is served today.':'Aucun de vos repas n\'est servi aujourd\'hui.',
   'Amounts due':'Montants dus','By provider':'Par prestataire','By day':'Par jour',
   'This account is not linked to a provider yet. Ask HR.':'Ce compte n\'est pas encore rattaché à un prestataire. Voyez avec les RH.',
   'No meals served in this month.':'Aucun repas servi ce mois-ci.',
@@ -683,11 +684,11 @@ const ROLES = {
 const NAV = [
   {id:'dashboard', ic:'▦', label:'Dashboard', roles:['HR_ADMIN','FINANCE_VIEWER']},
   {id:'statement', ic:'▧', label:'Amounts due', roles:['FINANCE_VIEWER','PROVIDER_VIEWER']},
-  {id:'scanner',   ic:'▣', label:'Scanner',   roles:['HR_ADMIN','SCANNER']},
-  {id:'journal',   ic:'☰', label:'Meal log',  roles:['HR_ADMIN','SCANNER','FINANCE_VIEWER']},
+  {id:'scanner',   ic:'▣', label:'Scanner',   roles:['HR_ADMIN','SCANNER','PROVIDER_VIEWER']},
+  {id:'journal',   ic:'☰', label:'Meal log',  roles:['HR_ADMIN','SCANNER','FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'monthly',   ic:'▧', label:'Monthly report', roles:['HR_ADMIN','SCANNER']},
   {id:'payments',  ic:'▨', label:'Payments', roles:['HR_ADMIN','FINANCE_VIEWER','PROVIDER_VIEWER']},
-  {id:'coupons',   ic:'▥', label:'Coupons',   roles:['HR_ADMIN','SCANNER']},
+  {id:'coupons',   ic:'▥', label:'Coupons',   roles:['HR_ADMIN','SCANNER','PROVIDER_VIEWER']},
   {id:'employees', ic:'▤', label:'Employees', roles:['HR_ADMIN','FINANCE_VIEWER']},
   {id:'badges',    ic:'❐', label:'Badges',    roles:['HR_ADMIN']},
   {id:'imports',   ic:'⇪', label:'Import',    roles:['HR_ADMIN']},
@@ -697,7 +698,12 @@ const NAV = [
   {id:'audit',     ic:'❏', label:'Audit log', roles:['HR_ADMIN']},
   {id:'tests',     ic:'✓', label:'Tests',     roles:['HR_ADMIN']}
 ];
-function can(role, section){ const n=NAV.find(x=>x.id===section); return n && n.roles.includes(role); }
+// paper coupons are lunch vouchers: only the provider serving the usual lunch controls them
+const servesUsualMeal=()=>(state.services||[]).some(s=>!s.onlyDate && String(s.providerId)===String(SESSION&&SESSION.providerId));
+function can(role, section){
+  if(role==='PROVIDER_VIEWER' && section==='coupons' && !servesUsualMeal()) return false;
+  const n=NAV.find(x=>x.id===section); return n && n.roles.includes(role);
+}
 
 /* ---------- audit ---------- */
 async function audit(action, entity, entityId, oldV, newV){
@@ -752,9 +758,10 @@ async function boot(){
         try{ const r=await SB.from('profiles').select('*').eq('id',session.user.id).single(); prof=r.data; }catch(e){}
         let cached=null; try{ cached=JSON.parse(localStorage.getItem('ntbc_session')||'null'); }catch(e){}
         SESSION={ userId:session.user.id,
+          providerId:prof?prof.provider_id:(cached&&cached.providerId),
           name:(prof&&prof.full_name)||(cached&&cached.name)||session.user.email,
           role:(prof&&prof.role)||(cached&&cached.role)||'SCANNER', sessionId:uid() };
-        localStorage.setItem('ntbc_session',JSON.stringify({userId:SESSION.userId,name:SESSION.name,role:SESSION.role}));
+        localStorage.setItem('ntbc_session',JSON.stringify({userId:SESSION.userId,name:SESSION.name,role:SESSION.role,providerId:SESSION.providerId}));
         enterApp();
       }
     }catch(e){}
@@ -886,8 +893,8 @@ async function doLogin(){
       const {data,error}=await SB.auth.signInWithPassword({email:u,password:p});
       if(error) throw error;
       const {data:prof}=await SB.from('profiles').select('*').eq('id',data.user.id).single();
-      SESSION={ userId:data.user.id, name:prof?.full_name||u, role:prof?.role||'SCANNER', sessionId:uid() };
-      localStorage.setItem('ntbc_session',JSON.stringify({userId:SESSION.userId,name:SESSION.name,role:SESSION.role}));
+      SESSION={ userId:data.user.id, providerId:prof?.provider_id, name:prof?.full_name||u, role:prof?.role||'SCANNER', sessionId:uid() };
+      localStorage.setItem('ntbc_session',JSON.stringify({userId:SESSION.userId,name:SESSION.name,role:SESSION.role,providerId:SESSION.providerId}));
       await audit('LOGIN','session',SESSION.userId);
       enterApp();
     }catch(e){ loginMsg('Sign-in failed: '+(e.message||e)); }
@@ -921,7 +928,7 @@ function enterApp(){
   $('#uc-role').textContent=ROLES[SESSION.role]||SESSION.role;
   $('#uc-av').textContent=(SESSION.name||'?').slice(0,1).toUpperCase();
   buildNav();
-  const first = NAV.find(n=>n.roles.includes(SESSION.role));
+  const first = NAV.find(n=>can(SESSION.role,n.id));
   let last=null; try{ last=localStorage.getItem('ntbc_section'); }catch(e){}
   const target = (last && can(SESSION.role,last)) ? last : (first?first.id:'dashboard');
   showSection(target);
@@ -947,7 +954,7 @@ const NAV_ICONS={
 };
 function navSvg(id){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICONS[id]||''}</svg>`; }
 function buildNav(){
-  $('#nav').innerHTML = NAV.filter(n=>n.roles.includes(SESSION.role))
+  $('#nav').innerHTML = NAV.filter(n=>can(SESSION.role,n.id))
     .map(n=>`<a data-sec="${n.id}" onclick="showSection('${n.id}')"><span class="ic">${navSvg(n.id)}</span> ${n.label}</a>`).join('');
 }
 
@@ -977,13 +984,16 @@ function showSection(id){
 function getEmployees(){ return state.employees; }
 function getMeals(){ return state.meals; }
 let PICKED_SERVICE=null;   // {day,id}: meal chosen on this device when a day has more than one
-const dayServices=()=>CC.servicesForDay(state.services,todayISO());
+const dayServices=()=>{
+  const list=CC.servicesForDay(state.services,todayISO());
+  return SESSION&&SESSION.role==='PROVIDER_VIEWER' ? list.filter(s=>String(s.providerId)===String(SESSION.providerId)) : list;
+};
 function activeService(){
   const list=dayServices(), day=todayISO();
   const picked=PICKED_SERVICE&&PICKED_SERVICE.day===day&&list.find(x=>x.id===PICKED_SERVICE.id);
   if(picked) return picked;
   // until the scanner chooses: the usual meal by day, the evening event from 16:00
-  return (new Date().getHours()>=16 && list.find(x=>x.onlyDate===day)) || list[0];
+  return (new Date().getHours()>=16 && list.find(x=>x.onlyDate===day)) || list[0] || {id:'',label:'—'};
 }
 function pickService(id){
   PICKED_SERVICE={day:todayISO(),id}; badgeSeen.clear(); scanHoldUntil=0;
@@ -1021,6 +1031,11 @@ function scanTodayCount(){ const t=todayISO(), id=activeService().id; return get
 function renderScanner(){
   // data reloads and language changes re-render screens: never rebuild under a running camera
   if((scanRunning||camStarting) && $('#scan-reader')){ drawServiceBar(); refreshScanCount(); updateScanConn(); setScanButton(true); return; }
+  if(!dayServices().length){
+    if(scanRunning||camStarting) stopScanner();
+    $('#s-scanner').innerHTML='<h2 style="margin:0;">Scanner</h2><div class="card" style="margin-top:14px;"><p style="margin:0;">None of your meals is served today.</p></div>';
+    translateDOM($('#s-scanner')); return;
+  }
   const svc=activeService();
   $('#s-scanner').innerHTML=`
    <div class="flex-between">
@@ -1101,6 +1116,7 @@ async function validateAndRecord(employeeId, method){
   const e=empById(employeeId);
   if(!e){ showScanResult('no','EMPLOYEE NOT FOUND',employeeId); beep(false); return; }
   const svc=activeService();
+  if(!svc.id){ showScanResult('no','MEAL NOT RECORDED','','None of your meals is served today.'); beep(false); return; }
   const el=CC.computeServiceEligibility(e,svc);
   const photo=e.photo?`<img class="scan-photo" alt="" src="${esc(e.photo)}">`:'';
   let name=`${photo}${esc(e.fullName)} — ${esc(e.employeeId)} — ${esc(e.department||'')}`;
@@ -2739,6 +2755,7 @@ async function cloudLoadAll(){
     if(got(prices)) state.prices=prices.data.map(p=>({id:p.id,amount:p.amount,currency:p.currency,effectiveFrom:p.effective_from,effectiveTo:p.effective_to}));
     if(got(providers)) state.providers=providers.data.map(p=>({id:p.id,name:p.name,contact:p.contact,status:p.status}));
     if(got(emps)&&got(badges)) saveOfflineCache(); else toast('No connection to the server: using the data saved on this device.');
+    if(SESSION) buildNav();
     if(CURRENT) showSection(CURRENT);
     flushPendingMeals();
   }catch(e){ toast('Cloud load failed: '+(e.message||e)); }
