@@ -119,6 +119,22 @@
     });
   }
 
+  /** Totals of the Finance / provider statement. rows: {date, service, provider, price, served}. */
+  function statementTotals(rows) {
+    var total = { served: 0, amount: 0 }, providers = {}, lines = {};
+    (rows || []).forEach(function (r) {
+      var served = Number(r.served) || 0, amount = served * (Number(r.price) || 0), name = r.provider || '';
+      total.served += served; total.amount += amount;
+      var p = providers[name] || (providers[name] = { name: name, served: 0, amount: 0 });
+      p.served += served; p.amount += amount;
+      var key = [r.date, name, r.service, r.price].join('|');
+      var l = lines[key] || (lines[key] = { date: r.date, service: r.service, provider: name, price: Number(r.price) || 0, served: 0, amount: 0 });
+      l.served += served; l.amount += amount;
+    });
+    var sorted = function (o) { return Object.keys(o).sort().map(function (k) { return o[k]; }); };
+    return { total: total, providers: sorted(providers), lines: sorted(lines) };
+  }
+
   /** Billable amount = sum of unit prices of VALID (non-cancelled) meals. */
   function billableSum(records) {
     return (records || []).reduce(function (sum, m) {
@@ -501,6 +517,7 @@
     computeEligibility: computeEligibility,
     canServeMeal: canServeMeal,
     servicesForDay: servicesForDay,
+    statementTotals: statementTotals,
     computeServiceEligibility: computeServiceEligibility,
     amountByProvider: amountByProvider,
     billableSum: billableSum,

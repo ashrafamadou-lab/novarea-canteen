@@ -192,6 +192,17 @@
     ], svcs, [{ id: 2, name: 'AZ' }, { id: 3, name: 'B' }], ['2026-12-23', '2026-12-24']);
     eq('Amount per provider', due.map(function (r) { return r.name + ':' + r.served + ':' + r.amount; }).join(), 'AZ:2:1000,B:1:300');
 
+    // ---- Finance / provider statement ----
+    var st = C.statementTotals([
+      { date: '2026-12-23', service: 'Lunch', provider: 'A', price: 300, served: 2 },
+      { date: '2026-12-23', service: 'Night', provider: 'B', price: 300, served: 1 },
+      { date: '2026-12-24', service: 'Xmas', provider: 'A', price: '700', served: '3' }
+    ]);
+    eq('Statement: total', st.total.served + '/' + st.total.amount, '6/3000');
+    eq('Statement: per provider', st.providers.map(function (p) { return p.name + ':' + p.amount; }).join(), 'A:2700,B:300');
+    eq('Statement: one line per day and meal', st.lines.length, 3);
+    eq('Statement: empty month', C.statementTotals([]).total.amount, 0);
+
     // ---- QR token shape ----
     var tok = C.genQrToken();
     ok('QR token has NTB-CAN prefix & 5 groups', /^NTB-CAN-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(tok));

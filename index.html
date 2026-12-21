@@ -322,6 +322,7 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
       <section class="section" id="s-scanner"></section>
       <section class="section" id="s-journal"></section>
       <section class="section" id="s-monthly"></section>
+      <section class="section" id="s-statement"></section>
       <section class="section" id="s-coupons"></section>
       <section class="section" id="s-employees"></section>
       <section class="section" id="s-badges"></section>
@@ -432,6 +433,9 @@ const I18N = { fr: {
   // reports
   'Valid meals':'Repas valides','Cancelled':'Annulés','Billable amount':'Montant facturable',
   'Two meals today — choose the one being served:':'Deux repas aujourd\'hui — choisissez celui que vous servez :',
+  'Amounts due':'Montants dus','By provider':'Par prestataire','By day':'Par jour',
+  'This account is not linked to a provider yet. Ask HR.':'Ce compte n\'est pas encore rattaché à un prestataire. Voyez avec les RH.',
+  'No meals served in this month.':'Aucun repas servi ce mois-ci.',
   'Total amount due':'Montant total dû','Provider':'Prestataire','Provider not set':'Prestataire non renseigné',
   'Eligible — special meal open to all':'Éligible — repas spécial ouvert à tous',
   '⬇ Daily report':'⬇ Rapport journalier','⬇ Provider summary':'⬇ Synthèse prestataire',
@@ -608,7 +612,7 @@ function setLang(l){ LANG=l; localStorage.setItem('ntbc_lang',l); applyLang(); }
 function applyLang(){
   document.documentElement.lang=LANG;
   $$('.lang-btn[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===LANG));
-  if(SESSION && CURRENT){ try{ ({dashboard:renderDashboard,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,audit:renderAudit,tests:renderTests}[CURRENT]||(()=>{}))(); }catch(e){} }
+  if(SESSION && CURRENT){ try{ ({dashboard:renderDashboard,statement:renderStatement,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,audit:renderAudit,tests:renderTests}[CURRENT]||(()=>{}))(); }catch(e){} }
   translateDOM(document.body);
 }
 
@@ -664,7 +668,8 @@ const ROLES = {
   FINANCE_VIEWER:'Finance Viewer', PROVIDER_VIEWER:'Food Provider Viewer'
 };
 const NAV = [
-  {id:'dashboard', ic:'▦', label:'Dashboard', roles:['HR_ADMIN','FINANCE_VIEWER','PROVIDER_VIEWER']},
+  {id:'dashboard', ic:'▦', label:'Dashboard', roles:['HR_ADMIN']},
+  {id:'statement', ic:'▧', label:'Amounts due', roles:['FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'scanner',   ic:'▣', label:'Scanner',   roles:['HR_ADMIN','SCANNER']},
   {id:'journal',   ic:'☰', label:'Meal log',  roles:['HR_ADMIN','SCANNER']},
   {id:'monthly',   ic:'▧', label:'Monthly report', roles:['HR_ADMIN','SCANNER']},
@@ -672,7 +677,7 @@ const NAV = [
   {id:'employees', ic:'▤', label:'Employees', roles:['HR_ADMIN']},
   {id:'badges',    ic:'❐', label:'Badges',    roles:['HR_ADMIN']},
   {id:'imports',   ic:'⇪', label:'Import',    roles:['HR_ADMIN']},
-  {id:'reports',   ic:'⇩', label:'Reports',   roles:['HR_ADMIN','FINANCE_VIEWER','PROVIDER_VIEWER']},
+  {id:'reports',   ic:'⇩', label:'Reports',   roles:['HR_ADMIN']},
   {id:'settings',  ic:'⚙', label:'Settings',  roles:['HR_ADMIN','SCANNER','FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'users',     ic:'☺', label:'Users',     roles:['HR_ADMIN']},
   {id:'audit',     ic:'❏', label:'Audit log', roles:['HR_ADMIN']},
@@ -914,6 +919,7 @@ const NAV_ICONS={
   scanner:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
   journal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/><path d="M7 13h10M7 17h6"/>',
   monthly:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  statement:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   coupons:'<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15 6v2.5M15 11v2M15 15.5V18"/>',
   employees:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   badges:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="10" r="2"/><path d="M6 16a2.5 2.5 0 0 1 5 0"/><path d="M14 9h4"/><path d="M14 13h4"/>',
@@ -946,7 +952,7 @@ function showSection(id){
   $$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===id));
   $('#mtitle').textContent=(NAV.find(n=>n.id===id)||{}).label||'';
   closeNav();
-  ({dashboard:renderDashboard,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,
+  ({dashboard:renderDashboard,statement:renderStatement,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,
     imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,
     audit:renderAudit,tests:renderTests}[id]||(()=>{}))();
   translateDOM(document.body);
@@ -1512,6 +1518,78 @@ async function printMonthly(){
   const ready=i=>i.complete?Promise.resolve():new Promise(done=>{i.onload=i.onerror=done;});
   const waited=new Promise(done=>setTimeout(done,8000));   // never leave the button without effect
   Promise.race([Promise.all([...area.querySelectorAll('img')].map(ready)),waited]).then(()=>setTimeout(()=>window.print(),300));
+}
+
+/* ===================================================================
+   STATEMENT — Finance and food providers. Counts and amounts only, never names.
+   The server adds them up and limits a provider to its own meals.
+   =================================================================== */
+let STATEMENT_MONTH=null, statementRequest=0, STATEMENT=null;
+async function loadStatement(month){
+  if(CLOUD){
+    const {data,error}=await SB.rpc('viewer_report',{p_month:month});
+    if(error) throw error;
+    return data;
+  }
+  const groups={};
+  getMeals().filter(m=>m.status==='VALID'&&m.mealDate.startsWith(month)).forEach(m=>{
+    const k=[m.mealDate,m.mealServiceId,m.unitPrice].join('|');
+    (groups[k]=groups[k]||{date:m.mealDate,service:svcLabel(m.mealServiceId),provider:providerName(m.mealServiceId),price:m.unitPrice,served:0}).served++;
+  });
+  return {rows:Object.values(groups),provider:null,unlinked:false};
+}
+function renderStatement(){
+  const month=STATEMENT_MONTH||currentMonth();
+  $('#s-statement').innerHTML=`
+   <div class="flex-between">
+     <h2 style="margin:0;">Amounts due</h2>
+     <div class="row"><label for="st-month" class="small" style="margin:0;">Month</label>
+       <input type="month" id="st-month" value="${month}" max="${currentMonth()}" onchange="setStatementMonth(this.value)" style="width:auto;max-width:100%;"></div>
+   </div>
+   <div id="st-body" style="margin-top:14px;"><p class="muted small">Loading…</p></div>`;
+  refreshStatement();
+}
+function setStatementMonth(v){ STATEMENT_MONTH=(/^\d{4}-\d{2}$/.test(v)&&v<currentMonth())?v:null; renderStatement(); translateDOM($('#s-statement')); }
+async function refreshStatement(){
+  const month=STATEMENT_MONTH||currentMonth(), mine=++statementRequest;
+  STATEMENT=null;
+  let data=null; try{ data=await loadStatement(month); }catch(e){}
+  const box=$('#st-body'); if(!box||mine!==statementRequest) return;
+  if(!data){
+    box.innerHTML=`<div class="card"><p style="color:var(--warn);font-weight:700;margin-top:0;">Report unavailable — check the connection.</p>
+      <button class="secondary" onclick="renderStatement();translateDOM($('#s-statement'))">Try again</button></div>`;
+    translateDOM(box); return;
+  }
+  if(data.unlinked){
+    box.innerHTML='<div class="card"><p style="margin:0;">This account is not linked to a provider yet. Ask HR.</p></div>';
+    translateDOM(box); return;
+  }
+  const s=CC.statementTotals(data.rows);
+  STATEMENT={month,...s};
+  const num='text-align:right;white-space:nowrap;';
+  box.innerHTML=`
+   <div class="card">
+     ${data.provider?`<div style="font-weight:800;overflow-wrap:anywhere;">${esc(data.provider)}</div>`:''}
+     <div class="small muted">Total amount due</div>
+     <div style="font-size:1.6rem;font-weight:800;color:var(--green-dark);overflow-wrap:anywhere;">${fmtMoney(s.total.amount)}</div>
+     <p class="small muted" style="margin:2px 0 0;"><span>Meals served by badge</span> : ${s.total.served}</p>
+   </div>
+   ${s.providers.length>1?`<div class="card"><h3>By provider</h3><div class="tablewrap"><table><thead><tr><th>Provider</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
+     <tbody>${s.providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name||trl('Provider not set'))}</b></td><td style="${num}">${p.served}</td><td style="${num}"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
+   <div class="card"><h3>By day</h3>${s.lines.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
+     <tbody>${s.lines.map(l=>`<tr><td>${frDate(l.date)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted small" style="margin:0;">No meals served in this month.</p>'}</div>
+   <div class="row" style="justify-content:center;margin-top:6px;"><button onclick="exportStatement()" ${s.lines.length?'':'disabled'}>⬇ Download Excel</button></div>`;
+  translateDOM(box);
+}
+async function exportStatement(){
+  const s=STATEMENT; if(!s) return;
+  if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
+  const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet(trl('Amounts due'));
+  ws.columns=[trl('Date'),trl('Service'),trl('Provider'),trl('Unit Price'),trl('Meals'),trl('Amount (FCFA)')].map((h,i)=>({header:h,width:[14,28,24,14,10,18][i]}));
+  s.lines.forEach(l=>ws.addRow([frDate(l.date),l.service,l.provider||trl('Provider not set'),l.price,l.served,l.amount]));
+  ws.addRow([trl('Month total'),'','','',s.total.served,s.total.amount]).font={bold:true};
+  ws.getColumn(6).numFmt='#,##0';
+  styleHeader(ws); await xlsxDownload(wb,`NTB_Cantine_montants_${s.month}.xlsx`);
 }
 
 /* ===================================================================
