@@ -681,14 +681,14 @@ const ROLES = {
   FINANCE_VIEWER:'Finance Viewer', PROVIDER_VIEWER:'Food Provider Viewer'
 };
 const NAV = [
-  {id:'dashboard', ic:'▦', label:'Dashboard', roles:['HR_ADMIN']},
+  {id:'dashboard', ic:'▦', label:'Dashboard', roles:['HR_ADMIN','FINANCE_VIEWER']},
   {id:'statement', ic:'▧', label:'Amounts due', roles:['FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'scanner',   ic:'▣', label:'Scanner',   roles:['HR_ADMIN','SCANNER']},
   {id:'journal',   ic:'☰', label:'Meal log',  roles:['HR_ADMIN','SCANNER','FINANCE_VIEWER']},
   {id:'monthly',   ic:'▧', label:'Monthly report', roles:['HR_ADMIN','SCANNER']},
   {id:'payments',  ic:'▨', label:'Payments', roles:['HR_ADMIN','FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'coupons',   ic:'▥', label:'Coupons',   roles:['HR_ADMIN','SCANNER']},
-  {id:'employees', ic:'▤', label:'Employees', roles:['HR_ADMIN']},
+  {id:'employees', ic:'▤', label:'Employees', roles:['HR_ADMIN','FINANCE_VIEWER']},
   {id:'badges',    ic:'❐', label:'Badges',    roles:['HR_ADMIN']},
   {id:'imports',   ic:'⇪', label:'Import',    roles:['HR_ADMIN']},
   {id:'reports',   ic:'⇩', label:'Reports',   roles:['HR_ADMIN']},
@@ -2117,9 +2117,10 @@ function renderEmployees(){
     return true;
   });
   const cats=['','Agent','ANPE','Staff','PSIE'];
+  const hr=SESSION.role==='HR_ADMIN';   // others only read: no photo import, no badge column
   $('#s-employees').innerHTML=`
    <div class="flex-between"><h2 style="margin:0;">Employees <span class="muted small">(${getEmployees().length})</span></h2>
-     <label class="btn secondary small" style="cursor:pointer;margin:0;">📷 Import photos<input type="file" accept="image/*" multiple style="display:none" onchange="bulkImportPhotos(this.files)"></label>
+     ${hr?'<label class="btn secondary small" style="cursor:pointer;margin:0;">📷 Import photos<input type="file" accept="image/*" multiple style="display:none" onchange="bulkImportPhotos(this.files)"></label>':''}
    </div>
    <div class="card"><div class="row">
      <input id="emp-q" placeholder="Search name / ID / department" value="${esc($('#emp-q')?.value||'')}" oninput="renderEmployees()" class="grow">
@@ -2127,7 +2128,7 @@ function renderEmployees(){
    </div>
    <div id="bulk-photo-status" class="small muted" style="margin-top:6px;"></div></div>
    <div class="card"><div class="tablewrap"><table>
-     <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Dept</th><th>Status</th><th>Access</th><th>Eligible</th><th>Badge</th><th></th></tr></thead>
+     <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Dept</th><th>Status</th><th>Access</th><th>Eligible</th>${hr?'<th>Badge</th>':''}<th></th></tr></thead>
      <tbody>${list.map(e=>{const el=CC.computeEligibility(e);const b=activeBadgeOf(e.employeeId);return `<tr>
        <td>${esc(e.employeeId)}</td><td>${esc(e.fullName)}</td>
        <td><span class="badge ${e.sourceCategory==='Agent'?'ok':'neutral'}">${esc(e.sourceCategory||'—')}</span></td>
@@ -2135,12 +2136,24 @@ function renderEmployees(){
        <td>${esc(e.employmentStatus)}${e.missingFromLatestImport?' <span class="badge warn">missing</span>':''}</td>
        <td><span class="badge ${e.accessOverride==='BLOCKED'?'no':(e.accessOverride==='ALLOWED'?'warn':'neutral')}">${esc(e.accessOverride)}</span></td>
        <td>${el.eligible?'<span class="badge ok">Yes</span>':'<span class="badge no">No</span>'}</td>
-       <td>${b?'<span class="badge ok">active</span>':'<span class="badge neutral">none</span>'}</td>
+       ${hr?`<td>${b?'<span class="badge ok">active</span>':'<span class="badge neutral">none</span>'}</td>`:''}
        <td><button class="small secondary" onclick="empDetail('${jsa(e.employeeId)}')">Open</button></td></tr>`;}).join('')||'<tr><td colspan="9" class="muted">No employees. Import the staff Excel file.</td></tr>'}</tbody>
    </table></div></div>`;
 }
 function empDetail(id){
   const e=empById(id); if(!e)return; const el=CC.computeEligibility(e); const b=activeBadgeOf(id);
+  if(SESSION.role!=='HR_ADMIN'){
+    openModal(`<div class="flex-between"><h3 style="margin:0;">${esc(e.fullName)}</h3><span class="badge ${el.eligible?'ok':'no'}">${el.eligible?'Eligible':'Not eligible'}</span></div>
+      <p class="small muted" style="margin:4px 0 12px;">${esc(el.reason)}</p>
+      ${e.photo?`<div class="emp-photo" style="margin-bottom:10px;"><img src="${esc(e.photo)}" alt=""></div>`:''}
+      <div class="kgrid">
+        ${kpi(esc(e.employeeId),'Employee ID')}${kpi(esc(e.sourceCategory||'—'),'Category')}
+        ${kpi(esc(e.department||'—'),'Department')}${kpi(esc(e.position||'—'),'Position')}
+        ${kpi(esc(e.employmentStatus),'Status')}${kpi(esc(e.joiningDate||'—'),'Joined')}
+      </div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end;"><button class="ghost" onclick="closeModal()">Close</button></div>`,'wide');
+    return;
+  }
   openModal(`<div class="flex-between"><h3 style="margin:0;">${esc(e.fullName)}</h3><span class="badge ${el.eligible?'ok':'no'}">${el.eligible?'Eligible':'Not eligible'}</span></div>
     <p class="small muted" style="margin:4px 0 12px;">${esc(el.reason)}</p>
     <div class="kgrid">
