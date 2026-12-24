@@ -57,9 +57,9 @@
 :root[data-theme="dark"] .scan-result.idle{background:rgba(255,255,255,.07);color:var(--muted);}
 :root[data-theme="dark"] .toast{background:#08130d;color:var(--ink);border:1px solid var(--border);}
 *{box-sizing:border-box;}
-/* fluid scale: 16px up to 1280px wide, growing to 26px on large screens; the A-/A+ setting multiplies it */
+/* text stays at 16px whatever the screen; the A-/A+ setting multiplies it. Large screens get more room, not bigger text */
 :root{--ui-scale:1;}
-html{font-size:calc(clamp(16px, 16px + (100vw - 1280px) * .00625, 26px) * var(--ui-scale));}
+html{font-size:calc(16px * var(--ui-scale));}
 html,body{margin:0;padding:0;}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -148,7 +148,7 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 /* on the narrowest phones the logo gives way instead of widening the page */
 .mtopbar #mtitle{min-width:0;overflow-wrap:anywhere;}
 .mtopbar .brand-logo{min-width:0;flex:0 1 auto;object-fit:contain;}
-.content{padding:1.25rem;max-width:75rem;width:100%;margin:0 auto;}
+.content{padding:1.25rem;max-width:min(112rem,100%);width:100%;margin:0 auto;}
 .section{display:none;} .section.on{display:block;animation:fade .2s;}
 @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;}}
 .sb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:35;}
@@ -157,6 +157,12 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
   body.nav-open .sidebar{transform:none;}
   body.nav-open .sb-backdrop{display:block;}
   .mtopbar{display:flex;}
+}
+/* wide screens: stacks of independent cards (Settings) flow in two columns instead of stretching across the page */
+@media(min-width:1500px){
+  #s-settings{column-count:2;column-gap:16px;}
+  #s-settings>h1,#s-settings>h2{column-span:all;}
+  #s-settings .card{break-inside:avoid;}
 }
 /* ---------- Login ---------- */
 #login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;}
