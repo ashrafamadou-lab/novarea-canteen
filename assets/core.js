@@ -113,24 +113,38 @@
   }
 
   /**
-   * One block per special service: meals served, amount, manual entries, entries waiting for HR,
+   * One block per special event: meals served, amount, manual entries, entries waiting for HR,
    * cancelled ones, and meals per department. Valid meals only count towards the amount.
+   * A catch-up service (excludesServiceId = the original service) is reported together with the
+   * service it replaces: one block, with one line per day in parts.
    * deptOf: employeeId -> department name.
    */
   function specialReport(meals, services, providers, deptOf) {
-    var blocks = {};
-    (services || []).forEach(function (s) {
-      if (!s.onlyDate) return;
-      var p = (providers || []).filter(function (x) { return String(x.id) === String(s.providerId); })[0];
-      blocks[s.id] = { serviceId: s.id, label: s.label, date: s.onlyDate, provider: p ? p.name : '',
-        served: 0, manual: 0, pending: 0, cancelled: 0, amount: 0, prices: {}, depts: {} };
+    var blocks = {}, groupOf = {};
+    var specials = (services || []).filter(function (s) { return s.onlyDate; });
+    specials.forEach(function (s) {
+      var parent = s.excludesServiceId && specials.filter(function (x) { return x.id === s.excludesServiceId; })[0];
+      groupOf[s.id] = parent ? parent.id : s.id;
+    });
+    specials.forEach(function (s) {
+      var g = groupOf[s.id], root = specials.filter(function (x) { return x.id === g; })[0] || s;
+      var b = blocks[g];
+      if (!b) {
+        var p = (providers || []).filter(function (x) { return String(x.id) === String(root.providerId); })[0];
+        b = blocks[g] = { serviceId: g, label: root.label, date: s.onlyDate, dates: [], provider: p ? p.name : '',
+          served: 0, manual: 0, pending: 0, cancelled: 0, amount: 0, prices: {}, depts: {}, parts: {} };
+      }
+      if (s.onlyDate < b.date) b.date = s.onlyDate;
+      if (b.dates.indexOf(s.onlyDate) < 0) b.dates.push(s.onlyDate);
+      b.parts[s.id] = { serviceId: s.id, label: s.label, date: s.onlyDate, served: 0, amount: 0 };
     });
     (meals || []).forEach(function (m) {
-      var b = blocks[m.mealServiceId]; if (!b) return;
+      var g = groupOf[m.mealServiceId], b = blocks[g]; if (!b) return;
       if (m.status === MEAL_STATUS.CANCELLED) { b.cancelled++; return; }
       if (m.status === MEAL_STATUS.PENDING) { b.pending++; return; }
       var price = Number(m.unitPrice) || 0;
       b.served++; b.amount += price; b.prices[price] = (b.prices[price] || 0) + 1;
+      b.parts[m.mealServiceId].served++; b.parts[m.mealServiceId].amount += price;
       if (m.scanMethod === SCAN_METHOD.MANUAL) b.manual++;
       var d = (deptOf && deptOf(m.employeeId)) || '—';
       b.depts[d] = (b.depts[d] || 0) + 1;
@@ -140,9 +154,15 @@
       b.rates = Object.keys(b.prices).map(Number).sort(function (a, c) { return c - a; }).map(function (pr) { return { price: pr, served: b.prices[pr] }; });
       b.byDept = Object.keys(b.depts).map(function (d) { return { dept: d, served: b.depts[d] }; })
         .sort(function (a, c) { return c.served - a.served || (a.dept < c.dept ? -1 : 1); });
+      b.dates.sort();
+      b.parts = Object.keys(b.parts).map(function (id) { return b.parts[id]; })
+        .sort(function (a, c) { return a.date < c.date ? -1 : a.date > c.date ? 1 : 0; });
       delete b.prices; delete b.depts;
       return b;
-    }).sort(function (a, c) { return a.date < c.date ? 1 : a.date > c.date ? -1 : 0; });
+    }).sort(function (a, c) {
+      var x = a.dates[a.dates.length - 1], y = c.dates[c.dates.length - 1];
+      return x < y ? 1 : x > y ? -1 : 0;
+    });
   }
 
   /** Meals and amount owed to each provider, for the valid meals of the given days. */

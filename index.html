@@ -1677,6 +1677,8 @@ async function exportStatement(){
    They are not part of the monthly report nor of the usual daily counts. No names.
    =================================================================== */
 let SPECIAL_BLOCKS=[], specialRequest=0;
+const specialDates=b=>b.dates.map(frDate).join(' + ');
+const specialParts=b=>b.parts.length>1?b.parts.map(p=>`${frDate(p.date)} : ${p.served} ${trl('Meals').toLowerCase()}`).join(' · '):'';
 async function loadSpecial(){
   const ids=state.services.filter(s=>s.onlyDate).map(s=>s.id);
   if(!ids.length) return [];
@@ -1714,7 +1716,8 @@ async function refreshSpecial(){
        <p class="small muted" style="margin:2px 0 0;"><span>Meals served</span> : ${all.served}</p></div>`:'')+
     blocks.map(b=>`<div class="card">
       <h3 style="overflow-wrap:anywhere;">${esc(b.label)}</h3>
-      <div class="small muted" style="overflow-wrap:anywhere;">${frDate(b.date)}${b.provider?' · '+esc(b.provider):''}</div>
+      <div class="small muted" style="overflow-wrap:anywhere;">${specialDates(b)}${b.provider?' · '+esc(b.provider):''}</div>
+      ${specialParts(b)?`<div class="small muted" style="overflow-wrap:anywhere;margin-top:2px;">${specialParts(b)}</div>`:''}
       <div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));margin-top:10px;">
         ${kpi(b.served,'Meals served')}${kpi(fmtMoney(b.amount),'Amount due')}${kpi(b.manual,'Manual entries')}
         ${b.pending?kpi(b.pending,'Awaiting HR confirmation'):''}${b.cancelled?kpi(b.cancelled,'Cancelled'):''}
@@ -1737,9 +1740,20 @@ async function exportSpecial(id){
   ws.addRow([trl('Meals served'),b.served]).font={bold:true};
   styleHeader(ws);
   ws.addRow([]);
-  [[trl('Service'),b.label],[trl('Date'),frDate(b.date)],[trl('Provider'),b.provider||trl('Provider not set')],
+  [[trl('Service'),b.label],[trl('Date'),specialDates(b)],[trl('Provider'),b.provider||trl('Provider not set')],
    [trl('Calculation'),rateText(b)],[trl('Amount due')+' (FCFA)',b.amount],[trl('Manual entries'),b.manual],
    [trl('Awaiting HR confirmation'),b.pending],[trl('Cancelled'),b.cancelled]].forEach(r=>ws.addRow(r));
+  // same four signatures as the monthly report
+  ws.addRow([]);
+  ws.addRow(SIGNERS.map(x=>trl(x))).font={bold:true};
+  ['Name','Date','Signature'].forEach(label=>{
+    const row=ws.addRow(SIGNERS.map(()=>trl(label)+' :'));
+    row.height=label==='Signature'?60:22;
+    row.alignment={vertical:'top'};
+  });
+  for(let n=ws.rowCount-3;n<=ws.rowCount;n++) for(let col=1;col<=SIGNERS.length;col++)
+    ws.getRow(n).getCell(col).border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
+  ws.columns.forEach((c,i)=>{ if(i<SIGNERS.length) c.width=Math.max(c.width||0,24); });
   await xlsxDownload(wb,`NTB_Cantine_repas_special_${b.date}_${b.serviceId}.xlsx`);
 }
 function printSpecial(id){
@@ -1747,9 +1761,14 @@ function printSpecial(id){
   const body=`<p style="margin:0 0 4px;">${esc(trl('Provider'))} : <b>${esc(b.provider||trl('Provider not set'))}</b></p>`+
     `<p style="margin:0 0 8px;font-size:1.15em;">${esc(trl('Amount due'))} : <b>${fmtMoney(b.amount)}</b> (${b.served} ${esc(trl('Meals').toLowerCase())})</p>`+
     (b.served?`<p style="margin:0 0 8px;">${esc(trl('Calculation'))} : ${esc(rateText(b))}</p>`:'')+
+    (specialParts(b)?`<p style="margin:0 0 8px;">${esc(specialParts(b))}</p>`:'')+
     docTable(['Department','Meals'],b.byDept.map(d=>[d.dept,d.served]),[1])+
-    `<p style="margin:8px 0 0;font-size:9pt;">${esc(trl('Manual entries'))} : ${b.manual}${b.pending?' — '+esc(trl('Awaiting HR confirmation'))+' : '+b.pending:''}${b.cancelled?' — '+esc(trl('Cancelled'))+' : '+b.cancelled:''}</p>`;
-  printDocument(`NTB_Cantine_repas_special_${b.date}`,b.label,frDate(b.date),body);
+    `<p style="margin:8px 0 0;font-size:9pt;">${esc(trl('Manual entries'))} : ${b.manual}${b.pending?' — '+esc(trl('Awaiting HR confirmation'))+' : '+b.pending:''}${b.cancelled?' — '+esc(trl('Cancelled'))+' : '+b.cancelled:''}</p>`+
+    // same four signatures as the monthly report
+    `<table style="margin-top:16px;table-layout:fixed;page-break-inside:avoid;break-inside:avoid;"><tr>${SIGNERS.map(x=>`<td style="overflow-wrap:anywhere;"><b>${esc(trl(x))}</b>
+      <div style="margin-top:12px;">${esc(trl('Name'))} :</div><div style="margin-top:12px;">${esc(trl('Date'))} :</div>
+      <div style="margin-top:12px;height:60px;">${esc(trl('Signature'))} :</div></td>`).join('')}</tr></table>`;
+  printDocument(`NTB_Cantine_repas_special_${b.date}`,b.label,specialDates(b),body);
 }
 
 /* ===================================================================
@@ -2933,7 +2952,7 @@ async function cloudLoadAll(){
     if(got(emps)) state.employees=emps.data.map(mapEmpFromDb);
     if(got(badges)) state.badges=badges.data.map(b=>({id:b.id,employeeId:b.employee_id,token:b.token,displayTokenReference:b.display_token_reference,status:b.status,issuedAt:b.issued_at,revokedAt:b.revoked_at}));
     state.meals=withPendingMeals(got(meals)?meals.data.map(mapMealFromDb):state.meals);
-    if(got(services)&&services.data.length) state.services=services.data.map(s=>({id:s.id,label:s.label,isActive:s.is_active,onlyDate:s.only_date||null,price:s.price==null?null:Number(s.price),providerId:s.provider_id,openToAll:!!s.open_to_all,replacesRegular:!!s.replaces_regular}));
+    if(got(services)&&services.data.length) state.services=services.data.map(s=>({id:s.id,label:s.label,isActive:s.is_active,onlyDate:s.only_date||null,price:s.price==null?null:Number(s.price),providerId:s.provider_id,openToAll:!!s.open_to_all,replacesRegular:!!s.replaces_regular,excludesServiceId:s.excludes_service_id||null}));
     if(got(prices)) state.prices=prices.data.map(p=>({id:p.id,amount:p.amount,currency:p.currency,effectiveFrom:p.effective_from,effectiveTo:p.effective_to}));
     if(got(providers)) state.providers=providers.data.map(p=>({id:p.id,name:p.name,contact:p.contact,status:p.status}));
     if(got(emps)&&got(badges)) saveOfflineCache(); else toast('No connection to the server: using the data saved on this device.');

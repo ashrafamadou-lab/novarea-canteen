@@ -243,6 +243,18 @@
     eq('Special report: only valid meals are billed', rep[0].amount, 600);
     eq('Special report: provider and departments', rep[0].provider + ':' + rep[0].byDept.map(function (d) { return d.dept + d.served; }).join(), 'Lolita:Dyeing1,Weaving1');
 
+    // catch-up service is reported together with the service it replaces
+    var svc2 = svcs.concat([{ id: 'catch', label: 'Catch-up', onlyDate: '2026-12-24', providerId: 4, excludesServiceId: 'night' }]);
+    var mix2 = mix.concat([
+      { employeeId: '6', mealDate: '2026-12-24', mealServiceId: 'catch', unitPrice: 300, status: 'VALID', scanMethod: 'QR' },
+      { employeeId: '7', mealDate: '2026-12-24', mealServiceId: 'catch', unitPrice: 300, status: 'VALID', scanMethod: 'QR' }
+    ]);
+    var rep2 = C.specialReport(mix2, svc2, [{ id: 4, name: 'Lolita' }], function () { return 'Weaving'; });
+    eq('Catch-up: one block with the original service', rep2.length + ':' + rep2[0].serviceId + ':' + rep2[0].label, '1:night:Night');
+    eq('Catch-up: meals and amount of both days added', rep2[0].served + '/' + rep2[0].amount, '4/1200');
+    eq('Catch-up: one line per day', rep2[0].parts.map(function (x) { return x.date + '=' + x.served; }).join(), '2026-12-23=2,2026-12-24=2');
+    eq('Catch-up: both dates listed', rep2[0].dates.join(), '2026-12-23,2026-12-24');
+
     // ---- QR token shape ----
     var tok = C.genQrToken();
     ok('QR token has NTB-CAN prefix & 5 groups', /^NTB-CAN-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(tok));
