@@ -1730,8 +1730,6 @@ async function refreshSpecial(){
       ${f.days.length?`<h3 style="margin-top:14px;">By day</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
         <tbody>${f.days.map(d=>`<tr><td>${frDate(d.date)}</td><td style="${num}">${d.served}</td><td style="${num}"><b>${d.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
         ${f.days.length>1?`<tr><td><b>Special meals total</b></td><td style="${num}"><b>${b.served}</b></td><td style="${num}"><b>${b.amount.toLocaleString('fr-FR')}</b></td></tr>`:''}</tbody></table></div>`:''}
-      ${b.byDept.length?`<h3 style="margin-top:14px;">By department</h3><div class="tablewrap"><table><thead><tr><th>Department</th><th style="${num}">Meals</th></tr></thead>
-        <tbody>${b.byDept.map(d=>`<tr><td style="overflow-wrap:anywhere;">${esc(d.dept)}</td><td style="${num}">${d.served}</td></tr>`).join('')}</tbody></table></div>`:''}
       <div class="row" style="justify-content:center;margin-top:12px;">
         <button onclick="exportSpecial('${jsa(b.serviceId)}')" ${b.served?'':'disabled'}>⬇ Download Excel</button>
         <button class="secondary" onclick="printSpecial('${jsa(b.serviceId)}')" ${b.served?'':'disabled'}>Print / PDF</button>
@@ -1787,11 +1785,6 @@ async function exportSpecial(id){
     const qr=qrPicture(checkUrl(check.code));
     if(qr) ws.addImage(wb.addImage({base64:qr,extension:'png'}),{tl:{col:0,row:ws.rowCount},ext:{width:110,height:110}});
   }
-  const dep=wb.addWorksheet(trl('By department'));
-  dep.columns=[{header:trl('Department'),width:30},{header:trl('Meals'),width:12}];
-  b.byDept.forEach(d=>dep.addRow([d.dept,d.served]));
-  dep.addRow([trl('Special meals total'),b.served]).font={bold:true};
-  styleHeader(dep);
   await xlsxDownload(wb,`NTB_Cantine_repas_special_${b.date}_${b.serviceId}.xlsx`);
 }
 async function printSpecial(id){
@@ -1818,8 +1811,6 @@ async function printSpecial(id){
     </table>
     <p style="margin:14px 0 0;font-size:1.15em;">${esc(trl('Amount due to the provider'))} : <b>${fmtMoney(b.amount)}</b></p>
     <p style="margin:4px 0 0;">${esc(b.provider||trl('Provider not set'))} — ${esc(trl('Calculation'))} : ${esc(rateText(b))}</p>
-    ${b.byDept.length?`<table style="width:60%;border-collapse:collapse;color:#000;margin-top:12px;font-size:9.5pt;"><tr><td style="${cell}font-weight:700;">${esc(trl('Department'))}</td><td style="${num}font-weight:700;">${esc(trl('Meals'))}</td></tr>
-      ${b.byDept.map(d=>`<tr><td style="${cell}overflow-wrap:anywhere;">${esc(d.dept)}</td><td style="${num}">${d.served}</td></tr>`).join('')}</table>`:''}
     ${(b.pending||b.cancelled)?`<p style="margin:8px 0 0;font-size:9pt;">${b.pending?esc(trl('Awaiting HR confirmation'))+' : '+b.pending:''}${b.pending&&b.cancelled?' — ':''}${b.cancelled?esc(trl('Cancelled'))+' : '+b.cancelled:''}</p>`:''}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0 16px;">
       <p style="margin:0;">${esc(trl('Generated on'))} ${frDate(todayISO())}<br>${esc(SESSION.name||'')}</p>
@@ -2291,7 +2282,10 @@ function renderDashboard(){
      ${kpi(fmtMoney(billWeek),'Billable 7 days')}
      ${kpi(fmtMoney(billMonth),'Billable this month')}
    </div></div>
-   ${specialToday.length?`<div class="card"><h3>Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="kgrid">${[...new Set(specialToday.map(m=>evId(m.mealServiceId)))].map(id=>{const l=specialToday.filter(m=>evId(m.mealServiceId)===id);return kpi(l.length+' · '+fmtMoney(CC.billableSum(l)),svcLabel(id));}).join('')}</div></div>`:''}
+   ${specialToday.length?`<div class="card"><h3>Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="kgrid">${[...new Set(specialToday.map(m=>evId(m.mealServiceId)))].map(id=>{
+       // the whole event: a catch-up day counts with the day it replaces
+       const l=allValid.filter(m=>evId(m.mealServiceId)===id), days=[...new Set(l.map(m=>m.mealDate))].sort();
+       return `<div>${kpi(l.length+' · '+fmtMoney(CC.billableSum(l)),svcLabel(id)+(days.length>1?' ('+days.map(shortDate).join(' + ')+')':''))}${days.length>1?`<div class="small muted" style="margin-top:4px;">${days.map(d=>shortDate(d)+' : '+l.filter(m=>m.mealDate===d).length).join(' · ')}</div>`:''}</div>`; }).join('')}</div></div>`:''}
    ${SESSION.role==='HR_ADMIN'&&(todays.length||specialToday.length)?`<div class="row" style="justify-content:flex-end;margin-bottom:12px;"><button class="secondary small" onclick="openCancelMeals()">Cancel test meals</button></div>`:''}
    <div class="row dash-charts">
      <div class="card grow"><h3>Meals by department</h3>${deptRows.length?deptRows.map(([d,n])=>`
