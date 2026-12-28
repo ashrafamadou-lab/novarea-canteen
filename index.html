@@ -1283,7 +1283,7 @@ async function refreshJournal(){
   const box=$('#jl-body'); if(!box||mine!==logRequest) return;      // a newer date was chosen meanwhile
   const served=meals.filter(m=>m.status==='VALID').sort((a,b)=>new Date(b.scannedAt)-new Date(a.scannedAt));
   const cancelled=meals.filter(m=>m.status==='CANCELLED').length;
-  const perService=[...new Set(served.map(m=>m.mealServiceId))];
+  const perService=[...new Set(served.map(m=>evId(m.mealServiceId)))];
   const split=perService.length>1||state.services.some(s=>s.onlyDate===day);
   LOG_ROWS={day,list:served};
   const waiting=meals.filter(m=>m.status==='PENDING');
@@ -1293,7 +1293,7 @@ async function refreshJournal(){
    ${offline?'<p class="small" style="color:var(--warn);font-weight:700;">No connection — only the meals known to this device are shown.</p>':''}
    <div class="card"><div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));">
      ${kpi(served.length,'Meals served by badge')}
-     ${split?perService.map(id=>kpi(served.filter(m=>m.mealServiceId===id).length,svcLabel(id))).join(''):''}
+     ${split?perService.map(id=>kpi(served.filter(m=>evId(m.mealServiceId)===id).length,svcLabel(id))).join(''):''}
      ${kpi(served.filter(m=>m.scanMethod==='MANUAL_ID').length,'Manual entries')}
      ${kpi(coupons==null?'—':coupons,'Coupons accepted')}
    </div>${cancelled?`<p class="small muted" style="margin:10px 0 0;">${cancelled} cancelled meal(s) not counted.</p>`:''}</div>
@@ -1301,7 +1301,7 @@ async function refreshJournal(){
      <thead><tr><th>Time</th><th>Employee</th></tr></thead>
      <tbody>${served.map(m=>{const e=empById(m.employeeId);return `<tr>
        <td style="white-space:nowrap;vertical-align:top;">${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</td>
-       <td style="overflow-wrap:anywhere;"><b>${esc(e?.fullName||'')}</b><div class="small muted">${esc(m.employeeId)}${e?.department?' · '+esc(e.department):''}</div>${split?`<div class="small">${esc(svcLabel(m.mealServiceId))}</div>`:''}${m.scanMethod==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}</td></tr>`;}).join('')}</tbody>
+       <td style="overflow-wrap:anywhere;"><b>${esc(e?.fullName||'')}</b><div class="small muted">${esc(m.employeeId)}${e?.department?' · '+esc(e.department):''}</div>${split?`<div class="small">${esc(evLabel(m.mealServiceId))}</div>`:''}${m.scanMethod==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}</td></tr>`;}).join('')}</tbody>
    </table></div>`:'<p class="muted small" style="margin:0;">No meals served on this date.</p>'}</div>`;
   translateDOM(box);
 }
@@ -2020,7 +2020,7 @@ let LOG_ROWS={day:null,list:[]};
 function printJournal(){
   const {day,list}=LOG_ROWS; if(!list.length) return;
   const rows=list.slice().reverse().map(m=>{const e=empById(m.employeeId)||{};
-    return [new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),m.employeeId,e.fullName||'',e.department||'',svcLabel(m.mealServiceId),m.scanMethod==='MANUAL_ID'?trl('Manual'):'QR'];});
+    return [new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),m.employeeId,e.fullName||'',e.department||'',evLabel(m.mealServiceId),m.scanMethod==='MANUAL_ID'?trl('Manual'):'QR'];});
   const body=`<p style="margin:0 0 8px;">${esc(trl('Meals served by badge'))} : <b>${rows.length}</b></p>`+docTable(['Time','Employee ID','Name','Department','Service','Method'],rows,[]);
   printDocument(`NTB_Cantine_journal_${day}`,trl('Meal log'),frDate(day),body);
 }
@@ -2209,7 +2209,7 @@ function renderDashboard(){
      ${kpi(fmtMoney(billWeek),'Billable 7 days')}
      ${kpi(fmtMoney(billMonth),'Billable this month')}
    </div></div>
-   ${specialToday.length?`<div class="card"><h3>Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="kgrid">${[...new Set(specialToday.map(m=>m.mealServiceId))].map(id=>{const l=specialToday.filter(m=>m.mealServiceId===id);return kpi(l.length+' · '+fmtMoney(CC.billableSum(l)),svcLabel(id));}).join('')}</div></div>`:''}
+   ${specialToday.length?`<div class="card"><h3>Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="kgrid">${[...new Set(specialToday.map(m=>evId(m.mealServiceId)))].map(id=>{const l=specialToday.filter(m=>evId(m.mealServiceId)===id);return kpi(l.length+' · '+fmtMoney(CC.billableSum(l)),svcLabel(id));}).join('')}</div></div>`:''}
    ${SESSION.role==='HR_ADMIN'&&(todays.length||specialToday.length)?`<div class="row" style="justify-content:flex-end;margin-bottom:12px;"><button class="secondary small" onclick="openCancelMeals()">Cancel test meals</button></div>`:''}
    <div class="row dash-charts">
      <div class="card grow"><h3>Meals by department</h3>${deptRows.length?deptRows.map(([d,n])=>`
@@ -2695,6 +2695,9 @@ async function renderReports(){
 }
 const isSpecialSvc=id=>CC.isSpecialService(state.services,id);
 function svcLabel(id){ const s=state.services.find(x=>x.id===id); return s?s.label:id; }
+// a catch-up service is shown under the service it replaces
+function evId(id){ const s=state.services.find(x=>x.id===id); return s&&s.excludesServiceId&&state.services.some(x=>x.id===s.excludesServiceId)?s.excludesServiceId:id; }
+const evLabel=id=>svcLabel(evId(id));
 function providerName(serviceId){ const s=state.services.find(x=>x.id===serviceId), p=s&&state.providers.find(x=>String(x.id)===String(s.providerId)); return p?p.name:''; }
 async function xlsxDownload(wb,name){ const buf=await wb.xlsx.writeBuffer(); const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); await audit('EXPORT_REPORT','report',name); }
 function styleHeader(ws){ ws.getRow(1).eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F6B2B'}};}); ws.getRow(1).height=20; }
