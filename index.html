@@ -2879,9 +2879,18 @@ async function delUser(id){ const u=state.users.find(x=>x.id===id); if(!confirm(
 async function renderAudit(){
   let logs=state.audit||[];
   if(CLOUD){ try{ const {data}=await SB.from('audit_log').select('*').order('created_at',{ascending:false}).limit(300); logs=(data||[]).map(a=>({action:a.action,entity:a.entity,entityId:a.entity_id,userEmail:a.user_email,createdAt:a.created_at,newValue:a.new_value})); }catch(e){} }
+  // meal events say which service they belong to; a catch-up is listed under its original event
+  const mealIds=[...new Set(logs.slice(0,300).filter(a=>a.entity==='meal'&&a.entityId).map(a=>String(a.entityId)))], svcOfMeal={};
+  if(mealIds.length){
+    try{
+      if(CLOUD){ for(let i=0;i<mealIds.length;i+=60){ const {data}=await SB.from('meal_records').select('id,meal_service_id').in('id',mealIds.slice(i,i+60)); (data||[]).forEach(r=>{ svcOfMeal[String(r.id)]=r.meal_service_id; }); } }
+      else getMeals().forEach(m=>{ svcOfMeal[String(m.id)]=m.mealServiceId; });
+    }catch(e){}
+  }
+  const svcTag=a=>{ const id=svcOfMeal[String(a.entityId)]; return id?`<b style="overflow-wrap:anywhere;">${esc(evLabel(id))}</b> · `:''; };
   $('#s-audit').innerHTML=`<h2>Audit log</h2>
    <div class="card"><div class="tablewrap"><table><thead><tr><th>When</th><th>User</th><th>Action</th><th>Entity</th><th>Detail</th></tr></thead>
-     <tbody>${logs.slice(0,300).map(a=>`<tr><td class="small">${new Date(a.createdAt).toLocaleString()}</td><td>${esc(a.userEmail||'')}</td><td><span class="badge neutral">${esc(a.action)}</span></td><td class="small">${esc(a.entity||'')} ${esc(a.entityId||'')}</td><td class="small muted">${esc(JSON.stringify(a.newValue||a.oldValue||'').slice(0,80))}</td></tr>`).join('')||'<tr><td colspan=5 class="muted">No events.</td></tr>'}</tbody></table></div></div>`;
+     <tbody>${logs.slice(0,300).map(a=>`<tr><td class="small">${new Date(a.createdAt).toLocaleString()}</td><td>${esc(a.userEmail||'')}</td><td><span class="badge neutral">${esc(a.action)}</span></td><td class="small">${esc(a.entity||'')} ${esc(a.entityId||'')}</td><td class="small muted">${a.entity==='meal'?svcTag(a):''}${esc(JSON.stringify(a.newValue||a.oldValue||'').slice(0,80))}</td></tr>`).join('')||'<tr><td colspan=5 class="muted">No events.</td></tr>'}</tbody></table></div></div>`;
 }
 
 /* ===================================================================
