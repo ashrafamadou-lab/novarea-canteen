@@ -253,6 +253,7 @@
     eq('Catch-up: one block with the original service', rep2.length + ':' + rep2[0].serviceId + ':' + rep2[0].label, '1:night:Night');
     eq('Catch-up: meals and amount of both days added', rep2[0].served + '/' + rep2[0].amount, '4/1200');
     eq('Catch-up: one line per day', rep2[0].parts.map(function (x) { return x.date + '=' + x.served; }).join(), '2026-12-23=2,2026-12-24=2');
+    eq('Catch-up: manual entries per day', rep2[0].parts.map(function (x) { return x.manual; }).join(), '1,0');
     eq('Catch-up: both dates listed', rep2[0].dates.join(), '2026-12-23,2026-12-24');
 
     // statement: the catch-up day joins the original event

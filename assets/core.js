@@ -136,7 +136,7 @@
       }
       if (s.onlyDate < b.date) b.date = s.onlyDate;
       if (b.dates.indexOf(s.onlyDate) < 0) b.dates.push(s.onlyDate);
-      b.parts[s.id] = { serviceId: s.id, label: s.label, date: s.onlyDate, served: 0, amount: 0 };
+      b.parts[s.id] = { serviceId: s.id, label: s.label, date: s.onlyDate, served: 0, manual: 0, amount: 0 };
     });
     (meals || []).forEach(function (m) {
       var g = groupOf[m.mealServiceId], b = blocks[g]; if (!b) return;
@@ -145,7 +145,7 @@
       var price = Number(m.unitPrice) || 0;
       b.served++; b.amount += price; b.prices[price] = (b.prices[price] || 0) + 1;
       b.parts[m.mealServiceId].served++; b.parts[m.mealServiceId].amount += price;
-      if (m.scanMethod === SCAN_METHOD.MANUAL) b.manual++;
+      if (m.scanMethod === SCAN_METHOD.MANUAL) { b.manual++; b.parts[m.mealServiceId].manual++; }
       var d = (deptOf && deptOf(m.employeeId)) || '—';
       b.depts[d] = (b.depts[d] || 0) + 1;
     });
