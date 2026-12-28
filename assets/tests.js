@@ -225,6 +225,24 @@
     eq('Pending meal is not in the Finance totals', C.journalSummary(wait).total.served, 0);
     ok('Pending meal blocks a second one', !C.canServeMeal(wait, '9', '2026-12-23', 'night').allowed);
 
+    // ---- Special meals are reported apart from the usual lunch ----
+    var svcs = [{ id: 'lunch', label: 'Lunch', onlyDate: null }, { id: 'night', label: 'Night', onlyDate: '2026-12-23', providerId: 4 }];
+    var mix = [
+      { employeeId: '1', mealDate: '2026-12-23', mealServiceId: 'lunch', unitPrice: 300, status: 'VALID' },
+      { employeeId: '2', mealDate: '2026-12-23', mealServiceId: 'night', unitPrice: 300, status: 'VALID', scanMethod: 'QR' },
+      { employeeId: '3', mealDate: '2026-12-23', mealServiceId: 'night', unitPrice: 300, status: 'VALID', scanMethod: 'MANUAL_ID' },
+      { employeeId: '4', mealDate: '2026-12-23', mealServiceId: 'night', unitPrice: 300, status: 'PENDING', scanMethod: 'MANUAL_ID' },
+      { employeeId: '5', mealDate: '2026-12-23', mealServiceId: 'night', unitPrice: 300, status: 'CANCELLED' }
+    ];
+    var sp = C.splitSpecial(mix, svcs);
+    eq('Special meals: split from the usual ones', sp.regular.length + '/' + sp.special.length, '1/4');
+    ok('Special meals: dated service is special, lunch is not', C.isSpecialService(svcs, 'night') && !C.isSpecialService(svcs, 'lunch'));
+    var rep = C.specialReport(mix, svcs, [{ id: 4, name: 'Lolita' }], function (id) { return id === '2' ? 'Dyeing' : 'Weaving'; });
+    eq('Special report: one block per special service', rep.length, 1);
+    eq('Special report: served, manual, pending, cancelled', [rep[0].served, rep[0].manual, rep[0].pending, rep[0].cancelled].join(), '2,1,1,1');
+    eq('Special report: only valid meals are billed', rep[0].amount, 600);
+    eq('Special report: provider and departments', rep[0].provider + ':' + rep[0].byDept.map(function (d) { return d.dept + d.served; }).join(), 'Lolita:Dyeing1,Weaving1');
+
     // ---- QR token shape ----
     var tok = C.genQrToken();
     ok('QR token has NTB-CAN prefix & 5 groups', /^NTB-CAN-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(tok));

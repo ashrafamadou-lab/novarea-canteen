@@ -332,6 +332,7 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
       <section class="section" id="s-scanner"></section>
       <section class="section" id="s-journal"></section>
       <section class="section" id="s-monthly"></section>
+      <section class="section" id="s-special"></section>
       <section class="section" id="s-statement"></section>
       <section class="section" id="s-payments"></section>
       <section class="section" id="s-coupons"></section>
@@ -505,6 +506,13 @@ const I18N = { fr: {
   'MEAL AUTHORIZED':'REPAS AUTORISÉ','MEAL ALREADY RECORDED':'REPAS DÉJÀ ENREGISTRÉ',
   'ACCESS NOT AUTHORIZED':'ACCÈS NON AUTORISÉ','INVALID OR REVOKED BADGE':'BADGE INVALIDE OU RÉVOQUÉ','BADGE NOT RECOGNIZED':'BADGE NON RECONNU',
   'MEAL NOT RECORDED':'REPAS NON ENREGISTRÉ',
+  'Not included in the usual meal reports.':'Non inclus dans les rapports des repas habituels.','Special meals':'Repas spéciaux','Usual meals':'Repas habituels','Meals served':'Repas servis','Amount due':'Montant dû',
+  'No special meal recorded yet.':'Aucun repas spécial enregistré pour le moment.',
+  'Special meals are reported apart — see the Special meals report.':'Les repas spéciaux sont comptés à part — voir « Repas spéciaux ».',
+  'Reported apart from the usual meals above.':'Comptés à part des repas habituels ci-dessus.',
+  'Total — special meals':'Total — repas spéciaux','Usual meals total':'Total repas habituels','Special meals total':'Total repas spéciaux',
+  'Total amount due (usual + special meals)':'Montant total dû (habituels + spéciaux)','Special meal':'Repas spécial',
+  'Special meals report':'Rapport des repas spéciaux','Provider not set.':'Prestataire non renseigné.','Calculation':'Calcul',
   'Monthly report':'Rapport du mois','Month':'Mois','Days with meals':'Jours avec repas','Average per day':'Moyenne par jour',
   'By week':'Par semaine','By day':'Par jour','Week':'Semaine','Meals':'Repas','Month total':'Total du mois',
   'Authenticity check':'Contrôle d’authenticité','Scan to verify this report':'Scannez pour vérifier ce rapport','Control number':'Numéro de contrôle',
@@ -640,7 +648,7 @@ function setLang(l){ LANG=l; localStorage.setItem('ntbc_lang',l); applyLang(); }
 function applyLang(){
   document.documentElement.lang=LANG;
   $$('.lang-btn[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===LANG));
-  if(SESSION && CURRENT){ try{ ({dashboard:renderDashboard,statement:renderStatement,payments:renderPayments,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,audit:renderAudit,tests:renderTests}[CURRENT]||(()=>{}))(); }catch(e){} }
+  if(SESSION && CURRENT){ try{ ({dashboard:renderDashboard,statement:renderStatement,payments:renderPayments,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,special:renderSpecial,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,audit:renderAudit,tests:renderTests}[CURRENT]||(()=>{}))(); }catch(e){} }
   translateDOM(document.body);
 }
 
@@ -701,6 +709,7 @@ const NAV = [
   {id:'scanner',   ic:'▣', label:'Scanner',   roles:['HR_ADMIN','SCANNER','PROVIDER_VIEWER']},
   {id:'journal',   ic:'☰', label:'Meal log',  roles:['HR_ADMIN','SCANNER','FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'monthly',   ic:'▧', label:'Monthly report', roles:['HR_ADMIN','SCANNER','PROVIDER_VIEWER']},
+  {id:'special',   ic:'★', label:'Special meals', roles:['HR_ADMIN','SCANNER','FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'payments',  ic:'▨', label:'Payments', roles:['HR_ADMIN','FINANCE_VIEWER','PROVIDER_VIEWER']},
   {id:'coupons',   ic:'▥', label:'Coupons',   roles:['HR_ADMIN','SCANNER','PROVIDER_VIEWER']},
   {id:'employees', ic:'▤', label:'Employees', roles:['HR_ADMIN','FINANCE_VIEWER']},
@@ -950,6 +959,7 @@ const NAV_ICONS={
   scanner:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
   journal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/><path d="M7 13h10M7 17h6"/>',
   monthly:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  special:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5l-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/>',
   payments:'<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/>',
   statement:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   coupons:'<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15 6v2.5M15 11v2M15 15.5V18"/>',
@@ -984,7 +994,7 @@ function showSection(id){
   $$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===id));
   $('#mtitle').textContent=(NAV.find(n=>n.id===id)||{}).label||'';
   closeNav();
-  ({dashboard:renderDashboard,statement:renderStatement,payments:renderPayments,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,
+  ({dashboard:renderDashboard,statement:renderStatement,payments:renderPayments,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,special:renderSpecial,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,
     imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,
     audit:renderAudit,tests:renderTests}[id]||(()=>{}))();
   translateDOM(document.body);
@@ -1332,6 +1342,9 @@ async function loadMonth(month){
     const rows=await fetchAllRows(()=>SB.from('meal_records').select('*').gte('meal_date',month+'-01').lte('meal_date',end));
     meals=withPendingMeals(rows.map(mapMealFromDb));
   } else meals=getMeals();
+  // special meals (Cultural Night, Christmas...) have their own report
+  const split=CC.splitSpecial(meals,state.services); meals=split.regular;
+  MONTH_SPECIAL=split.special.filter(m=>m.status==='VALID').length;
   const coupons={};
   const first=await couponSummary(end<today?end:today);
   if(first.month_accepted){ // day by day, only when some coupons were actually accepted
@@ -1342,7 +1355,7 @@ async function loadMonth(month){
   MONTH_MEALS=meals;
   return CC.monthReport(meals,coupons,month,today);
 }
-let MONTH_MEALS=[];
+let MONTH_MEALS=[], MONTH_SPECIAL=0;
 // one line per provider, only when the period has more than one
 function providerRows(r){
   const rows=CC.amountByProvider(MONTH_MEALS,state.services,state.providers,r.days.map(d=>d.date));
@@ -1418,6 +1431,7 @@ function drawFigures(){
      ${providers.length?`<div class="tablewrap" style="margin-top:10px;"><table><thead><tr><th>Provider</th><th style="text-align:right;">Meals</th><th style="text-align:right;">Amount (FCFA)</th></tr></thead>
        <tbody>${providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name)}</b><div class="small muted">${rateText(p)}</div></td><td style="text-align:right;">${p.served}</td><td style="text-align:right;white-space:nowrap;"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div>`:''}
      ${t.coupons?'<p class="small muted" style="margin:2px 0 0;">Coupons are not added to the amount.</p>':''}
+     ${MONTH_SPECIAL?'<p class="small" style="margin:8px 0 0;">Special meals are reported apart — see the Special meals report.</p>':''}
      ${report.partial?'<p class="small" style="margin:8px 0 0;color:var(--warn);font-weight:700;">Partial report — only the selected days are counted.</p>':''}
    </div>
    <div class="card"><div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));">
@@ -1584,7 +1598,7 @@ async function loadStatement(month){
   const groups={};
   getMeals().filter(m=>m.status==='VALID'&&m.mealDate.startsWith(month)).forEach(m=>{
     const k=[m.mealDate,m.mealServiceId,m.unitPrice].join('|');
-    (groups[k]=groups[k]||{date:m.mealDate,service:svcLabel(m.mealServiceId),provider:providerName(m.mealServiceId),price:m.unitPrice,served:0}).served++;
+    (groups[k]=groups[k]||{date:m.mealDate,service:svcLabel(m.mealServiceId),provider:providerName(m.mealServiceId),price:m.unitPrice,special:isSpecialSvc(m.mealServiceId),served:0}).served++;
   });
   return {rows:Object.values(groups),provider:null,unlinked:false};
 }
@@ -1615,19 +1629,27 @@ async function refreshStatement(){
     translateDOM(box); return;
   }
   const s=CC.statementTotals(data.rows);
-  STATEMENT={month,...s};
+  // usual and special meals each get their own lines and subtotal
+  const usual=CC.statementTotals(data.rows.filter(r=>!r.special)), special=CC.statementTotals(data.rows.filter(r=>r.special));
+  STATEMENT={month,...s,usual,special};
   const num='text-align:right;white-space:nowrap;';
   box.innerHTML=`
    <div class="card">
      ${data.provider?`<div style="font-weight:800;overflow-wrap:anywhere;">${esc(data.provider)}</div>`:''}
-     <div class="small muted">Total amount due</div>
+     <div class="small muted">${special.lines.length?'Total amount due (usual + special meals)':'Total amount due'}</div>
      <div style="font-size:1.6rem;font-weight:800;color:var(--green-dark);overflow-wrap:anywhere;">${fmtMoney(s.total.amount)}</div>
      <p class="small muted" style="margin:2px 0 0;"><span>Meals served by badge</span> : ${s.total.served}</p>
+     ${special.lines.length?`<p class="small" style="margin:6px 0 0;"><span>Usual meals</span> : <b>${usual.total.served}</b> · <b>${fmtMoney(usual.total.amount)}</b><br><span>Special meals</span> : <b>${special.total.served}</b> · <b>${fmtMoney(special.total.amount)}</b></p>`:''}
    </div>
    ${s.providers.length>1?`<div class="card"><h3>By provider</h3><div class="tablewrap"><table><thead><tr><th>Provider</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
      <tbody>${s.providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name||trl('Provider not set'))}</b></td><td style="${num}">${p.served}</td><td style="${num}"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
-   <div class="card"><h3>By day</h3>${s.lines.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
-     <tbody>${s.lines.map(l=>`<tr><td>${frDate(l.date)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted small" style="margin:0;">No meals served in this month.</p>'}</div>
+   ${(()=>{ const lineTable=(t)=>`<div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
+     <tbody>${t.lines.map(l=>`<tr><td>${frDate(l.date)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
+     <tr><td><b>${special.lines.length?'Usual meals total':'Month total'}</b></td><td style="${num}"><b>${t.total.served}</b></td><td style="${num}"><b>${t.total.amount.toLocaleString('fr-FR')}</b></td></tr></tbody></table></div>`;
+     return `<div class="card"><h3>${special.lines.length?'Usual meals':'By day'}</h3>${usual.lines.length?lineTable(usual):'<p class="muted small" style="margin:0;">No meals served in this month.</p>'}</div>`+
+       (special.lines.length?`<div class="card"><h3>Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
+         <tbody>${special.lines.map(l=>`<tr><td>${frDate(l.date)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
+         <tr><td><b>Special meals total</b></td><td style="${num}"><b>${special.total.served}</b></td><td style="${num}"><b>${special.total.amount.toLocaleString('fr-FR')}</b></td></tr></tbody></table></div></div>`:''); })()}
    <div class="row" style="justify-content:center;margin-top:6px;"><button onclick="printStatement()" ${s.lines.length?'':'disabled'}>⬇ Download PDF</button><button class="secondary" onclick="exportStatement()" ${s.lines.length?'':'disabled'}>⬇ Download Excel</button></div>`;
   translateDOM(box);
 }
@@ -1636,10 +1658,98 @@ async function exportStatement(){
   if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
   const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet(trl('Amounts due'));
   ws.columns=[trl('Date'),trl('Service'),trl('Provider'),trl('Unit Price'),trl('Meals'),trl('Amount (FCFA)')].map((h,i)=>({header:h,width:[14,28,24,14,10,18][i]}));
-  s.lines.forEach(l=>ws.addRow([frDate(l.date),l.service,l.provider||trl('Provider not set'),l.price,l.served,l.amount]));
+  const put=l=>ws.addRow([frDate(l.date),l.service,l.provider||trl('Provider not set'),l.price,l.served,l.amount]);
+  if(s.special.lines.length){
+    s.usual.lines.forEach(put);
+    ws.addRow([trl('Usual meals total'),'','','',s.usual.total.served,s.usual.total.amount]).font={bold:true};
+    ws.addRow([]);
+    s.special.lines.forEach(put);
+    ws.addRow([trl('Special meals total'),'','','',s.special.total.served,s.special.total.amount]).font={bold:true};
+    ws.addRow([]);
+  } else s.lines.forEach(put);
   ws.addRow([trl('Month total'),'','','',s.total.served,s.total.amount]).font={bold:true};
   ws.getColumn(6).numFmt='#,##0';
   styleHeader(ws); await xlsxDownload(wb,`NTB_Cantine_montants_${s.month}.xlsx`);
+}
+
+/* ===================================================================
+   SPECIAL MEALS REPORT — Cultural Night, Christmas meal... each one has its own figures.
+   They are not part of the monthly report nor of the usual daily counts. No names.
+   =================================================================== */
+let SPECIAL_BLOCKS=[], specialRequest=0;
+async function loadSpecial(){
+  const ids=state.services.filter(s=>s.onlyDate).map(s=>s.id);
+  if(!ids.length) return [];
+  let meals;
+  if(CLOUD){
+    await flushPendingMeals();
+    const rows=await fetchAllRows(()=>SB.from('meal_records').select('*').in('meal_service_id',ids));
+    meals=withPendingMeals(rows.map(mapMealFromDb));
+  } else meals=getMeals();
+  return CC.specialReport(meals.filter(m=>ids.includes(m.mealServiceId)),state.services,state.providers,id=>empById(id)?.department)
+    .filter(b=>b.served||b.pending||b.cancelled);
+}
+function renderSpecial(){
+  $('#s-special').innerHTML=`<h2 style="margin:0;">Special meals</h2>
+    <p class="small muted" style="margin:4px 0 0;">Not included in the usual meal reports.</p>
+    <div id="sp-body" style="margin-top:14px;"><p class="muted small">Loading…</p></div>`;
+  refreshSpecial();
+}
+async function refreshSpecial(){
+  const mine=++specialRequest; SPECIAL_BLOCKS=[];
+  let blocks=null; try{ blocks=await loadSpecial(); }catch(e){}
+  const box=$('#sp-body'); if(!box||mine!==specialRequest) return;
+  if(!blocks){
+    box.innerHTML=`<div class="card"><p style="color:var(--warn);font-weight:700;margin-top:0;">Report unavailable — check the connection.</p>
+      <button class="secondary" onclick="renderSpecial();translateDOM($('#s-special'))">Try again</button></div>`;
+    translateDOM(box); return;
+  }
+  SPECIAL_BLOCKS=blocks;
+  if(!blocks.length){ box.innerHTML='<div class="card"><p class="muted small" style="margin:0;">No special meal recorded yet.</p></div>'; translateDOM(box); return; }
+  const num='text-align:right;white-space:nowrap;';
+  const all=blocks.reduce((t,b)=>({served:t.served+b.served,amount:t.amount+b.amount}),{served:0,amount:0});
+  box.innerHTML=
+    (blocks.length>1?`<div class="card"><div class="small muted">Total — special meals</div>
+       <div style="font-size:1.6rem;font-weight:800;color:var(--green-dark);overflow-wrap:anywhere;">${fmtMoney(all.amount)}</div>
+       <p class="small muted" style="margin:2px 0 0;"><span>Meals served</span> : ${all.served}</p></div>`:'')+
+    blocks.map(b=>`<div class="card">
+      <h3 style="overflow-wrap:anywhere;">${esc(b.label)}</h3>
+      <div class="small muted" style="overflow-wrap:anywhere;">${frDate(b.date)}${b.provider?' · '+esc(b.provider):''}</div>
+      <div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));margin-top:10px;">
+        ${kpi(b.served,'Meals served')}${kpi(fmtMoney(b.amount),'Amount due')}${kpi(b.manual,'Manual entries')}
+        ${b.pending?kpi(b.pending,'Awaiting HR confirmation'):''}${b.cancelled?kpi(b.cancelled,'Cancelled'):''}
+      </div>
+      ${b.served?`<p class="small muted" style="margin:8px 0 0;">${esc(trl('Calculation'))} : ${rateText(b)}</p>`:''}
+      ${b.byDept.length?`<div class="tablewrap" style="margin-top:10px;"><table><thead><tr><th>Department</th><th style="${num}">Meals</th></tr></thead>
+        <tbody>${b.byDept.map(d=>`<tr><td style="overflow-wrap:anywhere;">${esc(d.dept)}</td><td style="${num}">${d.served}</td></tr>`).join('')}</tbody></table></div>`:''}
+      <div class="row" style="justify-content:center;margin-top:12px;">
+        <button onclick="printSpecial('${jsa(b.serviceId)}')">⬇ Download PDF</button>
+        <button class="secondary" onclick="exportSpecial('${jsa(b.serviceId)}')">⬇ Download Excel</button>
+      </div></div>`).join('');
+  translateDOM(box);
+}
+async function exportSpecial(id){
+  const b=SPECIAL_BLOCKS.find(x=>x.serviceId===id); if(!b) return;
+  if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
+  const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet(trl('Special meal'));
+  ws.columns=[{header:trl('Department'),width:30},{header:trl('Meals'),width:12}];
+  b.byDept.forEach(d=>ws.addRow([d.dept,d.served]));
+  ws.addRow([trl('Meals served'),b.served]).font={bold:true};
+  styleHeader(ws);
+  ws.addRow([]);
+  [[trl('Service'),b.label],[trl('Date'),frDate(b.date)],[trl('Provider'),b.provider||trl('Provider not set')],
+   [trl('Calculation'),rateText(b)],[trl('Amount due')+' (FCFA)',b.amount],[trl('Manual entries'),b.manual],
+   [trl('Awaiting HR confirmation'),b.pending],[trl('Cancelled'),b.cancelled]].forEach(r=>ws.addRow(r));
+  await xlsxDownload(wb,`NTB_Cantine_repas_special_${b.date}_${b.serviceId}.xlsx`);
+}
+function printSpecial(id){
+  const b=SPECIAL_BLOCKS.find(x=>x.serviceId===id); if(!b) return;
+  const body=`<p style="margin:0 0 4px;">${esc(trl('Provider'))} : <b>${esc(b.provider||trl('Provider not set'))}</b></p>`+
+    `<p style="margin:0 0 8px;font-size:1.15em;">${esc(trl('Amount due'))} : <b>${fmtMoney(b.amount)}</b> (${b.served} ${esc(trl('Meals').toLowerCase())})</p>`+
+    (b.served?`<p style="margin:0 0 8px;">${esc(trl('Calculation'))} : ${esc(rateText(b))}</p>`:'')+
+    docTable(['Department','Meals'],b.byDept.map(d=>[d.dept,d.served]),[1])+
+    `<p style="margin:8px 0 0;font-size:9pt;">${esc(trl('Manual entries'))} : ${b.manual}${b.pending?' — '+esc(trl('Awaiting HR confirmation'))+' : '+b.pending:''}${b.cancelled?' — '+esc(trl('Cancelled'))+' : '+b.cancelled:''}</p>`;
+  printDocument(`NTB_Cantine_repas_special_${b.date}`,b.label,frDate(b.date),body);
 }
 
 /* ===================================================================
@@ -1871,12 +1981,16 @@ function printFinanceJournal(){
       rows.map(r=>[frDate(r.date),r.time,r.employeeId,r.name+(r.confirmedBy?' — '+hrConfirmed(r):''),r.service,r.provider||'',r.status==='CANCELLED'?(LANG==='fr'?'Annulé':'Cancelled'):r.status==='PENDING'?trl('Awaiting HR'):Number(r.price).toLocaleString('fr-FR')]),[6]);
   printDocument(`NTB_Cantine_journal_${FJ.from}_${FJ.to}`,trl('Meal log'),periodText()+(FJ.provider?' — '+FJ.provider:''),body);
 }
+const statementLines=(t,totalLabel)=>docTable(['Date','Service','Provider','Unit Price','Meals','Amount (FCFA)'],
+  t.lines.map(l=>[frDate(l.date),l.service,l.provider||'',l.price.toLocaleString('fr-FR'),l.served,l.amount.toLocaleString('fr-FR')]).concat([[trl(totalLabel),'','','',t.total.served,t.total.amount.toLocaleString('fr-FR')]]),[3,4,5]);
 function printStatement(){
   const s=STATEMENT; if(!s||!s.lines.length) return;
   const body=`<p style="margin:0 0 8px;font-size:1.15em;">${esc(trl('Total amount due'))} : <b>${fmtMoney(s.total.amount)}</b> (${s.total.served} ${esc(trl('Meals').toLowerCase())})</p>`+
     docTable(['Provider','Meals','Amount (FCFA)'],s.providers.map(p=>[p.name||trl('Provider not set'),p.served,p.amount.toLocaleString('fr-FR')]),[1,2])+
     `<div style="height:8px;"></div>`+
-    docTable(['Date','Service','Provider','Unit Price','Meals','Amount (FCFA)'],s.lines.map(l=>[frDate(l.date),l.service,l.provider||'',l.price.toLocaleString('fr-FR'),l.served,l.amount.toLocaleString('fr-FR')]),[3,4,5]);
+    (s.special.lines.length
+      ? `<h3 style="margin:0 0 4px;">${esc(trl('Usual meals'))}</h3>`+statementLines(s.usual,'Usual meals total')+`<h3 style="margin:12px 0 4px;">${esc(trl('Special meals'))}</h3>`+statementLines(s.special,'Special meals total')
+      : statementLines(s,'Month total'));
   printDocument(`NTB_Cantine_montants_${s.month}`,trl('Amounts due'),monthName(s.month),body);
 }
 /* the canteen's daily log: same content as the screen, so no prices */
@@ -2034,7 +2148,10 @@ function renderDashboard(){
   const day=$('#db-date')?$('#db-date').value:todayISO();
   const emps=getEmployees();
   const eligible=emps.filter(e=>CC.computeEligibility(e).eligible);
-  const meals=getMeals().filter(m=>m.status==='VALID');
+  const allValid=getMeals().filter(m=>m.status==='VALID');
+  // special meals are counted apart from the usual lunch
+  const meals=allValid.filter(m=>!isSpecialSvc(m.mealServiceId));
+  const specialToday=allValid.filter(m=>m.mealDate===day&&isSpecialSvc(m.mealServiceId));
   const todays=meals.filter(m=>m.mealDate===day);
   const servedIds=new Set(todays.map(m=>String(m.employeeId)));
   const notServed=eligible.filter(e=>!servedIds.has(String(e.employeeId)));
@@ -2070,7 +2187,8 @@ function renderDashboard(){
      ${kpi(fmtMoney(billWeek),'Billable 7 days')}
      ${kpi(fmtMoney(billMonth),'Billable this month')}
    </div></div>
-   ${SESSION.role==='HR_ADMIN'&&todays.length?`<div class="row" style="justify-content:flex-end;margin-bottom:12px;"><button class="secondary small" onclick="openCancelMeals()">Cancel test meals</button></div>`:''}
+   ${specialToday.length?`<div class="card"><h3>Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="kgrid">${[...new Set(specialToday.map(m=>m.mealServiceId))].map(id=>{const l=specialToday.filter(m=>m.mealServiceId===id);return kpi(l.length+' · '+fmtMoney(CC.billableSum(l)),svcLabel(id));}).join('')}</div></div>`:''}
+   ${SESSION.role==='HR_ADMIN'&&(todays.length||specialToday.length)?`<div class="row" style="justify-content:flex-end;margin-bottom:12px;"><button class="secondary small" onclick="openCancelMeals()">Cancel test meals</button></div>`:''}
    <div class="row dash-charts">
      <div class="card grow"><h3>Meals by department</h3>${deptRows.length?deptRows.map(([d,n])=>`
         <div class="row" style="margin:6px 0;"><div style="width:7.5rem;" class="small">${esc(d)}</div>
@@ -2531,7 +2649,9 @@ async function renderReports(){
   const from=$('#rp-from')?.value||todayISO(), to=$('#rp-to')?.value||todayISO();
   let meals; try{ meals=await mealsInRange(from,to); }catch(e){ meals=[]; }
   if(CURRENT!=='reports') return;
-  const valid=meals.filter(m=>m.status==='VALID');
+  const split=CC.splitSpecial(meals,state.services), usual=split.regular;
+  const valid=usual.filter(m=>m.status==='VALID');
+  const specials=CC.specialReport(split.special,state.services,state.providers,id=>empById(id)?.department).filter(b=>b.served||b.pending||b.cancelled);
   $('#s-reports').innerHTML=`
    <h2>Reports</h2>
    <div class="card"><div class="row">
@@ -2539,10 +2659,11 @@ async function renderReports(){
      <div><label>To</label><input type="date" id="rp-to" value="${to}" onchange="renderReports()"></div>
    </div></div>
    <div class="card"><div class="kgrid">
-     ${kpi(valid.length,'Valid meals')}${kpi(meals.length-valid.length,'Cancelled')}
+     ${kpi(valid.length,'Valid meals')}${kpi(usual.length-valid.length,'Cancelled')}
      ${kpi(fmtMoney(CC.billableSum(valid)),'Billable amount')}
      ${kpi(valid.filter(m=>m.scanMethod==='MANUAL_ID').length,'Manual entries')}
    </div>
+   ${specials.length?`<h3 style="margin-top:14px;">Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="kgrid">${specials.map(b=>kpi(b.served+' · '+fmtMoney(b.amount),b.label)).join('')}</div>`:''}
    <div class="row" style="margin-top:14px;">
      <button onclick="exportDaily('${jsa(from)}','${jsa(to)}')">⬇ Daily report</button>
      <button class="secondary" onclick="exportProvider('${jsa(from)}','${jsa(to)}')">⬇ Provider summary</button>
@@ -2550,6 +2671,7 @@ async function renderReports(){
      <button class="secondary" onclick="exportExceptions('${jsa(from)}','${jsa(to)}')">⬇ Exceptions</button>
    </div></div>`;
 }
+const isSpecialSvc=id=>CC.isSpecialService(state.services,id);
 function svcLabel(id){ const s=state.services.find(x=>x.id===id); return s?s.label:id; }
 function providerName(serviceId){ const s=state.services.find(x=>x.id===serviceId), p=s&&state.providers.find(x=>String(x.id)===String(s.providerId)); return p?p.name:''; }
 async function xlsxDownload(wb,name){ const buf=await wb.xlsx.writeBuffer(); const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); await audit('EXPORT_REPORT','report',name); }
@@ -2566,10 +2688,13 @@ async function exportProvider(from,to){
   ws.columns=[{header:'Date',width:12},{header:'Service',width:28},{header:'Provider',width:24},{header:'Valid meals',width:12},{header:'Cancelled',width:12},{header:'Unit Price',width:12},{header:'Gross',width:14},{header:'Adjustment',width:12},{header:'Net billable',width:16}];
   const groups={};
   (await mealsInRange(from,to)).forEach(m=>{const k=m.mealDate+'|'+m.mealServiceId;(groups[k]=groups[k]||[]).push(m);});
-  let tot=0;
-  Object.keys(groups).sort().forEach(k=>{const [d,s]=k.split('|');const arr=groups[k];const valid=arr.filter(m=>m.status==='VALID');const price=valid[0]?Number(valid[0].unitPrice):currentPrice(d);const gross=CC.billableSum(valid);tot+=gross;
+  let tot=0, totSpecial=0;
+  Object.keys(groups).sort().forEach(k=>{const [d,s]=k.split('|');const arr=groups[k];const valid=arr.filter(m=>m.status==='VALID');const price=valid[0]?Number(valid[0].unitPrice):currentPrice(d);const gross=CC.billableSum(valid);if(isSpecialSvc(s)) totSpecial+=gross; else tot+=gross;
     ws.addRow([d,svcLabel(s),providerName(s),valid.length,arr.filter(m=>m.status==='CANCELLED').length,price,gross,0,gross]);});
-  ws.addRow([]); const tr=ws.addRow(['','','','','','TOTAL','',' ',tot]); tr.font={bold:true};
+  ws.addRow([]);
+  ws.addRow(['','','','','','Usual meals total','','',tot]).font={bold:true};
+  ws.addRow(['','','','','','Special meals total','','',totSpecial]).font={bold:true};
+  ws.addRow(['','','','','','TOTAL','','',tot+totSpecial]).font={bold:true};
   styleHeader(ws); await xlsxDownload(wb,`NTB_Canteen_Provider_${from}_${to}.xlsx`);
 }
 async function exportEligible(){

@@ -99,6 +99,52 @@
     return result(true, 'SPECIAL_EVENT');
   }
 
+  /** A special service is served on one date only (Cultural Night, Christmas meal...): reported apart from the usual lunch. */
+  function isSpecialService(services, id) {
+    var s = (services || []).filter(function (x) { return x.id === id; })[0];
+    return !!(s && s.onlyDate);
+  }
+
+  /** The meals of the usual services (regular) and of the special ones (special). */
+  function splitSpecial(meals, services) {
+    var out = { regular: [], special: [] };
+    (meals || []).forEach(function (m) { (isSpecialService(services, m.mealServiceId) ? out.special : out.regular).push(m); });
+    return out;
+  }
+
+  /**
+   * One block per special service: meals served, amount, manual entries, entries waiting for HR,
+   * cancelled ones, and meals per department. Valid meals only count towards the amount.
+   * deptOf: employeeId -> department name.
+   */
+  function specialReport(meals, services, providers, deptOf) {
+    var blocks = {};
+    (services || []).forEach(function (s) {
+      if (!s.onlyDate) return;
+      var p = (providers || []).filter(function (x) { return String(x.id) === String(s.providerId); })[0];
+      blocks[s.id] = { serviceId: s.id, label: s.label, date: s.onlyDate, provider: p ? p.name : '',
+        served: 0, manual: 0, pending: 0, cancelled: 0, amount: 0, prices: {}, depts: {} };
+    });
+    (meals || []).forEach(function (m) {
+      var b = blocks[m.mealServiceId]; if (!b) return;
+      if (m.status === MEAL_STATUS.CANCELLED) { b.cancelled++; return; }
+      if (m.status === MEAL_STATUS.PENDING) { b.pending++; return; }
+      var price = Number(m.unitPrice) || 0;
+      b.served++; b.amount += price; b.prices[price] = (b.prices[price] || 0) + 1;
+      if (m.scanMethod === SCAN_METHOD.MANUAL) b.manual++;
+      var d = (deptOf && deptOf(m.employeeId)) || '—';
+      b.depts[d] = (b.depts[d] || 0) + 1;
+    });
+    return Object.keys(blocks).map(function (k) {
+      var b = blocks[k];
+      b.rates = Object.keys(b.prices).map(Number).sort(function (a, c) { return c - a; }).map(function (pr) { return { price: pr, served: b.prices[pr] }; });
+      b.byDept = Object.keys(b.depts).map(function (d) { return { dept: d, served: b.depts[d] }; })
+        .sort(function (a, c) { return c.served - a.served || (a.dept < c.dept ? -1 : 1); });
+      delete b.prices; delete b.depts;
+      return b;
+    }).sort(function (a, c) { return a.date < c.date ? 1 : a.date > c.date ? -1 : 0; });
+  }
+
   /** Meals and amount owed to each provider, for the valid meals of the given days. */
   function amountByProvider(meals, services, providers, days) {
     var wanted = {}, rows = {};
@@ -549,6 +595,9 @@
     journalSummary: journalSummary,
     computeServiceEligibility: computeServiceEligibility,
     amountByProvider: amountByProvider,
+    isSpecialService: isSpecialService,
+    splitSpecial: splitSpecial,
+    specialReport: specialReport,
     billableSum: billableSum,
     utilizationRate: utilizationRate,
     normalizeHeader: normalizeHeader,
