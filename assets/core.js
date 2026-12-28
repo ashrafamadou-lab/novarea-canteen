@@ -186,6 +186,37 @@
     });
   }
 
+  /**
+   * Statement rows of a catch-up service are joined to the rows of the service it replaces:
+   * one row per event, price and provider, dated from the first day, with every day in days.
+   * rows: {date, service (label), provider, price, served, special}.
+   */
+  function mergeCatchupRows(rows, services) {
+    var specials = (services || []).filter(function (s) { return s.onlyDate; });
+    var parentLabel = {}, hasChild = {};
+    specials.forEach(function (s) {
+      var par = s.excludesServiceId && specials.filter(function (x) { return x.id === s.excludesServiceId; })[0];
+      if (par) { parentLabel[s.label] = par.label; hasChild[par.label] = true; }
+    });
+    var out = [], index = {};
+    (rows || []).forEach(function (r) {
+      var joined = r.special && (parentLabel[r.service] || (hasChild[r.service] ? r.service : null));
+      if (!joined) { out.push(r); return; }
+      var label = joined;
+      var key = [label, r.provider || '', r.price].join('|');
+      var m = index[key];
+      if (!m) {
+        m = index[key] = { date: r.date, service: label, provider: r.provider, price: r.price, special: r.special, served: 0, days: [] };
+        out.push(m);
+      }
+      m.served += Number(r.served) || 0;
+      if (r.date < m.date) m.date = r.date;
+      if (m.days.indexOf(r.date) < 0) m.days.push(r.date);
+      m.days.sort();
+    });
+    return out;
+  }
+
   /** Totals of the Finance / provider statement. rows: {date, service, provider, price, served}. */
   function statementTotals(rows) {
     var total = { served: 0, amount: 0 }, providers = {}, lines = {};
@@ -197,6 +228,7 @@
       var key = [r.date, name, r.service, r.price].join('|');
       var l = lines[key] || (lines[key] = { date: r.date, service: r.service, provider: name, price: Number(r.price) || 0, served: 0, amount: 0 });
       l.served += served; l.amount += amount;
+      if (r.days && r.days.length > 1) l.days = r.days;
     });
     var sorted = function (o) { return Object.keys(o).sort().map(function (k) { return o[k]; }); };
     return { total: total, providers: sorted(providers), lines: sorted(lines) };
@@ -618,6 +650,7 @@
     isSpecialService: isSpecialService,
     splitSpecial: splitSpecial,
     specialReport: specialReport,
+    mergeCatchupRows: mergeCatchupRows,
     billableSum: billableSum,
     utilizationRate: utilizationRate,
     normalizeHeader: normalizeHeader,

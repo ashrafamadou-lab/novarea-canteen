@@ -1589,6 +1589,7 @@ async function printMonthly(){
    The server adds them up and limits a provider to its own meals.
    =================================================================== */
 let STATEMENT_MONTH=null, statementRequest=0, STATEMENT=null;
+const lineDates=l=>l.days&&l.days.length>1?l.days.map(frDate).join(' + '):frDate(l.date);
 async function loadStatement(month){
   if(CLOUD){
     const {data,error}=await SB.rpc('viewer_report',{p_month:month});
@@ -1628,6 +1629,7 @@ async function refreshStatement(){
     box.innerHTML='<div class="card"><p style="margin:0;">This account is not linked to a provider yet. Ask HR.</p></div>';
     translateDOM(box); return;
   }
+  data.rows=CC.mergeCatchupRows(data.rows,state.services);   // a catch-up day joins its original event
   const s=CC.statementTotals(data.rows);
   // usual and special meals each get their own lines and subtotal
   const usual=CC.statementTotals(data.rows.filter(r=>!r.special)), special=CC.statementTotals(data.rows.filter(r=>r.special));
@@ -1644,11 +1646,11 @@ async function refreshStatement(){
    ${s.providers.length>1?`<div class="card"><h3>By provider</h3><div class="tablewrap"><table><thead><tr><th>Provider</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
      <tbody>${s.providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name||trl('Provider not set'))}</b></td><td style="${num}">${p.served}</td><td style="${num}"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
    ${(()=>{ const lineTable=(t)=>`<div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
-     <tbody>${t.lines.map(l=>`<tr><td>${frDate(l.date)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
+     <tbody>${t.lines.map(l=>`<tr><td>${lineDates(l)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
      <tr><td><b>${special.lines.length?'Usual meals total':'Month total'}</b></td><td style="${num}"><b>${t.total.served}</b></td><td style="${num}"><b>${t.total.amount.toLocaleString('fr-FR')}</b></td></tr></tbody></table></div>`;
      return `<div class="card"><h3>${special.lines.length?'Usual meals':'By day'}</h3>${usual.lines.length?lineTable(usual):'<p class="muted small" style="margin:0;">No meals served in this month.</p>'}</div>`+
        (special.lines.length?`<div class="card"><h3>Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
-         <tbody>${special.lines.map(l=>`<tr><td>${frDate(l.date)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
+         <tbody>${special.lines.map(l=>`<tr><td>${lineDates(l)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
          <tr><td><b>Special meals total</b></td><td style="${num}"><b>${special.total.served}</b></td><td style="${num}"><b>${special.total.amount.toLocaleString('fr-FR')}</b></td></tr></tbody></table></div></div>`:''); })()}
    <div class="row" style="justify-content:center;margin-top:6px;"><button onclick="printStatement()" ${s.lines.length?'':'disabled'}>⬇ Download PDF</button><button class="secondary" onclick="exportStatement()" ${s.lines.length?'':'disabled'}>⬇ Download Excel</button></div>`;
   translateDOM(box);
@@ -1658,7 +1660,7 @@ async function exportStatement(){
   if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
   const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet(trl('Amounts due'));
   ws.columns=[trl('Date'),trl('Service'),trl('Provider'),trl('Unit Price'),trl('Meals'),trl('Amount (FCFA)')].map((h,i)=>({header:h,width:[14,28,24,14,10,18][i]}));
-  const put=l=>ws.addRow([frDate(l.date),l.service,l.provider||trl('Provider not set'),l.price,l.served,l.amount]);
+  const put=l=>ws.addRow([lineDates(l),l.service,l.provider||trl('Provider not set'),l.price,l.served,l.amount]);
   if(s.special.lines.length){
     s.usual.lines.forEach(put);
     ws.addRow([trl('Usual meals total'),'','','',s.usual.total.served,s.usual.total.amount]).font={bold:true};
@@ -2001,7 +2003,7 @@ function printFinanceJournal(){
   printDocument(`NTB_Cantine_journal_${FJ.from}_${FJ.to}`,trl('Meal log'),periodText()+(FJ.provider?' — '+FJ.provider:''),body);
 }
 const statementLines=(t,totalLabel)=>docTable(['Date','Service','Provider','Unit Price','Meals','Amount (FCFA)'],
-  t.lines.map(l=>[frDate(l.date),l.service,l.provider||'',l.price.toLocaleString('fr-FR'),l.served,l.amount.toLocaleString('fr-FR')]).concat([[trl(totalLabel),'','','',t.total.served,t.total.amount.toLocaleString('fr-FR')]]),[3,4,5]);
+  t.lines.map(l=>[lineDates(l),l.service,l.provider||'',l.price.toLocaleString('fr-FR'),l.served,l.amount.toLocaleString('fr-FR')]).concat([[trl(totalLabel),'','','',t.total.served,t.total.amount.toLocaleString('fr-FR')]]),[3,4,5]);
 function printStatement(){
   const s=STATEMENT; if(!s||!s.lines.length) return;
   const body=`<p style="margin:0 0 8px;font-size:1.15em;">${esc(trl('Total amount due'))} : <b>${fmtMoney(s.total.amount)}</b> (${s.total.served} ${esc(trl('Meals').toLowerCase())})</p>`+

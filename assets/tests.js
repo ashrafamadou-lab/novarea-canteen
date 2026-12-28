@@ -255,6 +255,19 @@
     eq('Catch-up: one line per day', rep2[0].parts.map(function (x) { return x.date + '=' + x.served; }).join(), '2026-12-23=2,2026-12-24=2');
     eq('Catch-up: both dates listed', rep2[0].dates.join(), '2026-12-23,2026-12-24');
 
+    // statement: the catch-up day joins the original event
+    var srows = [
+      { date: '2026-12-22', service: 'Lunch', provider: 'Lolita', price: 300, served: 5, special: false },
+      { date: '2026-12-23', service: 'Night', provider: 'Lolita', price: 300, served: 2, special: true },
+      { date: '2026-12-24', service: 'Catch-up', provider: 'Lolita', price: 300, served: 1, special: true },
+      { date: '2026-12-24', service: 'Xmas', provider: 'Sena', price: 700, served: 1, special: true }
+    ];
+    var xsvc = svc2.concat([{ id: 'xm', label: 'Xmas', onlyDate: '2026-12-24' }]);
+    var mrows = C.mergeCatchupRows(srows, xsvc), mst = C.statementTotals(mrows.filter(function (r) { return r.special; }));
+    eq('Statement: catch-up joined to its event', mst.lines.map(function (l) { return l.service + ':' + l.served + ':' + (l.days ? l.days.join('+') : l.date); }).join(), 'Night:3:2026-12-23+2026-12-24,Xmas:1:2026-12-24');
+    eq('Statement: total unchanged by the join', C.statementTotals(mrows).total.amount, C.statementTotals(srows).total.amount);
+    eq('Statement: usual rows untouched', mrows.filter(function (r) { return !r.special; }).length, 1);
+
     // ---- QR token shape ----
     var tok = C.genQrToken();
     ok('QR token has NTB-CAN prefix & 5 groups', /^NTB-CAN-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(tok));
