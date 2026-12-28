@@ -1929,7 +1929,8 @@ async function refreshFinanceJournal(){
     box.innerHTML=`<div class="card"><p style="color:var(--warn);font-weight:700;margin:0;">${tooLong?'Choose a period of three months at most.':'Report unavailable — check the connection.'}</p></div>`;
     translateDOM(box); return;
   }
-  FJ_ROWS=rows;
+  const same=CC.catchupLabels(state.services);   // a catch-up day is listed under its original event
+  FJ_ROWS=rows.map(r=>same[r.service]?{...r,service:same[r.service]}:r);
   const names=[...new Set(rows.map(r=>r.provider).filter(Boolean))].sort();
   if(FJ.provider&&!names.includes(FJ.provider)) FJ.provider='';
   $('#fj-prov').innerHTML=`<option value="">${esc(trl('All providers'))}</option>`+names.map(n=>`<option value="${esc(n)}" ${n===FJ.provider?'selected':''}>${esc(n)}</option>`).join('');

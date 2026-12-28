@@ -268,6 +268,8 @@
     eq('Statement: total unchanged by the join', C.statementTotals(mrows).total.amount, C.statementTotals(srows).total.amount);
     eq('Statement: usual rows untouched', mrows.filter(function (r) { return !r.special; }).length, 1);
 
+    eq('Journal: catch-up listed under its event', JSON.stringify(C.catchupLabels(svc2)), '{"Catch-up":"Night"}');
+
     // ---- QR token shape ----
     var tok = C.genQrToken();
     ok('QR token has NTB-CAN prefix & 5 groups', /^NTB-CAN-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(tok));

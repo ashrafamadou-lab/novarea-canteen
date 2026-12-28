@@ -186,6 +186,16 @@
     });
   }
 
+  /** label of a catch-up service -> label of the service it replaces (to report them under one name). */
+  function catchupLabels(services) {
+    var specials = (services || []).filter(function (s) { return s.onlyDate; }), map = {};
+    specials.forEach(function (s) {
+      var par = s.excludesServiceId && specials.filter(function (x) { return x.id === s.excludesServiceId; })[0];
+      if (par) map[s.label] = par.label;
+    });
+    return map;
+  }
+
   /**
    * Statement rows of a catch-up service are joined to the rows of the service it replaces:
    * one row per event, price and provider, dated from the first day, with every day in days.
@@ -651,6 +661,7 @@
     splitSpecial: splitSpecial,
     specialReport: specialReport,
     mergeCatchupRows: mergeCatchupRows,
+    catchupLabels: catchupLabels,
     billableSum: billableSum,
     utilizationRate: utilizationRate,
     normalizeHeader: normalizeHeader,
