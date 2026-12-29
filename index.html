@@ -539,7 +539,7 @@ const I18N = { fr: {
   'Excel library still loading…':'Bibliothèque Excel en cours de chargement…',
   'Canteen':'Cantine','Generated on':'Établi le','Signature':'Signature',
   'Meal log':'Journal des repas','Loading…':'Chargement…','Meals served by badge':'Repas servis (badges)','Coupons accepted':'Coupons acceptés',
-  'No meals served on this date.':'Aucun repas servi à cette date.','Manual':'Saisie manuelle',
+  'No meals served on this date.':'Aucun repas servi à cette date.','All meals':'Tous les repas','shown':'affichés','Search':'Recherche','No meal matches this search.':'Aucun repas ne correspond à cette recherche.','Manual':'Saisie manuelle',
   'No connection — only the meals known to this device are shown.':'Pas de connexion — seuls les repas connus de cet appareil sont affichés.',
   'Cancel test meals':'Annuler des repas de test','Select all':'Tout sélectionner','Reason for cancellation':'Motif de l’annulation',
   'Cancelled meals stay in the history and are no longer billed. The person can be served again.':'Les repas annulés restent dans l’historique et ne sont plus facturés. La personne peut être servie de nouveau.',
@@ -1265,7 +1265,34 @@ function renderJournal(){
    <div id="jl-body" style="margin-top:14px;"><p class="muted small">Loading…</p></div>`;
   refreshJournal();
 }
-function setLogDay(v){ LOG_DAY=(v&&v<todayISO())?v:null; renderJournal(); translateDOM($('#s-journal')); }
+function setLogDay(v){ LOG_DAY=(v&&v<todayISO())?v:null; LOG_SVC=''; renderJournal(); translateDOM($('#s-journal')); }
+// search + meal filter of the log: kept between refreshes, applied on the day already read
+let LOG_Q='', LOG_SVC='', LOG_ALL=[], LOG_SPLIT=false;
+const logNorm=s=>(s||'').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+function setLogFilter(){
+  LOG_Q=($('#jl-q')?.value||'').trim(); LOG_SVC=$('#jl-svc')?.value||'';
+  renderLogList(); translateDOM($('#jl-list'));
+}
+function renderLogList(){
+  const box=$('#jl-list'); if(!box) return;
+  const tokens=LOG_Q.split(/\s+/).map(logNorm).filter(Boolean);
+  const list=LOG_ALL.filter(m=>{
+    if(LOG_SVC&&evId(m.mealServiceId)!==LOG_SVC) return false;
+    if(!tokens.length) return true;
+    const e=empById(m.employeeId)||{};
+    const hay=logNorm([e.fullName,m.employeeId,e.department,evLabel(m.mealServiceId)].join(' '));
+    return tokens.every(t=>hay.includes(t));
+  });
+  LOG_ROWS={day:LOG_ROWS.day,list,svc:LOG_SVC,q:LOG_Q};
+  const info=$('#jl-count');
+  if(info) info.textContent=(LOG_SVC||tokens.length)?`${list.length} / ${LOG_ALL.length} ${trl('shown')}`:'';
+  box.innerHTML=`<div class="card">${list.length?`<div class="tablewrap"><table>
+     <thead><tr><th>Time</th><th>Employee</th></tr></thead>
+     <tbody>${list.map(m=>{const e=empById(m.employeeId);return `<tr>
+       <td style="white-space:nowrap;vertical-align:top;">${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</td>
+       <td style="overflow-wrap:anywhere;"><b>${esc(e?.fullName||'')}</b><div class="small muted">${esc(m.employeeId)}${e?.department?' · '+esc(e.department):''}</div>${LOG_SPLIT?`<div class="small">${esc(evLabel(m.mealServiceId))}</div>`:''}${m.scanMethod==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}</td></tr>`;}).join('')}</tbody>
+   </table></div>`:`<p class="muted small" style="margin:0;">${LOG_ALL.length?'No meal matches this search.':'No meals served on this date.'}</p>`}</div>`;
+}
 async function refreshJournal(){
   const day=LOG_DAY||todayISO(), mine=++logRequest;
   const local=()=>getMeals().filter(m=>m.mealDate===day);
@@ -1285,8 +1312,10 @@ async function refreshJournal(){
   const cancelled=meals.filter(m=>m.status==='CANCELLED').length;
   const perService=[...new Set(served.map(m=>evId(m.mealServiceId)))];
   const split=perService.length>1||state.services.some(s=>s.onlyDate===day);
-  LOG_ROWS={day,list:served};
+  LOG_ROWS={day,list:served}; LOG_ALL=served; LOG_SPLIT=split;
+  if(LOG_SVC&&!perService.includes(LOG_SVC)) LOG_SVC='';
   const waiting=meals.filter(m=>m.status==='PENDING');
+  const typing=document.activeElement&&document.activeElement.id==='jl-q', caret=typing?document.activeElement.selectionStart:0;
   box.innerHTML=`
    ${served.length?'<div class="row" style="justify-content:center;margin-bottom:12px;"><button onclick="printJournal()">⬇ Download PDF</button></div>':''}
    ${waiting.length?`<div class="card" style="border-left:4px solid #e0a800;"><p style="margin:0 0 6px;font-weight:700;"><span>Awaiting HR confirmation</span> (${waiting.length})</p>${waiting.map(m=>`<div class="small" style="overflow-wrap:anywhere;">${esc(empById(m.employeeId)?.fullName||'')} — ${esc(m.employeeId)}</div>`).join('')}</div>`:''}
@@ -1297,13 +1326,14 @@ async function refreshJournal(){
      ${kpi(served.filter(m=>m.scanMethod==='MANUAL_ID').length,'Manual entries')}
      ${kpi(coupons==null?'—':coupons,'Coupons accepted')}
    </div>${cancelled?`<p class="small muted" style="margin:10px 0 0;">${cancelled} cancelled meal(s) not counted.</p>`:''}</div>
-   <div class="card">${served.length?`<div class="tablewrap"><table>
-     <thead><tr><th>Time</th><th>Employee</th></tr></thead>
-     <tbody>${served.map(m=>{const e=empById(m.employeeId);return `<tr>
-       <td style="white-space:nowrap;vertical-align:top;">${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</td>
-       <td style="overflow-wrap:anywhere;"><b>${esc(e?.fullName||'')}</b><div class="small muted">${esc(m.employeeId)}${e?.department?' · '+esc(e.department):''}</div>${split?`<div class="small">${esc(evLabel(m.mealServiceId))}</div>`:''}${m.scanMethod==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}</td></tr>`;}).join('')}</tbody>
-   </table></div>`:'<p class="muted small" style="margin:0;">No meals served on this date.</p>'}</div>`;
+   ${served.length?`<div class="card"><div class="row">
+     <input id="jl-q" type="search" placeholder="Search name / ID / department" value="${esc(LOG_Q)}" oninput="setLogFilter()" autocomplete="off" class="grow" style="min-width:0;">
+     ${perService.length>1?`<select id="jl-svc" onchange="setLogFilter()" style="width:auto;max-width:100%;"><option value="">All meals</option>${perService.map(id=>`<option value="${esc(id)}" ${id===LOG_SVC?'selected':''}>${esc(svcLabel(id))}</option>`).join('')}</select>`:''}
+   </div><p id="jl-count" class="small muted" style="margin:8px 0 0;"></p></div>`:''}
+   <div id="jl-list"></div>`;
+  renderLogList();
   translateDOM(box);
+  if(typing){ const q=$('#jl-q'); if(q){ q.focus(); try{q.setSelectionRange(caret,caret);}catch(e){} } }
 }
 
 /* ===================================================================
@@ -2091,10 +2121,11 @@ function printStatement(){
 /* the canteen's daily log: same content as the screen, so no prices */
 let LOG_ROWS={day:null,list:[]};
 function printJournal(){
-  const {day,list}=LOG_ROWS; if(!list.length) return;
+  const {day,list,svc,q}=LOG_ROWS; if(!list.length) return;
+  const filt=[svc?`${trl('Service')} : ${svcLabel(svc)}`:'',q?`${trl('Search')} : ${q}`:''].filter(Boolean).join(' · ');
   const rows=list.slice().reverse().map(m=>{const e=empById(m.employeeId)||{};
     return [new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),m.employeeId,e.fullName||'',e.department||'',evLabel(m.mealServiceId),m.scanMethod==='MANUAL_ID'?trl('Manual'):'QR'];});
-  const body=`<p style="margin:0 0 8px;">${esc(trl('Meals served by badge'))} : <b>${rows.length}</b></p>`+docTable(['Time','Employee ID','Name','Department','Service','Method'],rows,[]);
+  const body=`<p style="margin:0 0 8px;">${esc(trl('Meals served by badge'))} : <b>${rows.length}</b>${filt?` <span style="color:#555;">(${esc(filt)})</span>`:''}</p>`+docTable(['Time','Employee ID','Name','Department','Service','Method'],rows,[]);
   printDocument(`NTB_Cantine_journal_${day}`,trl('Meal log'),frDate(day),body);
 }
 
