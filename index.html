@@ -247,16 +247,17 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
 .brand{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:4px 8px 14px;}
 .brand img{height:1.875rem;width:auto;max-width:100%;}
 .brand-sub{color:var(--green-dark);font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.82;}
-.nav{display:flex;flex-direction:column;gap:3px;overflow-y:auto;flex:1;min-height:0;margin:0 -4px;padding:0 4px 10px;scrollbar-width:thin;}
-.nav a{display:flex;align-items:center;gap:11px;padding:9px 13px;border-radius:13px;color:#4c5d53;text-decoration:none;font-weight:600;font-size:.92rem;line-height:1.45;cursor:pointer;}
+.nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex:1;min-height:0;margin:0 -4px;padding:0 4px 4px;scrollbar-width:thin;}
+/* the 15 lines and 3 headings share the height of the screen, so the list scrolls only when it is really too low */
+.nav a{flex:none;min-height:clamp(28px,calc((100dvh - 19.2rem)/15),40px);display:flex;align-items:center;gap:11px;padding:3px 13px;border-radius:13px;color:#4c5d53;text-decoration:none;font-weight:600;font-size:.92rem;line-height:1.45;cursor:pointer;}
 .nav a:hover{background:#f1f5f2;color:var(--ink);}
 .nav a.active{background:#073d23;color:#fff;box-shadow:0 5px 14px rgba(7,61,35,.26);}
 .nav a .ic{width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .nav a .ic svg{width:18px;height:18px;display:block;stroke-width:1.6;}
 .nav a.active .ic{color:#c3d82e;}
-/* low screens: tighter lines, so the whole list stays in view */
-@media(min-width:901px) and (max-height:850px){.nav a{padding-top:7px;padding-bottom:7px;} .nav{gap:1px;} .sidebar .brand{padding-bottom:8px;}}
-@media(min-width:901px) and (max-height:740px){.nav a{padding-top:4px;padding-bottom:4px;} .nav{gap:0;padding-bottom:2px;}}
+.nav-h{flex:none;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);line-height:1.2;padding:10px 13px 4px;overflow-wrap:anywhere;}
+@media(max-height:850px){.nav{gap:1px;} .nav-h{padding-top:7px;padding-bottom:2px;} .sidebar .brand{padding-bottom:8px;}}
+@media(max-height:740px){.nav{gap:0;} .nav-h{padding-top:4px;padding-bottom:1px;}}
 .sb-foot{border-top:1px solid #e3e9e5;padding-top:12px;display:flex;flex-direction:column;gap:10px;}
 .userchip{display:flex;align-items:center;gap:10px;font-size:.85rem;padding:0 4px;} .userchip>div{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35;}
 .userchip .av{width:36px;height:36px;flex:none;border-radius:50%;background:#0b6b38;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;}
@@ -277,9 +278,9 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
   .sidebar .brand{padding:2px 8px 12px;} .sidebar .brand>.brand-logo,.sidebar .brand>.brand-sub{display:none;}
   .brand-app{display:flex;align-items:center;gap:12px;font-size:1.2rem;font-weight:700;line-height:1.25;color:var(--ink);} .brand-app>span{min-width:0;overflow-wrap:anywhere;}
   .sidebar .brand-app img{width:38px;height:38px;flex:none;padding:4px;border-radius:10px;background:#fff;border:1px solid #dfe6e1;}
-  .nav{overscroll-behavior:contain;padding-bottom:6px;}
+  .nav{overscroll-behavior:contain;gap:1px;} .nav-h{padding:8px 16px 3px;}
   /* lines share the height available: comfortable for the finger, and the list scrolls only on short screens */
-  .nav a{flex:none;min-height:clamp(42px,calc((100dvh - 12.5rem)/15),49px);padding:4px 16px;gap:17px;border-radius:16px;font-size:1.06rem;font-weight:500;color:#17251c;} .nav a.active{font-weight:600;}
+  .nav a{min-height:clamp(40px,calc((100dvh - 15.4rem)/15),49px);padding:4px 16px;gap:17px;border-radius:16px;font-size:1.06rem;font-weight:500;color:#17251c;} .nav a.active{font-weight:600;}
   .nav a .ic{color:#55655b;} .nav a .ic svg{width:20px;height:20px;}
   .sb-out{width:42px;height:42px;border-radius:14px;}
   body.nav-open .sidebar{transform:none;visibility:visible;}
@@ -1120,10 +1121,14 @@ const NAV_ICONS={
   tests:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'
 };
 function navSvg(id){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICONS[id]||''}</svg>`; }
-const NAV_ORDER=['dashboard','scanner','journal','special','coupons','monthly','payments','statement','employees','badges','imports','reports','settings','users','audit','tests'];
+const NAV_GROUPS=[['',['dashboard']],['Service',['scanner','journal','special','coupons']],
+  ['Management',['monthly','payments','statement','employees','badges','imports','reports']],['Administration',['settings','users','audit','tests']]];
 function buildNav(){
-  $('#nav').innerHTML = NAV_ORDER.map(id=>NAV.find(n=>n.id===id)).filter(n=>n&&can(SESSION.role,n.id))
-    .map(n=>`<a href="#" data-sec="${n.id}" onclick="showSection('${n.id}');return false;"><span class="ic">${navSvg(n.id)}</span> ${n.label}</a>`).join('');
+  const link=n=>`<a href="#" data-sec="${n.id}" onclick="showSection('${n.id}');return false;"><span class="ic">${navSvg(n.id)}</span> ${n.label}</a>`;
+  $('#nav').innerHTML = NAV_GROUPS.map(([title,ids])=>{
+    const items=ids.map(id=>NAV.find(n=>n.id===id)).filter(n=>n&&can(SESSION.role,n.id));
+    return items.length?(title?`<div class="nav-h">${title}</div>`:'')+items.map(link).join(''):'';
+  }).join('');
 }
 
 /* ===================================================================
