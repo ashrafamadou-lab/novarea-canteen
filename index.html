@@ -66,9 +66,9 @@ body{
   color:var(--ink); min-height:100vh; min-height:100dvh; position:relative; overflow-x:hidden;
   background:linear-gradient(135deg,#eef4ee 0%,#e6f0ea 45%,#e3eee7 100%); background-color:#eaf2ec;
 }
-body::before,body::after{content:"";position:fixed;z-index:-2;border-radius:50%;filter:blur(70px);opacity:.5;}
+body::before,body::after{content:"";position:fixed;z-index:-2;border-radius:50%;filter:blur(70px);opacity:.3;}
 body::before{width:clamp(520px,30vw,900px);height:clamp(520px,30vw,900px);top:-140px;right:-120px;background:radial-gradient(circle,#8bc53f,#2f8f3e 70%);}
-body::after{width:clamp(460px,27vw,800px);height:clamp(460px,27vw,800px);bottom:-160px;left:-140px;background:radial-gradient(circle,#2f8f3e,#1f6b2b 70%);opacity:.35;}
+body::after{width:clamp(460px,27vw,800px);height:clamp(460px,27vw,800px);bottom:-160px;left:-140px;background:radial-gradient(circle,#2f8f3e,#1f6b2b 70%);opacity:.18;}
 .glass{background:var(--glass);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
 .card{background:var(--glass);backdrop-filter:blur(16px) saturate(155%);-webkit-backdrop-filter:blur(16px) saturate(155%);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:18px;margin-bottom:16px;}
 .card.solid{background:var(--glass-strong);}
@@ -111,15 +111,19 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 .kpi{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:12px;background:var(--dash-bg);border:1px solid var(--dash-line);}
 .kpi .kt{display:flex;flex-direction:column;gap:2px;min-width:0;}
 .kpi .kic{width:34px;height:34px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--green-bg);color:var(--green-dark);} .kpi .kic svg{width:18px;height:18px;}
-.kpi.warn .kic{background:var(--warn-bg);color:var(--warn);} .kpi.warn .v{color:var(--warn);}
-.kpi.no .kic{background:var(--danger-bg);color:var(--danger);} .kpi.no .v{color:var(--danger);}
-.kpi .v{font-size:1.3rem;font-weight:800;color:var(--green-dark);line-height:1.1;word-break:break-word;}
+.kpi.kpi.warn .kic{background:var(--warn-bg);color:var(--warn);} .kpi.warn .v{color:var(--warn);}
+.kpi.kpi.no .kic{background:var(--danger-bg);color:var(--danger);} .kpi.no .v{color:var(--danger);}
+.kpi .v{font-size:1.3rem;font-weight:800;color:var(--ink);line-height:1.1;word-break:break-word;}
 .kpi .l{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere;}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:10px;}
 @media(max-width:520px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;} .kpi{flex-direction:column;align-items:flex-start;gap:6px;padding:10px;} .kpi .v{font-size:1.15rem;}}
 /* ---------- Shared look: white cards with discreet borders over the green gradient ---------- */
-:root{--dash-bg:#f1f6f2;--dash-card:#fff;--dash-line:#e1e7e2;--dash-shadow:0 1px 2px rgba(20,40,28,.06),0 2px 6px rgba(20,40,28,.04);}
-:root[data-theme="dark"]{--dash-bg:#1b2c21;--dash-card:#15231a;--dash-line:rgba(255,255,255,.1);--dash-shadow:0 1px 3px rgba(0,0,0,.45);}
+:root{ /* one colour per meaning: green = meals and actions, blue = money, violet = people, pink = special meals, slate = the rest */
+  --money:#2a6fd6;--money-ink:#1f57ad;--money-bg:#e8f0fc; --people:#7c5cc4;--people-ink:#6545ad;--people-bg:#f0ebfa; --special:#c2498a;--special-ink:#a83574;--special-bg:#fbe9f2; --slate:#5b6b7f;--slate-bg:#edf1f5;
+  --dash-bg:#f5f7f9;--dash-card:#fff;--dash-line:#e2e7ec;--dash-shadow:0 1px 2px rgba(20,40,28,.06),0 2px 6px rgba(20,40,28,.04);}
+:root[data-theme="dark"]{
+  --money:#4a8fe8;--money-ink:#8dbcf7;--money-bg:#182a44; --people:#8f7fe0;--people-ink:#bcb0f3;--people-bg:#272345; --special:#dd6493;--special-ink:#f2a1c0;--special-bg:#3b1c2b; --slate:#a5b3c2;--slate-bg:#25313a;
+  --dash-bg:#1d2a26;--dash-card:#15211c;--dash-line:rgba(255,255,255,.1);--dash-shadow:0 1px 3px rgba(0,0,0,.45);}
 input[type=checkbox],input[type=radio]{accent-color:var(--green);}
 .section .card{background:var(--dash-card);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--dash-line);border-radius:14px;box-shadow:var(--dash-shadow);padding:16px;margin-bottom:12px;min-width:0;}
 #app h2{margin:0;font-size:1.5rem;font-weight:800;color:var(--ink);}
@@ -143,7 +147,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--green);}
 .dx-kh{display:flex;align-items:center;gap:10px;}
 .dx-kic{width:36px;height:36px;border-radius:50%;background:var(--green-bg);color:var(--green-dark);display:inline-flex;align-items:center;justify-content:center;flex:none;} .dx-kic svg{width:19px;height:19px;}
 .dx-kl{font-weight:700;color:var(--ink);min-width:0;overflow-wrap:anywhere;}
-.dx-kv{font-size:2rem;font-weight:800;color:var(--green-dark);line-height:1.15;margin-top:8px;overflow-wrap:anywhere;} .dx-mv{font-size:1.6rem;}
+.dx-kv{font-size:2rem;font-weight:800;color:var(--ink);line-height:1.15;margin-top:8px;overflow-wrap:anywhere;} .dx-mv{font-size:1.6rem;}
 .dx-ks{font-size:.85rem;color:var(--muted);margin-top:4px;overflow-wrap:anywhere;}
 .dx-prog{height:10px;border-radius:6px;background:var(--dash-line);margin-top:12px;overflow:hidden;} .dx-prog i{display:block;height:100%;background:var(--green);border-radius:6px;}
 .dx-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:12px;margin-bottom:12px;}
@@ -170,7 +174,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--green);}
 @media(max-width:640px){.dx-hd{display:none;} .dx-sub.dp{display:block;}}
 .dx-fin{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;background:var(--dash-bg);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
 .dx-fin>div{min-width:0;display:flex;flex-direction:column;} .dx-per{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere;}
-.dx-fin strong{font-size:1.15rem;color:var(--green-dark);white-space:nowrap;}
+.dx-fin strong{font-size:1.15rem;color:var(--money-ink);white-space:nowrap;}
 .dx-sep{margin:14px 0 0;font-size:.9rem;color:var(--ink);}
 .nav-h{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 12px 4px;}
 /* page header: same block on every screen */
@@ -180,13 +184,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--green);}
 .pg-r{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:100%;}
 @media(max-width:520px){.pg-ic{display:none;}}
 /* amount block: the one figure to read first */
-.section .card.hero{background:linear-gradient(135deg,#1a5c25,#2a7d38);border-color:transparent;color:#fff;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;}
-.hero::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:rgba(139,197,63,.28);}
+.section .card.hero{background:linear-gradient(135deg,#1c3f78,#2a66bd);border-color:transparent;color:#fff;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;}
+.hero::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:rgba(139,197,63,.38);}
+.section .card.hero.t-special{background:linear-gradient(135deg,#7d2356,#b8427f);}
 .hero>*{position:relative;z-index:1;} .hero .muted{color:rgba(255,255,255,.88);}
 .hero-l{font-size:.9rem;font-weight:600;overflow-wrap:anywhere;} .hero-v{font-size:2rem;font-weight:800;line-height:1.15;margin:4px 0;overflow-wrap:anywhere;} .hero p{margin:4px 0 0;}
 .flag{display:inline-block;margin-top:8px;padding:6px 10px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:.85rem;font-weight:700;} .hero .flag{background:#fff4e0;color:#7a4f0c;}
 .hero-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px;margin-bottom:12px;}
-.amt{background:var(--green-bg);border-radius:12px;padding:12px 14px;margin-top:12px;} .amt b{display:block;font-size:1.6rem;font-weight:800;color:var(--green-dark);line-height:1.2;overflow-wrap:anywhere;}
+.amt{background:var(--money-bg);border-radius:12px;padding:12px 14px;margin-top:12px;} .amt b{display:block;font-size:1.6rem;font-weight:800;color:var(--money-ink);line-height:1.2;overflow-wrap:anywhere;}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:start;margin:0 auto 12px;}
 .split.scan{grid-template-columns:minmax(0,32.5rem) minmax(0,24rem);justify-content:center;}
 @media(max-width:1000px){.hero-row,.split,.split.scan{grid-template-columns:minmax(0,1fr);} .split.scan{justify-items:stretch;}}
@@ -196,15 +201,21 @@ input[type=checkbox],input[type=radio]{accent-color:var(--green);}
 .nw{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
 @media(max-width:700px){#s-scanner .pg-t{display:none;} #s-scanner .pg-head{margin-bottom:10px;}}
 .mini{display:block;height:6px;border-radius:4px;background:var(--dash-line);margin-top:6px;overflow:hidden;max-width:14rem;} .mini i{display:block;height:100%;background:var(--green);border-radius:4px;}
+.t-money .kic,.dx-kic.t-money{background:var(--money-bg);color:var(--money-ink);} .pg-ic.t-money{background:var(--money);} .t-money .dx-prog i,.dx-prog.t-money i,.mini.t-money i,.t-money .dx-ht i{background:var(--money);}
+.t-people .kic,.dx-kic.t-people{background:var(--people-bg);color:var(--people-ink);} .pg-ic.t-people{background:var(--people);} .t-people .dx-prog i,.dx-prog.t-people i,.mini.t-people i,.t-people .dx-ht i{background:var(--people);}
+.t-special .kic,.dx-kic.t-special{background:var(--special-bg);color:var(--special-ink);} .pg-ic.t-special{background:var(--special);} .t-special .dx-prog i,.dx-prog.t-special i,.mini.t-special i,.t-special .dx-ht i{background:var(--special);}
+.t-slate .kic,.dx-kic.t-slate{background:var(--slate-bg);color:var(--slate);} .pg-ic.t-slate{background:#4b5b70;} .mini.t-slate i{background:var(--slate);}
+.badge.info{background:var(--people-bg);color:var(--people-ink);}
+.dx-bw i.lo{opacity:.45;}
 /* people */
 .who{display:flex;align-items:center;gap:10px;min-width:0;} .who>span:last-child{min-width:0;overflow-wrap:anywhere;}
-.ava{width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:var(--green-bg);color:var(--green-dark);font-size:.75rem;font-weight:800;} .ava img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;}
+.ava{width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:var(--slate-bg);color:var(--slate);font-size:.75rem;font-weight:800;} .ava img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;}
 .feed{list-style:none;margin:0;padding:0;} .feed li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--dash-line);} .feed li:first-child{border-top:0;} .feed .who{flex:1;} .feed time{color:var(--muted);font-size:.85rem;white-space:nowrap;}
 /* tables: only on screen, the printed documents keep their own style */
 .section .tablewrap,.modal .tablewrap{border:1px solid var(--dash-line);}
 .section th,.modal th{background:var(--dash-bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--dash-line);z-index:1;}
 .section td,.modal td{border-bottom:1px solid var(--dash-line);} .section tbody tr:last-child td{border-bottom:0;}
-.section tbody tr:hover td{background:var(--dash-bg);} .section tr.tot td{background:var(--green-bg);}
+.section tbody tr:hover td{background:var(--dash-bg);} .section tr.tot td{background:var(--slate-bg);}
 .section table .badge{white-space:nowrap;}
 /* empty, loading */
 .empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:22px 12px;color:var(--muted);font-size:.92rem;} .empty svg{width:30px;height:30px;opacity:.65;}
@@ -217,7 +228,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--green);}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:12px;margin-bottom:12px;}
 #app button.act{display:flex;align-items:flex-start;gap:12px;text-align:left;background:var(--dash-card);color:var(--ink);border:1px solid var(--dash-line);border-radius:14px;box-shadow:var(--dash-shadow);padding:16px;} #app button.act:hover{border-color:var(--green);}
 .act>span:last-child{min-width:0;} .act b{display:block;} .act small{display:block;color:var(--muted);font-weight:500;font-size:.85rem;margin-top:2px;}
-.hi{display:flex;align-items:center;gap:8px;} .hi svg{width:19px;height:19px;flex:none;color:var(--green-dark);}
+.hi{display:flex;align-items:center;gap:8px;} .hi svg{width:19px;height:19px;flex:none;color:var(--slate);}
 details.card>summary{list-style:none;position:relative;padding-right:28px;} details.card>summary::-webkit-details-marker{display:none;} details.card>summary::after{content:"";position:absolute;right:6px;top:.35em;width:8px;height:8px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);transition:transform .15s;} details.card[open]>summary::after{transform:rotate(-135deg);}
 .section .scan-result.idle{background:var(--dash-bg);}
 .modal.glass,#login .box.glass{background:var(--dash-card);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--dash-line);}
@@ -323,6 +334,7 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
 .emp-photo img{width:100%;height:100%;object-fit:cover;}
 @media print{
   @page{ margin:8mm; }
+  :root,:root[data-theme]{ color-scheme:light !important; }   /* dark theme: no black margins on paper */
   html,body{ background:#fff !important; }
   body::before, body::after{ display:none !important; }
   body > *:not(#print-area){ display:none !important; }
@@ -518,7 +530,7 @@ const I18N = { fr: {
   'Utilization rate':"Taux d'utilisation",'Manual entries':'Saisies manuelles',
   'Billable today':"Facturable aujourd'hui",'Billable 7 days':'Facturable 7 jours',
   'Billable this month':'Facturable ce mois','Meals by department':'Repas par département',
-  'Meals by hour':'Repas par heure','Management':'Gestion','📷 Import photos':'📷 Importer des photos','📷 Upload photo':'📷 Choisir une photo','Appears on the printed badge.':'Apparaît sur le badge imprimé.','Upload the current':'Importez le classeur',
+  'Meals by hour':'Repas par heure','Management':'Gestion','Cancel reason':'Motif d’annulation','Badge status':'Statut du badge','Reference':'Référence','Type':'Type','📷 Import photos':'📷 Importer des photos','📷 Upload photo':'📷 Choisir une photo','Appears on the printed badge.':'Apparaît sur le badge imprimé.','Upload the current':'Importez le classeur',
   'workbook. The app auto-detects the employee sheet by its headers (Employee ID + Staff/ANPE/PSIE), previews the changes, then imports on your confirmation.':"actuel. L’application repère la feuille du personnel grâce à ses en-têtes (matricule + Staff/ANPE/PSIE), affiche un aperçu des changements, puis importe après votre confirmation.",'No eligible employee.':'Aucun employé éligible.','No meals yet.':"Aucun repas pour l'instant.",
   // employees
   'No employees. Import the staff Excel file.':'Aucun employé. Importez le fichier Excel du personnel.',
@@ -1198,7 +1210,7 @@ function drawScanSide(){
   try{
     const t=todayISO(), svc=activeService();
     const list=getMeals().filter(m=>m.mealDate===t&&m.mealServiceId===svc.id&&m.status==='VALID').sort((a,b)=>new Date(b.scannedAt)-new Date(a.scannedAt));
-    box.innerHTML=`<div class="card"><div class="dx-kh"><span class="dx-kic">${dxIcon('meals')}</span><span class="dx-kl">${esc(T('Served today','Servis aujourd’hui'))}</span></div>
+    box.innerHTML=`<div class="card"><div class="dx-kh">${kic('meals')}<span class="dx-kl">${esc(T('Served today','Servis aujourd’hui'))}</span></div>
       <div class="dx-kv">${dxNum(list.length)}</div><div class="dx-ks">${esc(svc.label)}</div>
       <h3 style="margin:16px 0 4px;">${esc(T('Latest passages','Derniers passages'))}</h3>
       ${list.length?`<ul class="feed">${list.slice(0,6).map(m=>{ const e=empById(m.employeeId)||{}; return `<li><span class="who">${avatar(m.employeeId,e)}<span><b>${esc(e.fullName||m.employeeId)}</b><span class="dx-sub">${esc(m.employeeId)}${e.department?' · '+esc(e.department):''}</span></span></span><time>${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></li>`; }).join('')}</ul>`:emptyBox(esc(T('Nobody served yet.','Personne n’a encore été servi.')),'meals')}</div>`;
@@ -1408,7 +1420,7 @@ function renderLogList(){
        <td style="white-space:nowrap;">${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</td>
        <td><div class="who">${avatar(m.employeeId,e)}<span><b>${esc(e?.fullName||'')}</b><span class="dx-sub">${esc(m.employeeId)}</span><span class="dx-sub dp">${esc(e?.department||'')}</span>${LOG_SPLIT?`<span class="dx-sub dp">${esc(evLabel(m.mealServiceId))}</span>`:''}</span></div></td>
        <td class="dx-hd dx-nm">${esc(e?.department||'—')}</td>${LOG_SPLIT?`<td class="dx-hd dx-nm">${esc(evLabel(m.mealServiceId))}</td>`:''}
-       <td>${m.scanMethod==='MANUAL_ID'?'<span class="badge warn">Manual</span>':'<span class="badge ok">QR</span>'}</td></tr>`;}).join('')}</tbody>
+       <td>${m.scanMethod==='MANUAL_ID'?'<span class="badge warn">Manual</span>':'<span class="badge neutral">QR</span>'}</td></tr>`;}).join('')}</tbody>
    </table></div>`:LOG_ALL.length?emptyBox('No meal matches this search.'):emptyBox('No meals served on this date.','meals')}</div>`;
   showAvatars(box);
 }
@@ -1581,7 +1593,7 @@ function drawFigures(){
    </div>
    ${t.served?`<div class="card"><h3>${esc(T('Meals per day','Repas par jour'))}</h3>${dayCols(report.days.map(d=>({date:d.date,n:d.served})))}</div>`:''}
    ${providers.length?`<div class="card"><h3>By provider</h3><div class="tablewrap"><table><thead><tr><th>Provider</th><th style="text-align:right;">Meals</th><th style="text-align:right;">Amount (FCFA)</th></tr></thead>
-       <tbody>${providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name)}</b><div class="small muted">${rateText(p)}</div>${miniBar(p.amount,t.amount)}</td><td style="text-align:right;">${p.served}</td><td style="text-align:right;white-space:nowrap;"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
+       <tbody>${providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name)}</b><div class="small muted">${rateText(p)}</div>${miniBar(p.amount,t.amount,'money')}</td><td style="text-align:right;">${p.served}</td><td style="text-align:right;white-space:nowrap;"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
    <div class="card"><h3>By week</h3>${none?'<p class="muted small" style="margin:0;">No day selected.</p>':`<div class="tablewrap"><table>
      <thead><tr><th>Week</th><th style="text-align:right;">Meals</th><th style="text-align:right;">Amount (FCFA)</th></tr></thead>
      <tbody>${report.weeks.map(w=>`<tr><td><b>Week ${w.n}</b><div class="small muted">${shortDate(w.from)} – ${shortDate(w.to)}</div>${miniBar(w.served,Math.max(...report.weeks.map(x=>x.served)))}</td>
@@ -1620,58 +1632,130 @@ function qrPicture(text){
   const canvas=holder.querySelector('canvas');
   return canvas?canvas.toDataURL('image/png'):null;
 }
+/* ---------- PDF: same look as the screens (coloured icon, tiles, light tables), on Novarea letterhead ---------- */
+const docCss=page=>`<style>@page{${page}}
+  #print-area.doc,#print-area.doc *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  #print-area.doc{color:#1c2a20;font-family:"Segoe UI",-apple-system,Roboto,Arial,sans-serif;font-size:9.5pt;line-height:1.35;}
+  #print-area .d-lh{display:block;width:100%;height:auto;}
+  #print-area .d-head{display:flex;align-items:center;gap:4mm;margin:0 0 4mm;} #print-area .d-ic{width:11mm;height:11mm;flex:none;border-radius:3mm;color:#fff;display:flex;align-items:center;justify-content:center;} #print-area .d-ic svg{width:6mm;height:6mm;}
+  #print-area .d-head h2{margin:0;font-size:16pt;font-weight:800;color:#1c2a20;line-height:1.15;} #print-area .d-head p{margin:.6mm 0 0;color:#5b6b7f;font-size:10pt;font-weight:600;overflow-wrap:anywhere;}
+  #print-area .d-top{display:flex;gap:3mm;margin:0 0 4mm;align-items:stretch;break-inside:avoid;} #print-area .d-hero{flex:1.15;min-width:0;border-radius:3.5mm;padding:3.5mm 4.5mm;color:#fff;display:flex;flex-direction:column;justify-content:center;}
+  #print-area .d-hero span{font-size:9pt;font-weight:600;} #print-area .d-hero b{font-size:18pt;line-height:1.2;font-weight:800;} #print-area .d-hero small{font-size:8pt;line-height:1.35;}
+  #print-area .d-kpis{flex:1.5;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2mm;} #print-area .d-kpis.wide{grid-template-columns:repeat(auto-fit,minmax(38mm,1fr));}
+  #print-area .d-kpi{border:.3mm solid #e2e7ec;border-left:1.1mm solid;border-radius:2.5mm;padding:1.8mm 3mm;background:#f8fafb;min-width:0;} #print-area .d-kpi b{display:block;font-size:12.5pt;font-weight:800;line-height:1.15;overflow-wrap:anywhere;} #print-area .d-kpi span{font-size:8pt;color:#5b6b7f;overflow-wrap:anywhere;}
+  #print-area.doc h3{margin:4mm 0 1.5mm;font-size:10.5pt;font-weight:700;color:#1c2a20;break-after:avoid;} #print-area .d-note{margin:0 0 3mm;color:#5b6b7f;font-size:8.5pt;} #print-area .d-flag{margin:0 0 3mm;padding:1.8mm 3mm;border-radius:2mm;background:#fff4e0;color:#7a4f0c;font-weight:700;font-size:8.5pt;}
+  #print-area.doc table.d-t{width:100%;border-collapse:collapse;font-size:9pt;color:#1c2a20;margin:0 0 3mm;}
+  #print-area.doc table.d-t th{position:static;background:#edf1f5;color:#3b4a5c;font-size:7.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.02em;text-align:left;padding:1.6mm 2mm;border:0;border-bottom:.5mm solid #2f8f3e;backdrop-filter:none;}
+  #print-area.doc table.d-t td{padding:1.4mm 2mm;text-align:left;vertical-align:top;border:0;border-bottom:.25mm solid #dde3e9;color:#1c2a20;background:none;overflow-wrap:anywhere;} #print-area.doc table.d-t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  #print-area.doc table.d-t .w{white-space:nowrap;} #print-area.doc table.d-t tr.tot td{background:#edf1f5;font-weight:800;border-bottom:0;} #print-area.doc thead{display:table-header-group;} #print-area.doc tr{break-inside:avoid;page-break-inside:avoid;}
+  #print-area .d-chart{display:flex;gap:1mm;height:25mm;margin:0 0 4mm;break-inside:avoid;} #print-area .d-chart div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:6.5pt;color:#5b6b7f;} #print-area .d-chart b{color:#1c2a20;font-size:7pt;} #print-area .d-chart i{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:.25mm solid #cfd7df;} #print-area .d-chart i u{display:block;width:70%;max-width:9mm;background:#2f8f3e;border-radius:1mm 1mm 0 0;}
+  #print-area .d-foot{display:flex;justify-content:space-between;align-items:center;gap:5mm;margin:3mm 0 4mm;font-size:8.5pt;color:#5b6b7f;break-inside:avoid;} #print-area .d-foot p{margin:0;}
+  #print-area .d-auth{display:flex;align-items:center;gap:4mm;flex:none;border:.3mm solid #e2e7ec;border-radius:3mm;padding:2mm 3mm;text-align:right;font-size:8pt;color:#1c2a20;} #print-area .d-auth img{width:25mm;height:25mm;display:block;} #print-area .d-auth code{font:700 9pt Consolas,monospace;}
+  #print-area .d-sign{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.5mm;break-inside:avoid;} #print-area .d-sign div{border:.3mm solid #cfd7df;border-top:1mm solid #4b5b70;border-radius:2mm;padding:2mm 2.5mm;font-size:8.5pt;overflow-wrap:anywhere;} #print-area .d-sign p{margin:3mm 0 0;color:#5b6b7f;} #print-area .d-sign p:last-child{height:17mm;}
+</style>`;
+const DOC_COLOR={'':'#2f8f3e',money:'#2a6fd6',people:'#7c5cc4',special:'#c2498a',slate:'#5b6b7f',warn:'#b7791f'};
+const docHead=(id,title,sub)=>`<div class="d-head"><span class="d-ic" style="background:${DOC_COLOR[PAGE_TONE[id]||'']}">${navSvg(id)}</span><div style="min-width:0;"><h2>${esc(title)}</h2><p>${esc(sub)}</p></div></div>`;
+const docKpis=(list,wide)=>`<div class="d-kpis${wide?' wide':''}">${list.map(([v,l,t])=>`<div class="d-kpi" style="border-left-color:${DOC_COLOR[t||'']}"><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+const docHero=(label,amount,lines,t)=>`<div class="d-hero" style="background:${t==='special'?'#8f2c64':'#1f4a8c'}"><span>${esc(label)}</span><b>${esc(fmtMoney(amount))}</b>${(lines||[]).filter(Boolean).map(x=>`<small>${esc(x)}</small>`).join('')}</div>`;
+// days: [{date,n}]
+const docChart=(title,days,t)=>{ const max=Math.max(1,...days.map(d=>d.n)); return `<div class="d-chartbox"><h3 style="margin-top:0;">${esc(title)}</h3><div class="d-chart">${days.map(d=>`<div><b>${d.n||''}</b><i><u style="height:${d.n?Math.max(3,Math.round(d.n/max*100)):0}%;background:${DOC_COLOR[t||'']}"></u></i>${days.length>12?d.date.slice(8,10):shortDate(d.date)}</div>`).join('')}</div></div>`; };
+const docTable=(heads,rows,numeric,total)=>`<table class="d-t"><thead><tr>${heads.map((h,i)=>`<th class="${numeric.includes(i)?'n':''}">${esc(trl(h))}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map((r,k)=>`<tr${total&&k===rows.length-1?' class="tot"':''}>${r.map((c,i)=>`<td class="${numeric.includes(i)?'n':/^\S{1,12}$/.test(c)?'w':''}">${esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const docFoot=(check,qr)=>`<div class="d-foot"><p>${esc(trl('Generated on'))} ${frDate(todayISO())}<br><b>${esc(SESSION.name||'')}</b></p>${check?`<div class="d-auth"><div><b>${esc(trl('Authenticity check'))}</b><br>${esc(trl('Scan to verify this report'))}<br><code>${esc(check.code)}</code><br>${esc(new URL('verify.html',location.href).href.replace(/^https?:\/\//,''))}</div><img src="${qr}" alt="QR"></div>`:''}</div>`;
+const docSign=()=>`<div class="d-sign">${SIGNERS.map(x=>`<div><b>${esc(trl(x))}</b><p>${esc(trl('Name'))} :</p><p>${esc(trl('Date'))} :</p><p>${esc(trl('Signature'))} :</p></div>`).join('')}</div>`;
+// print only once the pictures are ready; never leave the button without effect
+function printWhenReady(area,before){
+  const ready=i=>i.complete?Promise.resolve():new Promise(done=>{i.onload=i.onerror=done;});
+  Promise.race([Promise.all([...area.querySelectorAll('img')].map(ready)),new Promise(done=>setTimeout(done,8000))]).then(()=>{ if(before) before(); setTimeout(()=>window.print(),300); });
+}
+// one signed A4 page: letterhead on top, addresses at the bottom
+function printSheet(body){
+  const area=$('#print-area'); area.className='doc';
+  area.innerHTML=docCss('size:A4 portrait;margin:0')+`<div class="d-page" style="position:relative;box-sizing:border-box;width:210mm;min-height:296mm;padding-bottom:30mm;">
+    <img class="d-lh" src="assets/letterhead-top.png" alt="Novarea Textiles — Bénin">
+    <div class="d-body" style="padding:4mm 19mm 0;">${body}</div>
+    <img class="d-lh" src="assets/letterhead-bottom.png" alt="" style="position:absolute;left:0;bottom:0;"></div>`;
+  // the signatures must stay on the page: when it is too full, the chart gives way, then the content is tightened
+  printWhenReady(area,()=>{ const pg=area.querySelector('.d-page'), box=area.querySelector('.d-chartbox'), full=()=>pg.offsetHeight>296.5*96/25.4;
+    if(box&&full()) box.remove();
+    for(let z=.95;z>=.7&&full();z-=.05) area.querySelector('.d-body').style.zoom=z; });
+}
+/* ---------- Excel: same look. Logo, title and period above the table, light header, tinted totals ---------- */
+const XL={ink:'FF1C2A20',muted:'FF5B6B7F',line:'FFDDE3E9',tint:'FFEDF1F5',green:'FF2F8F3E',money:'FF1F4A8C',special:'FF8F2C64',HEAD:5};
+const xlFill=argb=>({type:'pattern',pattern:'solid',fgColor:{argb}});
+let xlLogo=null;       // the logo as text, read once
+async function reportBook(){
+  if(!xlLogo){ try{ const b=await (await fetch('assets/logo-novarea.png')).blob(); xlLogo=await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.onerror=no; f.readAsDataURL(b); }); }catch(e){ xlLogo=null; } }
+  const wb=new ExcelJS.Workbook(); wb.creator='Novarea Canteen Access'; if(xlLogo) wb._logo=wb.addImage({base64:xlLogo,extension:'png'}); return wb;
+}
+// the table header is always on row 5; rows are then added with addRow
+function reportSheet(wb,name,title,sub,heads,widths){
+  const ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:XL.HEAD,showGridLines:false}]});
+  widths.forEach((w,i)=>{ ws.getColumn(i+1).width=w; });
+  ws.getRow(1).height=36; if(wb._logo!=null) ws.addImage(wb._logo,{tl:{col:0.1,row:0.15},ext:{width:150,height:35}});
+  ws.getCell(2,1).value=title; ws.getCell(2,1).font={name:'Segoe UI',size:16,bold:true,color:{argb:XL.ink}}; ws.getRow(2).height=26;
+  ws.getCell(3,1).value=sub; ws.getCell(3,1).font={name:'Segoe UI',size:10,bold:true,color:{argb:XL.muted}};
+  ws.getRow(4).height=8;
+  xlHead(ws,XL.HEAD,heads);
+  ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:XL.HEAD+':'+XL.HEAD,margins:{left:.4,right:.4,top:.4,bottom:.6,header:.2,footer:.3}};
+  ws.headerFooter={oddFooter:'&L&8Novarea Textiles Benin&R&8&P / &N'};
+  return ws;
+}
+function xlHead(ws,n,heads){
+  const row=ws.getRow(n); row.height=24; ws._head=row;
+  heads.forEach((h,i)=>{ const c=row.getCell(i+1); c.value=trl(h); c.font={name:'Segoe UI',size:10,bold:true,color:{argb:XL.ink}}; c.fill=xlFill(XL.tint); c.border={bottom:{style:'medium',color:{argb:XL.green}}}; c.alignment={vertical:'middle',wrapText:true}; });
+}
+const xlRow=(ws,values,cols)=>{ const row=ws.addRow(values); for(let i=1;i<=(cols||values.length);i++){ const c=row.getCell(i); c.font={name:'Segoe UI',size:10,color:{argb:XL.ink}}; c.border={bottom:{style:'thin',color:{argb:XL.line}}}; const num=typeof c.value==='number'; c.alignment=num?{vertical:'top',horizontal:'right',indent:1}:{vertical:'top',wrapText:true};
+  if(num) ws._head.getCell(i).alignment={vertical:'middle',horizontal:'right',indent:1,wrapText:true}; } return row; };   // a column of figures and its heading are both on the right
+const xlTotal=(ws,values)=>{ const row=ws.addRow(values); values.forEach((v,i)=>{ const c=row.getCell(i+1); c.font={name:'Segoe UI',size:10,bold:true,color:{argb:XL.ink}}; c.fill=xlFill(XL.tint); if(typeof v==='number') c.alignment={horizontal:'right',indent:1}; }); return row; };
+const xlNote=(ws,text,bold)=>{ const row=ws.addRow([text]); row.getCell(1).font={name:'Segoe UI',size:9,bold:!!bold,color:{argb:bold?XL.ink:XL.muted}}; return row; };
+// the amount to pay, on a coloured band
+function xlAmount(ws,label,amount,cols,t){
+  const row=ws.addRow([label]); row.height=28; const last=row.getCell(cols); last.value=amount; last.numFmt='#,##0" FCFA"';
+  for(let i=1;i<=cols;i++){ const c=row.getCell(i); c.fill=xlFill(t==='special'?XL.special:XL.money); c.font={name:'Segoe UI',size:i===cols?14:11,bold:true,color:{argb:'FFFFFFFF'}}; c.alignment={vertical:'middle',horizontal:i===cols?'right':'left',indent:1}; }
+  if(cols>2) ws.mergeCells(row.number,1,row.number,cols-1);
+  return row;
+}
+const xlMoney=(ws,...cols)=>cols.forEach(n=>ws.getColumn(n).eachCell((c,r)=>{ if(r>XL.HEAD&&typeof c.value==='number'&&!/FCFA/.test(c.numFmt||'')) c.numFmt='#,##0'; }));
+const xlFilter=(ws,cols)=>{ if(ws.rowCount>XL.HEAD) ws.autoFilter={from:{row:XL.HEAD,column:1},to:{row:ws.rowCount,column:cols}}; };
+const xlGenerated=ws=>{ ws.addRow([]); xlNote(ws,trl('Generated on')+' '+frDate(todayISO())+' — '+(SESSION.name||'')); };
+// four signatures, control number and QR code
+function xlSign(wb,ws,check){
+  ws.pageSetup.fitToHeight=1;      // figures, signatures and QR code on one printed page
+  ws.addRow([]);
+  const line={style:'thin',color:{argb:'FFB9C4CF'}}, box={top:line,left:line,bottom:line,right:line};
+  const head=ws.addRow(SIGNERS.map(x=>trl(x))); head.height=20;
+  SIGNERS.forEach((x,i)=>{ const c=head.getCell(i+1); c.font={name:'Segoe UI',size:10,bold:true,color:{argb:XL.ink}}; c.fill=xlFill(XL.tint); c.border=box; c.alignment={vertical:'middle',wrapText:true}; });
+  ['Name','Date','Signature'].forEach(label=>{ const row=ws.addRow(SIGNERS.map(()=>trl(label)+' :')); row.height=label==='Signature'?60:22;
+    SIGNERS.forEach((x,i)=>{ const c=row.getCell(i+1); c.font={name:'Segoe UI',size:9,color:{argb:XL.muted}}; c.border=box; c.alignment={vertical:'top'}; }); });
+  if(!check) return;
+  ws.addRow([]);
+  xlNote(ws,trl('Control number')+' : '+check.code,true);
+  ws.addRow([{text:checkUrl(check.code),hyperlink:checkUrl(check.code)}]).getCell(1).font={name:'Segoe UI',size:9,underline:true,color:{argb:'FF1F57AD'}};
+  const qr=qrPicture(checkUrl(check.code));
+  if(qr) ws.addImage(wb.addImage({base64:qr,extension:'png'}),{tl:{col:0,row:ws.rowCount},ext:{width:110,height:110}});
+}
 let reportBusy=false;   // one report at a time: a double tap must not register two
 async function exportMonthly(){
   const r=MONTH_DATA; if(!r||reportBusy) return;
   if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
   let check=null;
   if(CLOUD){ reportBusy=true; check=await registerReport(r,'excel'); reportBusy=false; if(!check) return; }
-  const wb=new ExcelJS.Workbook();
-  const sheet=(name,heads,rows,total,amountCol)=>{
-    const ws=wb.addWorksheet(name);
-    ws.columns=heads.map((h,i)=>({header:h,width:i?18:22}));
-    rows.forEach(x=>ws.addRow(x));
-    ws.addRow(total).font={bold:true};
-    styleHeader(ws);
-    ws.getColumn(amountCol).numFmt='#,##0';
-    ws.addRow([]);
-    if(r.total.served) ws.addRow([trl('Calculation: '+rateText(r))]);
-    if(r.total.coupons) ws.addRow([trl('Coupons are not added to the amount.')]);
-    if(r.partial) ws.addRow([partialText(r)]);
-    ws.addRow(['Novarea Textiles Benin — '+trl('Canteen')+' — '+monthName(r.month)]);
-    ws.addRow([trl('Generated on')+' '+frDate(todayISO())+' — '+(SESSION.name||'')]);
-    ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0};
-    return ws;
-  };
-  const t=r.total;
-  const summary=sheet(trl('By week'), [trl('Week'),trl('From'),trl('To'),trl('Meals served by badge'),trl('Amount (FCFA)'),trl('Coupons accepted')],
-    r.weeks.map(w=>[trl('Week')+' '+w.n,frDate(w.from),frDate(w.to),w.served,w.amount,w.coupons]),
-    [trl(r.partial?'Selected total':'Month total'),'','',t.served,t.amount,t.coupons], 5);
-  sheet(trl('By day'), [trl('Date'),trl('Meals served by badge'),trl('Manual entries'),trl('Amount (FCFA)'),trl('Coupons accepted')],
-    r.days.map(d=>[frDate(d.date),d.served,d.manual,d.amount,d.coupons]),
-    [trl(r.partial?'Selected total':'Month total'),t.served,t.manual,t.amount,t.coupons], 4);
+  const wb=await reportBook(), t=r.total, title=trl('Monthly report')+' — '+trl('Canteen'), total=trl(r.partial?'Selected total':'Month total');
   const providers=providerRows(r);
+  const notes=ws=>{ if(t.served) xlNote(ws,trl('Calculation: '+rateText(r))); if(t.coupons) xlNote(ws,trl('Coupons are not added to the amount.')); if(r.partial) xlNote(ws,partialText(r),true); };
+  const summary=reportSheet(wb,trl('By week'),title,monthName(r.month),['Week','From','To','Meals served by badge','Amount (FCFA)','Coupons accepted'],[24,18,18,26,20,22]);
+  r.weeks.forEach(w=>xlRow(summary,[trl('Week')+' '+w.n,frDate(w.from),frDate(w.to),w.served,w.amount,w.coupons]));
+  xlTotal(summary,[total,'','',t.served,t.amount,t.coupons]);
   if(providers.length){
-    summary.addRow([]);
-    summary.addRow([trl('Provider'),trl('Meals served by badge'),trl('Amount (FCFA)')]).font={bold:true};
-    providers.forEach(p=>summary.addRow([p.name,p.served,p.amount]).getCell(3).numFmt='#,##0');
+    summary.addRow([]); xlHead(summary,summary.rowCount+1,['Provider','Meals served by badge','Amount (FCFA)']);
+    providers.forEach(p=>xlRow(summary,[p.name,p.served,p.amount]).getCell(3).numFmt='#,##0');
   }
-  summary.addRow([]);
-  summary.addRow(SIGNERS.map(x=>trl(x))).font={bold:true};
-  ['Name','Date','Signature'].forEach(label=>{
-    const row=summary.addRow(SIGNERS.map(()=>trl(label)+' :'));
-    row.height=label==='Signature'?60:22;
-    row.alignment={vertical:'top'};
-  });
-  for(let n=summary.rowCount-3;n<=summary.rowCount;n++) for(let col=1;col<=SIGNERS.length;col++)
-    summary.getRow(n).getCell(col).border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
-  if(check){
-    summary.addRow([]);
-    summary.addRow([trl('Control number')+' : '+check.code]).font={bold:true};
-    summary.addRow([{text:checkUrl(check.code),hyperlink:checkUrl(check.code)}]);
-    const qr=qrPicture(checkUrl(check.code));
-    if(qr) summary.addImage(wb.addImage({base64:qr,extension:'png'}),{tl:{col:0,row:summary.rowCount},ext:{width:110,height:110}});
-  }
+  summary.addRow([]); xlAmount(summary,trl(providers.length?'Total amount due':'Amount due to the provider'),t.amount,6);
+  notes(summary); xlMoney(summary,5); xlGenerated(summary); xlSign(wb,summary,check);
+  const daily=reportSheet(wb,trl('By day'),title,monthName(r.month),['Date','Meals served by badge','Manual entries','Amount (FCFA)','Coupons accepted'],[24,26,20,20,22]);
+  r.days.forEach(d=>xlRow(daily,[frDate(d.date),d.served,d.manual,d.amount,d.coupons]));
+  xlTotal(daily,[total,t.served,t.manual,t.amount,t.coupons]); xlMoney(daily,4); daily.addRow([]); notes(daily); xlGenerated(daily);
   await xlsxDownload(wb,`NTB_Cantine_${r.month}.xlsx`);
 }
 async function printMonthly(){
@@ -1683,47 +1767,17 @@ async function printMonthly(){
     qr=qrPicture(checkUrl(check.code));
     if(!qr){ toast('Control code unavailable — check the connection.'); return; }
   }
-  const t=r.total, cell='border:1px solid #999;padding:6px 10px;', num=cell+'text-align:right;';
-  // One A4 page on Novarea letterhead: the header and footer are taken from the company's letterhead file.
-  const area=$('#print-area'); area.className='';
-  area.innerHTML=`<style>@page{size:A4 portrait;margin:0}</style>
-  <div style="position:relative;width:100%;min-height:296mm;color:#000;font-family:Calibri,Arial,sans-serif;">
-    <img src="assets/letterhead-top.png" alt="Novarea Textiles — Bénin" style="display:block;width:100%;height:auto;">
-    <div style="padding:7mm 20mm 32mm;">
-    <h2 style="margin:0 0 4px;color:#1f6b2b;text-align:center;">${esc(trl('Monthly report'))} — ${esc(trl('Canteen'))}</h2>
-    <p style="margin:0 0 14px;text-align:center;font-size:1.1em;"><b>${esc(monthName(r.month))}</b></p>
-    ${r.partial?`<p style="margin:0 0 12px;"><b>${esc(partialText(r))}</b></p>`:''}
-    <table style="width:100%;border-collapse:collapse;color:#000;">
-      <tr>${['Week','From','To','Meals served by badge','Amount (FCFA)','Coupons accepted'].map(h=>`<td style="${cell}font-weight:700;">${esc(trl(h))}</td>`).join('')}</tr>
-      ${r.weeks.map(w=>`<tr><td style="${cell}white-space:nowrap;">${esc(trl('Week'))} ${w.n}</td><td style="${cell}">${frDate(w.from)}</td><td style="${cell}">${frDate(w.to)}</td><td style="${num}">${w.served}</td><td style="${num}">${w.amount.toLocaleString('fr-FR')}</td><td style="${num}">${w.coupons}</td></tr>`).join('')}
-      <tr><td style="${cell}font-weight:700;" colspan="3">${esc(trl(r.partial?'Selected total':'Month total'))}</td><td style="${num}font-weight:700;">${t.served}</td><td style="${num}font-weight:700;">${t.amount.toLocaleString('fr-FR')}</td><td style="${num}font-weight:700;">${t.coupons}</td></tr>
-    </table>
-    <p style="margin:14px 0 0;font-size:1.15em;">${esc(trl(providerRows(r).length?'Total amount due':'Amount due to the provider'))} : <b>${fmtMoney(t.amount)}</b></p>
-    ${providerRows(r).map(p=>`<p style="margin:4px 0 0;">${esc(p.name)} : <b>${fmtMoney(p.amount)}</b> (${esc(rateText(p))})</p>`).join('')}
-    ${t.served?`<p style="margin:4px 0 0;">${esc(trl('Calculation: '+rateText(r)))}</p>`:''}
-    ${t.coupons?`<p style="margin:4px 0 0;">${esc(trl('Coupons are not added to the amount.'))}</p>`:''}
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0 16px;">
-      <p style="margin:0;">${esc(trl('Days with meals'))} : ${t.serviceDays} — ${esc(trl('Average per day'))} : ${t.average}<br>
-        ${esc(trl('Generated on'))} ${frDate(todayISO())}<br>${esc(SESSION.name||'')}</p>
-      ${check?`<div style="display:flex;align-items:center;gap:16px;flex:none;">
-        <div style="font-size:9pt;line-height:1.35;text-align:right;"><b>${esc(trl('Authenticity check'))}</b><br>${esc(trl('Scan to verify this report'))}<br>
-          <b style="font-family:Consolas,monospace;">${check.code}</b><br>${esc(new URL('verify.html',location.href).href.replace(/^https?:\/\//,''))}</div>
-        <img src="${qr}" alt="QR" style="width:27mm;height:27mm;display:block;">
-      </div>`:''}
-    </div>
-    <table style="width:100%;border-collapse:collapse;table-layout:fixed;color:#000;page-break-inside:avoid;break-inside:avoid;">
-      <tr>${SIGNERS.map(x=>`<td style="${cell}vertical-align:top;overflow-wrap:anywhere;"><b>${esc(trl(x))}</b>
-        <div style="margin-top:14px;">${esc(trl('Name'))} :</div><div style="margin-top:14px;">${esc(trl('Date'))} :</div>
-        <div style="margin-top:14px;height:68px;">${esc(trl('Signature'))} :</div></td>`).join('')}</tr>
-    </table>
-    </div>
-    <img src="assets/letterhead-bottom.png" alt="" style="position:absolute;left:0;bottom:0;display:block;width:100%;height:auto;">
-  </div>`;
+  const t=r.total, money=n=>n.toLocaleString('fr-FR'), providers=providerRows(r);
+  printSheet(docHead('monthly',trl('Monthly report')+' — '+trl('Canteen'),monthName(r.month))+
+    (r.partial?`<p class="d-flag">${esc(partialText(r))}</p>`:'')+
+    `<div class="d-top">${docHero(trl(providers.length?'Total amount due':'Amount due to the provider'),t.amount,[t.served?trl('Calculation: '+rateText(r)):'',t.coupons?trl('Coupons are not added to the amount.'):''])}
+      ${docKpis([[dxNum(t.served),trl('Meals served by badge')],[dxNum(t.coupons),trl('Coupons accepted'),'slate'],[t.serviceDays,trl('Days with meals'),'slate'],[dxNum(t.average),trl('Average per day'),'people']])}</div>`+
+    (t.served?docChart(T('Meals per day','Repas par jour'),r.days.map(d=>({date:d.date,n:d.served}))):'')+
+    docTable(['Week','From','To','Meals served by badge','Amount (FCFA)','Coupons accepted'],
+      r.weeks.map(w=>[trl('Week')+' '+w.n,frDate(w.from),frDate(w.to),w.served,money(w.amount),w.coupons]).concat([[trl(r.partial?'Selected total':'Month total'),'','',t.served,money(t.amount),t.coupons]]),[3,4,5],true)+
+    (providers.length?docTable(['Provider','Calculation','Meals','Amount (FCFA)'],providers.map(p=>[p.name,rateText(p),p.served,money(p.amount)]),[2,3]):'')+
+    docFoot(check,qr)+docSign());
   audit('EXPORT_REPORT','report','print-'+r.month);
-  // print only once the letterhead pictures are ready
-  const ready=i=>i.complete?Promise.resolve():new Promise(done=>{i.onload=i.onerror=done;});
-  const waited=new Promise(done=>setTimeout(done,8000));   // never leave the button without effect
-  Promise.race([Promise.all([...area.querySelectorAll('img')].map(ready)),waited]).then(()=>setTimeout(()=>window.print(),300));
 }
 
 /* ===================================================================
@@ -1781,7 +1835,7 @@ async function refreshStatement(){
    ${(()=>{ const by={}; usual.lines.forEach(l=>by[l.date]=(by[l.date]||0)+l.served); const d=Object.keys(by).sort();
      return d.length>1?`<div class="card"><h3>${esc(special.lines.length?T('Usual meals per day','Repas habituels par jour'):T('Meals per day','Repas par jour'))}</h3>${dayCols(d.map(x=>({date:x,n:by[x]})))}</div>`:''; })()}
    ${s.providers.length>1?`<div class="card"><h3>By provider</h3><div class="tablewrap"><table><thead><tr><th>Provider</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
-     <tbody>${s.providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name||trl('Provider not set'))}</b>${miniBar(p.amount,s.total.amount)}</td><td style="${num}">${p.served}</td><td style="${num}"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
+     <tbody>${s.providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name||trl('Provider not set'))}</b>${miniBar(p.amount,s.total.amount,'money')}</td><td style="${num}">${p.served}</td><td style="${num}"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
    ${(()=>{ const lineTable=(t)=>`<div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
      <tbody>${t.lines.map(l=>`<tr><td>${lineDates(l)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
      <tr class="tot"><td><b>${special.lines.length?'Usual meals total':'Month total'}</b></td><td style="${num}"><b>${t.total.served}</b></td><td style="${num}"><b>${t.total.amount.toLocaleString('fr-FR')}</b></td></tr></tbody></table></div>`;
@@ -1795,20 +1849,19 @@ async function refreshStatement(){
 async function exportStatement(){
   const s=STATEMENT; if(!s) return;
   if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
-  const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet(trl('Amounts due'));
-  ws.columns=[trl('Date'),trl('Service'),trl('Provider'),trl('Unit Price'),trl('Meals'),trl('Amount (FCFA)')].map((h,i)=>({header:h,width:[14,28,24,14,10,18][i]}));
-  const put=l=>ws.addRow([lineDates(l),l.service,l.provider||trl('Provider not set'),l.price,l.served,l.amount]);
+  const wb=await reportBook(), ws=reportSheet(wb,trl('Amounts due'),trl('Amounts due'),monthName(s.month)+(s.provider?' — '+s.provider:''),['Date','Service','Provider','Unit Price','Meals','Amount (FCFA)'],[24,30,26,14,12,20]);
+  const put=l=>xlRow(ws,[lineDates(l),l.service,l.provider||trl('Provider not set'),l.price,l.served,l.amount]);
   if(s.special.lines.length){
     s.usual.lines.forEach(put);
-    ws.addRow([trl('Usual meals total'),'','','',s.usual.total.served,s.usual.total.amount]).font={bold:true};
+    xlTotal(ws,[trl('Usual meals total'),'','','',s.usual.total.served,s.usual.total.amount]);
     ws.addRow([]);
     s.special.lines.forEach(put);
-    ws.addRow([trl('Special meals total'),'','','',s.special.total.served,s.special.total.amount]).font={bold:true};
+    xlTotal(ws,[trl('Special meals total'),'','','',s.special.total.served,s.special.total.amount]);
     ws.addRow([]);
   } else s.lines.forEach(put);
-  ws.addRow([trl('Month total'),'','','',s.total.served,s.total.amount]).font={bold:true};
-  ws.getColumn(6).numFmt='#,##0';
-  styleHeader(ws); await xlsxDownload(wb,`NTB_Cantine_montants_${s.month}.xlsx`);
+  xlTotal(ws,[trl('Month total'),'','','',s.total.served,s.total.amount]); ws.addRow([]);
+  xlAmount(ws,trl('Total amount due'),s.total.amount,6); xlMoney(ws,4,6); xlGenerated(ws);
+  await xlsxDownload(wb,`NTB_Cantine_montants_${s.month}.xlsx`);
 }
 
 /* ===================================================================
@@ -1850,9 +1903,9 @@ async function refreshSpecial(){
   const all=blocks.reduce((t,b)=>({served:t.served+b.served,amount:t.amount+b.amount}),{served:0,amount:0});
   // each event is a small monthly report: amount due, figures, by day, by department, Excel and PDF with signatures
   box.innerHTML=
-    (blocks.length>1?heroCard('Total — special meals',all.amount,`<p class="muted"><span>Meals served</span> : ${dxNum(all.served)}</p>`):'')+
+    (blocks.length>1?heroCard('Total — special meals',all.amount,`<p class="muted"><span>Meals served</span> : ${dxNum(all.served)}</p>`,'special'):'')+
     blocks.map(b=>{ const f=specialFigures(b); return `<div class="card">
-      <div class="dx-kh"><span class="dx-kic">${dxIcon('star')}</span><div style="min-width:0;"><h3 style="margin:0;overflow-wrap:anywhere;">${esc(b.label)}</h3>
+      <div class="dx-kh">${kic('star')}<div style="min-width:0;"><h3 style="margin:0;overflow-wrap:anywhere;">${esc(b.label)}</h3>
         <div class="small muted" style="overflow-wrap:anywhere;">${specialDates(b)}${b.provider?' · '+esc(b.provider):''}</div></div></div>
       <div class="amt"><span class="small">Amount due to the provider</span><b>${fmtMoney(b.amount)}</b>
         ${b.served?`<span class="small muted">${esc(trl('Calculation'))} : ${rateText(b)}</span>`:''}</div>
@@ -1861,7 +1914,7 @@ async function refreshSpecial(){
         ${b.pending?kpi(b.pending,'Awaiting HR confirmation'):''}${b.cancelled?kpi(b.cancelled,'Cancelled'):''}
       </div>
       ${f.days.length?`<h3 style="margin-top:14px;">By day</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
-        <tbody>${f.days.map(d=>`<tr><td>${frDate(d.date)}${f.days.length>1?miniBar(d.served,b.served):''}</td><td style="${num}">${d.served}</td><td style="${num}"><b>${d.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
+        <tbody>${f.days.map(d=>`<tr><td>${frDate(d.date)}${f.days.length>1?miniBar(d.served,b.served,'special'):''}</td><td style="${num}">${d.served}</td><td style="${num}"><b>${d.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
         ${f.days.length>1?`<tr class="tot"><td><b>Special meals total</b></td><td style="${num}"><b>${b.served}</b></td><td style="${num}"><b>${b.amount.toLocaleString('fr-FR')}</b></td></tr>`:''}</tbody></table></div>`:''}
       <div class="row" style="justify-content:center;margin-top:12px;">
         <button onclick="exportSpecial('${jsa(b.serviceId)}')" ${b.served?'':'disabled'}>⬇ Download Excel</button>
@@ -1890,34 +1943,13 @@ async function exportSpecial(id){
   if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
   let check=null;
   if(CLOUD){ reportBusy=true; check=await registerSpecial(b,'excel'); reportBusy=false; if(!check) return; }
-  const f=specialFigures(b), wb=new ExcelJS.Workbook(), ws=wb.addWorksheet(trl('By day'));
-  ws.columns=[trl('Date'),trl('Service'),trl('Meals served by badge'),trl('Manual entries'),trl('Amount (FCFA)')].map((h,i)=>({header:h,width:[22,30,20,18,18][i]}));
-  f.days.forEach(d=>ws.addRow([frDate(d.date),d.label,d.served,d.manual,d.amount]));
-  ws.addRow([trl('Special meals total'),'',b.served,b.manual,b.amount]).font={bold:true};
-  styleHeader(ws);
-  ws.getColumn(5).numFmt='#,##0';
-  ws.addRow([]);
-  [[trl('Provider'),b.provider||trl('Provider not set')],[trl('Calculation'),rateText(b)],[trl('Amount due')+' (FCFA)',b.amount],
-   [trl('Awaiting HR confirmation'),b.pending],[trl('Cancelled'),b.cancelled]].forEach(r=>ws.addRow(r));
-  ws.addRow(['Novarea Textiles Benin — '+trl('Canteen')+' — '+b.label]);
-  ws.addRow([trl('Generated on')+' '+frDate(todayISO())+' — '+(SESSION.name||'')]);
-  // same four signatures as the monthly report
-  ws.addRow([]);
-  ws.addRow(SIGNERS.map(x=>trl(x))).font={bold:true};
-  ['Name','Date','Signature'].forEach(label=>{
-    const row=ws.addRow(SIGNERS.map(()=>trl(label)+' :'));
-    row.height=label==='Signature'?60:22;
-    row.alignment={vertical:'top'};
-  });
-  for(let n=ws.rowCount-3;n<=ws.rowCount;n++) for(let col=1;col<=SIGNERS.length;col++)
-    ws.getRow(n).getCell(col).border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
-  if(check){
-    ws.addRow([]);
-    ws.addRow([trl('Control number')+' : '+check.code]).font={bold:true};
-    ws.addRow([{text:checkUrl(check.code),hyperlink:checkUrl(check.code)}]);
-    const qr=qrPicture(checkUrl(check.code));
-    if(qr) ws.addImage(wb.addImage({base64:qr,extension:'png'}),{tl:{col:0,row:ws.rowCount},ext:{width:110,height:110}});
-  }
+  const f=specialFigures(b), wb=await reportBook();
+  const ws=reportSheet(wb,trl('By day'),trl('Special meals report')+' — '+trl('Canteen'),b.label+' — '+specialDates(b),['Date','Service','Meals served by badge','Manual entries','Amount (FCFA)'],[24,34,26,22,20]);
+  f.days.forEach(d=>xlRow(ws,[frDate(d.date),d.label,d.served,d.manual,d.amount]));
+  xlTotal(ws,[trl('Special meals total'),'',b.served,b.manual,b.amount]); ws.addRow([]);
+  xlAmount(ws,trl('Amount due to the provider'),b.amount,5,'special');
+  [[trl('Provider'),b.provider||trl('Provider not set')],[trl('Calculation'),rateText(b)],[trl('Awaiting HR confirmation'),String(b.pending)],[trl('Cancelled'),String(b.cancelled)]].forEach(r=>xlRow(ws,r).getCell(2).alignment={horizontal:'left',wrapText:true});
+  xlMoney(ws,5); xlGenerated(ws); xlSign(wb,ws,check);
   await xlsxDownload(wb,`NTB_Cantine_repas_special_${b.date}_${b.serviceId}.xlsx`);
 }
 async function printSpecial(id){
@@ -1929,41 +1961,17 @@ async function printSpecial(id){
     qr=qrPicture(checkUrl(check.code));
     if(!qr){ toast('Control code unavailable — check the connection.'); return; }
   }
-  const f=specialFigures(b), cell='border:1px solid #999;padding:6px 10px;', num=cell+'text-align:right;';
-  const area=$('#print-area'); area.className='';
-  area.innerHTML=`<style>@page{size:A4 portrait;margin:0}</style>
-  <div style="position:relative;width:100%;min-height:296mm;color:#000;font-family:Calibri,Arial,sans-serif;">
-    <img src="assets/letterhead-top.png" alt="Novarea Textiles — Bénin" style="display:block;width:100%;height:auto;">
-    <div style="padding:7mm 20mm 32mm;">
-    <h2 style="margin:0 0 4px;color:#1f6b2b;text-align:center;">${esc(trl('Special meals report'))} — ${esc(trl('Canteen'))}</h2>
-    <p style="margin:0 0 14px;text-align:center;font-size:1.1em;"><b>${esc(b.label)}</b><br>${esc(specialDates(b))}</p>
-    <table style="width:100%;border-collapse:collapse;color:#000;">
-      <tr>${['Date','Service','Meals served by badge','Manual entries','Amount (FCFA)'].map(h=>`<td style="${cell}font-weight:700;">${esc(trl(h))}</td>`).join('')}</tr>
-      ${f.days.map(d=>`<tr><td style="${cell}white-space:nowrap;">${frDate(d.date)}</td><td style="${cell}">${esc(d.label)}</td><td style="${num}">${d.served}</td><td style="${num}">${d.manual}</td><td style="${num}">${d.amount.toLocaleString('fr-FR')}</td></tr>`).join('')}
-      <tr><td style="${cell}font-weight:700;" colspan="2">${esc(trl('Special meals total'))}</td><td style="${num}font-weight:700;">${b.served}</td><td style="${num}font-weight:700;">${b.manual}</td><td style="${num}font-weight:700;">${b.amount.toLocaleString('fr-FR')}</td></tr>
-    </table>
-    <p style="margin:14px 0 0;font-size:1.15em;">${esc(trl('Amount due to the provider'))} : <b>${fmtMoney(b.amount)}</b></p>
-    <p style="margin:4px 0 0;">${esc(b.provider||trl('Provider not set'))} — ${esc(trl('Calculation'))} : ${esc(rateText(b))}</p>
-    ${(b.pending||b.cancelled)?`<p style="margin:8px 0 0;font-size:9pt;">${b.pending?esc(trl('Awaiting HR confirmation'))+' : '+b.pending:''}${b.pending&&b.cancelled?' — ':''}${b.cancelled?esc(trl('Cancelled'))+' : '+b.cancelled:''}</p>`:''}
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0 16px;">
-      <p style="margin:0;">${esc(trl('Generated on'))} ${frDate(todayISO())}<br>${esc(SESSION.name||'')}</p>
-      ${check?`<div style="display:flex;align-items:center;gap:16px;flex:none;">
-        <div style="font-size:9pt;line-height:1.35;text-align:right;"><b>${esc(trl('Authenticity check'))}</b><br>${esc(trl('Scan to verify this report'))}<br>
-          <b style="font-family:Consolas,monospace;">${check.code}</b><br>${esc(new URL('verify.html',location.href).href.replace(/^https?:\/\//,''))}</div>
-        <img src="${qr}" alt="QR" style="width:27mm;height:27mm;display:block;">
-      </div>`:''}
-    </div>
-    <table style="width:100%;border-collapse:collapse;table-layout:fixed;color:#000;page-break-inside:avoid;break-inside:avoid;">
-      <tr>${SIGNERS.map(x=>`<td style="${cell}vertical-align:top;overflow-wrap:anywhere;"><b>${esc(trl(x))}</b>
-        <div style="margin-top:14px;">${esc(trl('Name'))} :</div><div style="margin-top:14px;">${esc(trl('Date'))} :</div>
-        <div style="margin-top:14px;height:68px;">${esc(trl('Signature'))} :</div></td>`).join('')}</tr>
-    </table>
-    </div>
-    <img src="assets/letterhead-bottom.png" alt="" style="position:absolute;left:0;bottom:0;display:block;width:100%;height:auto;">
-  </div>`;
+  const f=specialFigures(b), money=n=>n.toLocaleString('fr-FR');
+  const kpis=[[dxNum(b.served),trl('Meals served by badge'),'special'],[dxNum(b.manual),trl('Manual entries'),'slate'],[f.days.length,trl('Days with meals'),'slate'],[dxNum(f.average),trl('Average per day'),'people']];
+  if(b.pending) kpis.push([b.pending,trl('Awaiting HR confirmation'),'warn']);
+  if(b.cancelled) kpis.push([b.cancelled,trl('Cancelled'),'slate']);
+  printSheet(docHead('special',trl('Special meals report')+' — '+trl('Canteen'),b.label+' — '+specialDates(b))+
+    `<div class="d-top">${docHero(trl('Amount due to the provider'),b.amount,[b.provider||trl('Provider not set'),trl('Calculation')+' : '+rateText(b)],'special')}${docKpis(kpis)}</div>`+
+    (f.days.length>1?docChart(T('Meals per day','Repas par jour'),f.days.map(d=>({date:d.date,n:d.served})),'special'):'')+
+    docTable(['Date','Service','Meals served by badge','Manual entries','Amount (FCFA)'],
+      f.days.map(d=>[frDate(d.date),d.label,d.served,d.manual,money(d.amount)]).concat([[trl('Special meals total'),'',b.served,b.manual,money(b.amount)]]),[2,3,4],true)+
+    docFoot(check,qr)+docSign());
   audit('EXPORT_REPORT','report','print-special-'+b.date);
-  const ready=i=>i.complete?Promise.resolve():new Promise(done=>{i.onload=i.onerror=done;});
-  Promise.race([Promise.all([...area.querySelectorAll('img')].map(ready)),new Promise(done=>setTimeout(done,8000))]).then(()=>setTimeout(()=>window.print(),300));
 }
 
 /* ===================================================================
@@ -2004,10 +2012,10 @@ async function refreshPayments(){
   const num='text-align:right;white-space:nowrap;';
   const nameOf=id=>(data.providers.find(p=>String(p.id)===String(id))||{}).name||'';
   box.innerHTML=`
-   ${balances.map(b=>`<div class="card"><div class="dx-kh"><span class="dx-kic">${dxIcon('person')}</span><h3 style="margin:0;min-width:0;overflow-wrap:anywhere;">${esc(b.name)}</h3></div>
+   ${balances.map(b=>`<div class="card"><div class="dx-kh">${kic('person')}<h3 style="margin:0;min-width:0;overflow-wrap:anywhere;">${esc(b.name)}</h3></div>
      <div class="kgrid" style="margin-top:8px;">
        ${kpi(fmtMoney(b.due),'Total amount due')}${kpi(fmtMoney(b.paid),'Paid')}${kpi(fmtMoney(Math.abs(b.balance)),b.balance<0?'Paid in advance':'Remaining to pay')}
-     </div>${b.due>0?(()=>{ const share=Math.round(b.paid/b.due*1000)/10, text=T(`${dxPct(share)} of the amount due is paid`,`${dxPct(share)} du montant dû est payé`); return progress(share,text)+`<p class="small muted" style="margin:6px 0 0;">${esc(text)}</p>`; })():''}${(()=>{
+     </div>${b.due>0?(()=>{ const share=Math.round(b.paid/b.due*1000)/10, text=T(`${dxPct(share)} of the amount due is paid`,`${dxPct(share)} du montant dû est payé`); return progress(share,text,'money')+`<p class="small muted" style="margin:6px 0 0;">${esc(text)}</p>`; })():''}${(()=>{
        // what the total is made of: usual meals, then each special event (a catch-up day counts with its event)
        const sp=(data.special||[]).filter(x=>x.provider===b.name&&x.served);
        if(!sp.length) return '';
@@ -2082,18 +2090,20 @@ function paymentLines(){
 }
 function printPayments(){
   if(!PAYMENTS||!PAYMENTS.payments.length) return;
-  const body=docTable(['Provider','Total amount due','Paid','Remaining to pay'],PAYMENTS.balances.map(b=>[b.name,b.due.toLocaleString('fr-FR'),b.paid.toLocaleString('fr-FR'),b.balance.toLocaleString('fr-FR')]),[1,2,3])+
-    `<div style="height:8px;"></div>`+
-    docTable(['Payment date','Provider','Period','Method','Reference','Amount (FCFA)','Status'],paymentLines().map(l=>[l.date,l.provider,l.period,l.method,l.reference,l.amount.toLocaleString('fr-FR'),l.status]),[5]);
-  printDocument(`NTB_Cantine_paiements_${todayISO()}`,trl('Payments'),frDate(todayISO()),body);
+  const sum=k=>PAYMENTS.balances.reduce((t,b)=>t+Number(b[k]),0), m=n=>Number(n).toLocaleString('fr-FR'), left=sum('balance');
+  const body=`<div class="d-top">${docHero(trl(left<0?'Paid in advance':'Remaining to pay'),Math.abs(left))}${docKpis([[fmtMoney(sum('due')),trl('Total amount due'),'money'],[fmtMoney(sum('paid')),trl('Paid')]])}</div>`+
+    `<h3>${esc(trl('By provider'))}</h3>`+docTable(['Provider','Total amount due','Paid','Remaining to pay'],PAYMENTS.balances.map(b=>[b.name,m(b.due),m(b.paid),m(b.balance)]),[1,2,3])+
+    `<h3>${esc(trl('Payments'))}</h3>`+docTable(['Payment date','Provider','Period','Method','Reference','Amount (FCFA)','Status'],paymentLines().map(l=>[l.date,l.provider,l.period,l.method,l.reference,m(l.amount),l.status]),[5]);
+  printDocument('payments',`NTB_Cantine_paiements_${todayISO()}`,trl('Payments'),frDate(todayISO()),body);
 }
 async function exportPayments(){
   if(!PAYMENTS||!PAYMENTS.payments.length) return;
   if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
-  const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet(trl('Payments'));
-  ws.columns=['Payment date','Provider','Period','Method','Reference','Amount (FCFA)','Status','Recorded by'].map((h,i)=>({header:trl(h),width:[14,26,26,18,20,16,10,20][i]}));
-  paymentLines().forEach(l=>ws.addRow([l.date,l.provider,l.period,l.method,l.reference,l.amount,l.status,l.by]));
-  ws.getColumn(6).numFmt='#,##0'; styleHeader(ws); await xlsxDownload(wb,`NTB_Cantine_paiements_${todayISO()}.xlsx`);
+  const wb=await reportBook(), ws=reportSheet(wb,trl('Payments'),trl('Payments'),frDate(todayISO()),['Payment date','Provider','Period','Method','Reference','Amount (FCFA)','Status','Recorded by'],[16,30,26,18,24,18,12,22]);
+  paymentLines().forEach(l=>xlRow(ws,[l.date,l.provider,l.period,l.method,l.reference,l.amount,l.status,l.by]));
+  xlFilter(ws,8); xlMoney(ws,6); xlGenerated(ws);
+  const bal=reportSheet(wb,trl('By provider'),trl('Payments'),frDate(todayISO()),['Provider','Total amount due','Paid','Remaining to pay'],[40,22,22,22]);
+  PAYMENTS.balances.forEach(b=>xlRow(bal,[b.name,Number(b.due),Number(b.paid),Number(b.balance)])); xlMoney(bal,2,3,4); xlGenerated(bal); await xlsxDownload(wb,`NTB_Cantine_paiements_${todayISO()}.xlsx`);
 }
 
 /* ===================================================================
@@ -2179,57 +2189,47 @@ function drawFinanceJournal(){
 async function exportFinanceJournal(){
   const rows=financeRows(); if(!rows.length) return;
   if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
-  const wb=new ExcelJS.Workbook();
-  const sheet=(name,heads,widths,data,amountCol)=>{ const ws=wb.addWorksheet(name); ws.columns=heads.map((h,i)=>({header:trl(h),width:widths[i]})); data.forEach(x=>ws.addRow(x)); ws.getColumn(amountCol).numFmt='#,##0'; styleHeader(ws); return ws; };
-  sheet(trl('Meal log'),['Date','Time','Employee ID','Name','Department','Service','Provider','Amount (FCFA)','Method','Status'],[12,8,12,34,22,26,22,14,10,12],
+  const wb=await reportBook();
+  const sheet=(name,heads,widths,data,amountCol)=>{ const ws=reportSheet(wb,name,name,periodText()+[FJ.provider,FJ.service].filter(Boolean).map(x=>' — '+x).join(''),heads,widths); data.forEach(x=>xlRow(ws,x)); xlFilter(ws,heads.length); xlMoney(ws,amountCol); return ws; };
+  sheet(trl('Meal log'),['Date','Time','Employee ID','Name','Department','Service','Provider','Amount (FCFA)','Method','Status'],[13,9,13,34,24,26,24,20,12,20],
     rows.map(r=>[frDate(r.date),r.time,r.employeeId,r.name,r.department,r.service,r.provider||'',r.status!=='VALID'?0:Number(r.price),r.method==='MANUAL_ID'?trl('Manual'):'QR',r.status==='CANCELLED'?(LANG==='fr'?'Annulé':'Cancelled')+(r.reason?' : '+r.reason:''):r.status==='PENDING'?trl('Awaiting HR'):hrConfirmed(r)]),8);
   const s=CC.journalSummary(rows);
-  sheet(trl('By employee'),['Employee ID','Name','Department','Meals','Amount (FCFA)'],[12,34,22,10,16],s.employees.map(p=>[p.employeeId,p.name,p.department,p.served,p.amount]),5)
-    .addRow([trl('Selected total'),'','',s.total.served,s.total.amount]).font={bold:true};
+  const people=sheet(trl('By employee'),['Employee ID','Name','Department','Meals','Amount (FCFA)'],[14,36,24,12,20],s.employees.map(p=>[p.employeeId,p.name,p.department,p.served,p.amount]),5);
+  xlTotal(people,[trl('Selected total'),'','',s.total.served,s.total.amount]); people.addRow([]); xlAmount(people,trl('Total amount due'),s.total.amount,5); xlMoney(people,5); xlGenerated(people);
   await xlsxDownload(wb,`NTB_Cantine_journal_${FJ.from}_${FJ.to}.xlsx`);
 }
-/* ---------- PDF: a document on Novarea letterhead, saved through the print window ---------- */
-function printDocument(fileName,title,subtitle,body){
+/* ---------- PDF of one or several pages, saved through the print window ---------- */
+function printDocument(id,fileName,title,subtitle,body){
   const area=$('#print-area');
   area.className='doc';
-  area.innerHTML=`<style>@page{size:A4 portrait;margin:10mm}
-    #print-area.doc table{width:100%;border-collapse:collapse;color:#000;font-size:9pt;} #print-area.doc td,#print-area.doc th{border:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top;color:#000;background:none;}
-    #print-area.doc th{font-weight:700;} #print-area.doc thead{display:table-header-group;} #print-area.doc tr{break-inside:avoid;page-break-inside:avoid;} #print-area.doc .n{text-align:right;white-space:nowrap;}</style>
-  <div style="color:#000;font-family:Calibri,Arial,sans-serif;">
-    <img src="assets/letterhead-top.png" alt="Novarea Textiles — Bénin" style="display:block;width:100%;height:auto;">
-    <h2 style="margin:4mm 0 2px;color:#1f6b2b;text-align:center;">${esc(title)}</h2>
-    <p style="margin:0 0 10px;text-align:center;"><b>${esc(subtitle)}</b></p>
-    ${body}
-    <p style="margin:10px 0 0;font-size:9pt;">${esc(trl('Generated on'))} ${frDate(todayISO())} — ${esc(SESSION.name||'')}</p>
-  </div>`;
+  area.innerHTML=docCss("size:A4 portrait;margin:10mm 10mm 13mm;@bottom-left{content:'Novarea Textiles — Bénin';font:7.5pt 'Segoe UI',Arial;color:#5b6b7f} @bottom-right{content:counter(page) ' / ' counter(pages);font:7.5pt 'Segoe UI',Arial;color:#5b6b7f}")+
+    `<div style="overflow:hidden;margin-bottom:5mm;"><img src="assets/letterhead-top.png" alt="Novarea Textiles — Bénin" style="display:block;width:122.9%;height:auto;margin:-9mm 0 0 -11.4%;"></div>${docHead(id,title,subtitle)}${body}${docFoot()}`;
   audit('EXPORT_REPORT','report',fileName);
   // the browser proposes the page title as the PDF file name
   const old=document.title; document.title=fileName;
   window.addEventListener('afterprint',()=>{ document.title=old; },{once:true});
-  const ready=i=>i.complete?Promise.resolve():new Promise(done=>{i.onload=i.onerror=done;});
-  Promise.race([Promise.all([...area.querySelectorAll('img')].map(ready)),new Promise(done=>setTimeout(done,8000))]).then(()=>setTimeout(()=>window.print(),300));
+  printWhenReady(area);
 }
-const docTable=(heads,rows,numeric)=>`<table><thead><tr>${heads.map((h,i)=>`<th class="${numeric.includes(i)?'n':''}">${esc(trl(h))}</th>`).join('')}</tr></thead>
-  <tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${numeric.includes(i)?'n':''}">${esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 function printFinanceJournal(){
   const rows=financeRows(); if(!rows.length) return;
   const s=CC.journalSummary(rows);
-  const body=`<p style="margin:0 0 8px;">${esc(trl('Meals served by badge'))} : <b>${s.total.served}</b> — ${esc(trl('Total amount due'))} : <b>${fmtMoney(s.total.amount)}</b></p>`+
+  const body=`<div class="d-top">${docHero(trl('Total amount due'),s.total.amount)}${docKpis([[dxNum(s.total.served),trl('Meals served by badge')],[dxNum(s.employees.length),trl('People served'),'people'],[dxNum(s.total.manual),trl('Manual entries'),'slate'],[dxNum(s.total.cancelled),trl('Cancelled meals'),'slate']])}</div>`+
     docTable(['Date','Time','Employee ID','Name','Service','Provider','Amount (FCFA)'],
       rows.map(r=>[frDate(r.date),r.time,r.employeeId,r.name+(r.confirmedBy?' — '+hrConfirmed(r):''),r.service,r.provider||'',r.status==='CANCELLED'?(LANG==='fr'?'Annulé':'Cancelled'):r.status==='PENDING'?trl('Awaiting HR'):Number(r.price).toLocaleString('fr-FR')]),[6]);
-  printDocument(`NTB_Cantine_journal_${FJ.from}_${FJ.to}`,trl('Meal log'),periodText()+(FJ.provider?' — '+FJ.provider:'')+(FJ.service?' — '+FJ.service:'')+(FJ.q?' — '+trl('Search')+' : '+FJ.q:''),body);
+  printDocument('journal',`NTB_Cantine_journal_${FJ.from}_${FJ.to}`,trl('Meal log'),periodText()+(FJ.provider?' — '+FJ.provider:'')+(FJ.service?' — '+FJ.service:'')+(FJ.q?' — '+trl('Search')+' : '+FJ.q:''),body);
 }
 const statementLines=(t,totalLabel)=>docTable(['Date','Service','Provider','Unit Price','Meals','Amount (FCFA)'],
-  t.lines.map(l=>[lineDates(l),l.service,l.provider||'',l.price.toLocaleString('fr-FR'),l.served,l.amount.toLocaleString('fr-FR')]).concat([[trl(totalLabel),'','','',t.total.served,t.total.amount.toLocaleString('fr-FR')]]),[3,4,5]);
+  t.lines.map(l=>[lineDates(l),l.service,l.provider||'',l.price.toLocaleString('fr-FR'),l.served,l.amount.toLocaleString('fr-FR')]).concat([[trl(totalLabel),'','','',t.total.served,t.total.amount.toLocaleString('fr-FR')]]),[3,4,5],true);
 function printStatement(){
   const s=STATEMENT; if(!s||!s.lines.length) return;
-  const body=`<p style="margin:0 0 8px;font-size:1.15em;">${esc(trl('Total amount due'))} : <b>${fmtMoney(s.total.amount)}</b> (${s.total.served} ${esc(trl('Meals').toLowerCase())})</p>`+
+  const by={}; s.usual.lines.forEach(l=>by[l.date]=(by[l.date]||0)+l.served); const days=Object.keys(by).sort().map(d=>({date:d,n:by[d]}));
+  const body=`<div class="d-top">${docHero(trl('Total amount due'),s.total.amount)}${docKpis([[dxNum(s.total.served),trl('Meals served by badge')]].concat(s.special.lines.length?[[fmtMoney(s.usual.total.amount),trl('Usual meals')+' · '+s.usual.total.served,'money'],[fmtMoney(s.special.total.amount),trl('Special meals')+' · '+s.special.total.served,'special']]:[]))}</div>`+
+    (days.length>1?docChart(s.special.lines.length?T('Usual meals per day','Repas habituels par jour'):T('Meals per day','Repas par jour'),days):'')+`<h3>${esc(trl('By provider'))}</h3>`+
     docTable(['Provider','Meals','Amount (FCFA)'],s.providers.map(p=>[p.name||trl('Provider not set'),p.served,p.amount.toLocaleString('fr-FR')]),[1,2])+
-    `<div style="height:8px;"></div>`+
     (s.special.lines.length
-      ? `<h3 style="margin:0 0 4px;">${esc(trl('Usual meals'))}</h3>`+statementLines(s.usual,'Usual meals total')+`<h3 style="margin:12px 0 4px;">${esc(trl('Special meals'))}</h3>`+statementLines(s.special,'Special meals total')
+      ? `<h3>${esc(trl('Usual meals'))}</h3>`+statementLines(s.usual,'Usual meals total')+`<h3>${esc(trl('Special meals'))}</h3>`+statementLines(s.special,'Special meals total')
       : statementLines(s,'Month total'));
-  printDocument(`NTB_Cantine_montants_${s.month}`,trl('Amounts due'),monthName(s.month),body);
+  printDocument('statement',`NTB_Cantine_montants_${s.month}`,trl('Amounts due'),monthName(s.month),body);
 }
 /* the canteen's daily log: same content as the screen, so no prices */
 let LOG_ROWS={day:null,list:[]};
@@ -2238,8 +2238,10 @@ function printJournal(){
   const filt=[svc?`${trl('Service')} : ${svcLabel(svc)}`:'',q?`${trl('Search')} : ${q}`:''].filter(Boolean).join(' · ');
   const rows=list.slice().reverse().map(m=>{const e=empById(m.employeeId)||{};
     return [new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),m.employeeId,e.fullName||'',e.department||'',evLabel(m.mealServiceId),m.scanMethod==='MANUAL_ID'?trl('Manual'):'QR'];});
-  const body=`<p style="margin:0 0 8px;">${esc(trl('Meals served by badge'))} : <b>${rows.length}</b>${filt?` <span style="color:#555;">(${esc(filt)})</span>`:''}</p>`+docTable(['Time','Employee ID','Name','Department','Service','Method'],rows,[]);
-  printDocument(`NTB_Cantine_journal_${day}`,trl('Meal log'),frDate(day),body);
+  const ids=[...new Set(list.map(m=>evId(m.mealServiceId)))];
+  const body=(filt?`<p class="d-flag">${esc(filt)}</p>`:'')+`<div class="d-top">${docKpis([[dxNum(rows.length),trl('Meals served by badge')]].concat(ids.length>1?ids.map(x=>[dxNum(list.filter(m=>evId(m.mealServiceId)===x).length),svcLabel(x),isSpecialSvc(x)?'special':'']):[],[[dxNum(list.filter(m=>m.scanMethod==='MANUAL_ID').length),trl('Manual entries'),'slate']]),true)}</div>`+
+    docTable(['Time','Employee ID','Name','Department','Service','Method'],rows,[]);
+  printDocument('journal',`NTB_Cantine_journal_${day}`,trl('Meal log'),frDate(day),body);
 }
 
 /* ===================================================================
@@ -2416,6 +2418,10 @@ const DX_ICON={
   data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'
 };
 /* ---------- blocks shared by every screen ---------- */
+const TONE={money:'money',people:'people',person:'people',badge:'people',rate:'people',star:'special',meals:'',scan:'',check:'',ticket:'slate',cal:'slate',file:'slate',pen:'slate',clock:'slate',cross:'slate',gear:'slate',data:'slate',up:'slate',down:'slate',camera:'slate',search:'slate'};
+const PAGE_TONE={special:'special',payments:'money',statement:'money',monthly:'money',employees:'people',badges:'people',users:'people',coupons:'slate',imports:'slate',reports:'slate',settings:'slate',audit:'slate',tests:'slate'};
+const tone=t=>t?' t-'+t:'';
+const kic=icon=>`<span class="dx-kic${tone(TONE[icon])}">${dxIcon(icon)}</span>`;
 const PAGE_SUB={
   dashboard:['Follow your canteen service at a glance.','Suivez votre service de cantine en un coup d’œil.'],
   scanner:['Scan the badges and record the meals of the day.','Scannez les badges et enregistrez les repas du jour.'],
@@ -2435,7 +2441,7 @@ const PAGE_SUB={
   audit:['Who did what, and when.','Qui a fait quoi, et quand.'],
   tests:['Checks the calculation rules in this browser.','Vérifie les règles de calcul dans ce navigateur.']
 };
-const pageHead=(id,title,right,sub)=>`<div class="pg-head"><span class="pg-ic">${navSvg(id)}</span><div class="pg-t"><h2>${title}</h2><p>${esc(T(...PAGE_SUB[sub||id]))}</p></div>${right?`<div class="pg-r">${right}</div>`:''}</div>`;
+const pageHead=(id,title,right,sub)=>`<div class="pg-head"><span class="pg-ic${tone(PAGE_TONE[id])}">${navSvg(id)}</span><div class="pg-t"><h2>${title}</h2><p>${esc(T(...PAGE_SUB[sub||id]))}</p></div>${right?`<div class="pg-r">${right}</div>`:''}</div>`;
 // date or month written in the language of the screen; the real field lies on top. A browser without a month picker keeps the plain field.
 const MONTH_FIELD=(()=>{ const i=document.createElement('input'); i.type='month'; return i.type==='month'; })();
 function dateBtn(type,id,value,label,change,max,min){
@@ -2445,20 +2451,20 @@ function dateBtn(type,id,value,label,change,max,min){
   return `<label class="dx-date" for="${id}">${dxIcon('cal')}<span class="dx-dt">${esc(text)}</span>${input(' onclick="try{this.showPicker()}catch(e){}"')}</label>`;
 }
 const emptyBox=(text,icon)=>`<div class="empty">${dxIcon(icon||'search')}<span>${text}</span></div>`;
-const heroCard=(label,amount,extra)=>`<div class="card hero"><div class="hero-l">${label}</div><div class="hero-v">${fmtMoney(amount)}</div>${extra||''}</div>`;
-const progress=(value,label)=>`<div class="dx-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,value)}" aria-label="${esc(label)}"><i style="width:${Math.max(0,Math.min(100,value))}%"></i></div>`;
-const miniBar=(n,max)=>`<span class="mini" aria-hidden="true"><i style="width:${max?Math.round(n/max*100):0}%"></i></span>`;
+const heroCard=(label,amount,extra,t)=>`<div class="card hero${tone(t)}"><div class="hero-l">${label}</div><div class="hero-v">${fmtMoney(amount)}</div>${extra||''}</div>`;
+const progress=(value,label,t)=>`<div class="dx-prog${tone(t)}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,value)}" aria-label="${esc(label)}"><i style="width:${Math.max(0,Math.min(100,value))}%"></i></div>`;
+const miniBar=(n,max,t)=>`<span class="mini${tone(t)}" aria-hidden="true"><i style="width:${max?Math.round(n/max*100):0}%"></i></span>`;
 // columns: [{n,label,tip}]; the value is always written above its column
-function colChart(items){
-  const max=Math.max(1,...items.map(i=>i.n)), many=items.length>12;
-  return `<div class="dx-hist${many?' many':''}" role="list">${items.map(i=>`<div class="dx-col${many?' thin':''}${i.n?'':' off'}" role="listitem" title="${esc(i.tip)}" aria-label="${esc(i.tip)}"><b>${i.n?dxNum(i.n):many?'':'0'}</b><span class="dx-bw"><i style="height:${i.n?Math.max(3,Math.round(i.n/max*100)):0}%"></i></span><span class="dx-cl">${i.label}</span></div>`).join('')}</div>`;
+function colChart(items,peak){
+  const max=Math.max(1,...items.map(i=>i.n)), many=items.length>12;   // peak = option of the hour chart
+  return `<div class="dx-hist${many?' many':''}" role="list">${items.map(i=>`<div class="dx-col${many?' thin':''}${i.n?'':' off'}" role="listitem" title="${esc(i.tip)}" aria-label="${esc(i.tip)}"><b>${i.n?dxNum(i.n):many?'':'0'}</b><span class="dx-bw"><i class="${peak&&i.n<max?'lo':''}" style="height:${i.n?Math.max(3,Math.round(i.n/max*100)):0}%"></i></span><span class="dx-cl">${i.label}</span></div>`).join('')}</div>`;
 }
 // hours: one number per meal; empty hours between two passages are real zeros
 function hourCols(hours){
   const by={}; hours.forEach(h=>by[h]=(by[h]||0)+1); const k=Object.keys(by).map(Number), out=[];
   for(let h=Math.min(...k);h<=Math.max(...k);h++){ const n=by[h]||0, lab=LANG==='fr'?h+' h':String(h).padStart(2,'0')+':00';
     out.push({n,label:esc(lab),tip:T(`${lab}: ${n} meal(s)`,`${lab} : ${n} repas`)}); }
-  return colChart(out);
+  return colChart(out,out.length>1);
 }
 const dayCols=days=>colChart(days.map(d=>({n:d.n,label:days.length>12?esc(dxDate(d.date,{weekday:'narrow'}))+'<br>'+d.date.slice(8,10):esc(cap(dxDate(d.date,{weekday:'short'})))+'<br>'+shortDate(d.date),
   tip:cap(dxDate(d.date,{weekday:'long',day:'numeric',month:'long'}))+T(`: ${d.n} meal(s)`,` : ${d.n} repas`)})));
@@ -2474,7 +2480,7 @@ function showAvatars(root){
 }
 const dxIcon=(k,cls)=>`<svg class="${cls||'dx-ic'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DX_ICON[k]}</svg>`;
 function dxCard(icon,label,value,sub,extra){
-  return `<div class="card dx-kpi"><div class="dx-kh"><span class="dx-kic">${dxIcon(icon)}</span><span class="dx-kl">${esc(label)}</span></div>
+  return `<div class="card dx-kpi${tone(TONE[icon])}"><div class="dx-kh">${kic(icon)}<span class="dx-kl">${esc(label)}</span></div>
     <div class="dx-kv">${value}</div>${sub?`<div class="dx-ks">${sub}</div>`:''}${extra||''}</div>`;
 }
 function renderDashboard(){
@@ -2549,7 +2555,7 @@ function dashHtml(){
   const maxDept=Math.max(1,...deptRows.map(r=>r[1]));
   const empty=t=>emptyBox(esc(t));
   const noMeals=T('No meal recorded on this date.','Aucun repas enregistré à cette date.');
-  const deptChart=deptRows.length?`<div class="dx-hbars" role="list">${deptRows.map(([d,n])=>{
+  const deptChart=deptRows.length?`<div class="dx-hbars t-people" role="list">${deptRows.map(([d,n])=>{
       const tip=T(`${d}: ${n} meal(s) (${dxPct(n/todays.length*100)})`,`${d} : ${n} repas (${dxPct(n/todays.length*100)})`);
       return `<div class="dx-hrow" role="listitem" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="dx-hl">${esc(d)}</span><span class="dx-ht"><i style="width:${Math.max(2,Math.round(n/maxDept*100))}%"></i></span><b>${dxNum(n)}</b></div>`; }).join('')}</div>`:empty(noMeals);
 
@@ -2577,7 +2583,7 @@ function dashHtml(){
   const passages=recent.length?`<div class="tablewrap" style="max-height:none;"><table class="dx-table"><thead><tr><th>${esc(T('Time','Heure'))}</th><th>${esc(T('Employee','Employé'))}</th><th class="dx-hd">${esc(T('Department','Département'))}</th><th>${esc(T('Mode','Mode'))}</th></tr></thead><tbody>${recent.slice(0,8).map(m=>{
       const e=empById(m.employeeId)||{}, sp=isSpecialSvc(m.mealServiceId);
       return `<tr><td style="white-space:nowrap;">${hm(m)}</td><td class="dx-nm"><div class="who">${avatar(m.employeeId,e)}<span><b>${esc(e.fullName||m.employeeId)}</b><span class="dx-sub dp">${esc(e.department||'—')}</span>${sp?`<span class="dx-sub">${esc(evLabel(m.mealServiceId))}</span>`:''}</span></div></td><td class="dx-hd dx-nm">${esc(e.department||'—')}</td>
-        <td>${m.scanMethod==='MANUAL_ID'?`<span class="badge warn">${esc(T('Manual','Manuel'))}</span>`:`<span class="badge ok">${esc(T('Badge','Badge'))}</span>`}</td></tr>`; }).join('')}</tbody></table></div>
+        <td>${m.scanMethod==='MANUAL_ID'?`<span class="badge warn">${esc(T('Manual','Manuel'))}</span>`:`<span class="badge neutral">${esc(T('Badge','Badge'))}</span>`}</td></tr>`; }).join('')}</tbody></table></div>
      ${recent.length>8?`<p class="small muted" style="margin:8px 0 0;">${esc(T(`Latest 8 of ${dxNum(recent.length)}.`,`8 derniers sur ${dxNum(recent.length)}.`))}</p>`:''}`
     :empty(T('No passage recorded on this date.','Aucun passage enregistré à cette date.'));
 
@@ -2614,7 +2620,7 @@ const KPI_ICON={'Meals served by badge':'meals','Meals served':'meals','Valid me
 const KPI_TONE={'Awaiting HR confirmation':'warn','Manual entries':'','Cancelled':'no','Cancelled meals':'no','Refused attempts':'no','Missing badge':'warn','Without photo':'warn','Invalid rows':'warn','Duplicates in file':'warn','Missing from file':'warn','Lost eligibility':'warn','Remaining to pay':'warn','failed':'no'};
 function kpi(v,l,icon){
   const ic=icon||KPI_ICON[l], zero=/^0(\D|$)/.test(String(v));      // a zero is never shown as an alert
-  return `<div class="kpi${KPI_TONE[l]&&!zero?' '+KPI_TONE[l]:''}">${ic?`<span class="kic">${dxIcon(ic)}</span>`:''}<span class="kt"><span class="v">${v}</span><span class="l">${esc(l)}</span></span></div>`;
+  return `<div class="kpi${tone(TONE[ic])}${KPI_TONE[l]&&!zero?' '+KPI_TONE[l]:''}">${ic?`<span class="kic">${dxIcon(ic)}</span>`:''}<span class="kt"><span class="v">${v}</span><span class="l">${esc(l)}</span></span></div>`;
 }
 
 /* ---------- manual entries made by a provider: HR confirms or refuses them ---------- */
@@ -2748,7 +2754,7 @@ function drawEmployees(){
      <thead><tr><th>Name</th><th class="dx-hd">Category</th><th class="dx-hd">Dept</th><th class="dx-hd">Status</th><th class="dx-hd">Access</th><th>${esc(T('Eligible','Éligible'))}</th>${hr?'<th class="dx-hd">Badge</th>':''}<th></th></tr></thead>
      <tbody>${list.map(e=>{const el=CC.computeEligibility(e);const b=activeBadgeOf(e.employeeId);return `<tr>
        <td><div class="who">${avatar(e.employeeId,e)}<span><b>${esc(e.fullName)}</b><span class="dx-sub">${esc(e.employeeId)}</span><span class="dx-sub dp">${esc(e.department||'—')}</span></span></div></td>
-       <td class="dx-hd"><span class="badge ${e.sourceCategory==='Agent'?'ok':'neutral'}">${esc(e.sourceCategory||'—')}</span></td>
+       <td class="dx-hd"><span class="badge ${e.sourceCategory==='Agent'?'info':'neutral'}">${esc(e.sourceCategory||'—')}</span></td>
        <td class="dx-hd dx-nm">${esc(e.department||'—')}</td>
        <td class="dx-hd">${esc(e.employmentStatus)}${e.missingFromLatestImport?' <span class="badge warn">missing</span>':''}</td>
        <td class="dx-hd"><span class="badge ${e.accessOverride==='BLOCKED'?'no':(e.accessOverride==='ALLOWED'?'warn':'neutral')}">${esc(e.accessOverride)}</span></td>
@@ -2893,7 +2899,7 @@ function renderBadges(){
    ${pageHead('badges','Badges',`<button onclick="generateMissingBadges()" ${without.length?'':'disabled'}>Generate ${without.length} missing</button>
      <button class="secondary" onclick="printBadges(getEmployees().filter(e=>window.CanteenCore.computeEligibility(e).eligible&&activeBadgeOf(e.employeeId)).map(e=>e.employeeId))" ${withBadge.length?'':'disabled'}>🖨 Print all eligible</button>`)}
    <div class="card"><div class="kgrid">${kpi(eligible.length,'Eligible')}${kpi(withBadge.length,'With active badge')}${kpi(without.length,'Missing badge')}</div>
-     ${eligible.length?(()=>{ const share=Math.round(withBadge.length/eligible.length*1000)/10, text=T(`${dxPct(share)} of eligible employees have a badge`,`${dxPct(share)} des employés éligibles ont un badge`); return progress(share,text)+`<p class="small muted" style="margin:6px 0 0;">${esc(text)}</p>`; })():''}</div>
+     ${eligible.length?(()=>{ const share=Math.round(withBadge.length/eligible.length*1000)/10, text=T(`${dxPct(share)} of eligible employees have a badge`,`${dxPct(share)} des employés éligibles ont un badge`); return progress(share,text,'people')+`<p class="small muted" style="margin:6px 0 0;">${esc(text)}</p>`; })():''}</div>
    <div class="card"><div class="row"><input id="bd-q" type="search" placeholder="Search name / ID / department" value="${esc(BD.q)}" oninput="BD.q=this.value.trim();drawBadgeList()" autocomplete="off" class="grow" style="min-width:0;">
      <select id="bd-st" onchange="BD.st=this.value;drawBadgeList()" style="width:auto;max-width:100%;"><option value="">${esc(trl('All statuses'))}</option><option value="active" ${BD.st==='active'?'selected':''}>${esc(trl('With active badge'))}</option><option value="none" ${BD.st==='none'?'selected':''}>${esc(trl('Missing badge'))}</option></select></div>
      <p id="bd-count" class="small muted" style="margin:8px 0 0;"></p></div>
@@ -3108,7 +3114,7 @@ async function renderReports(){
      ['money',`exportProvider('${jsa(from)}','${jsa(to)}')`,T('Provider summary','Synthèse prestataire'),T('Meals and amounts by day and by provider.','Repas et montants par jour et par prestataire.')],
      ['people','exportEligible()',T('Eligible list','Liste des éligibles'),T('Everybody entitled to a meal, with their badge.','Toutes les personnes ayant droit au repas, avec leur badge.')],
      ['cross',`exportExceptions('${jsa(from)}','${jsa(to)}')`,T('Exceptions','Exceptions'),T('Refused scans, manual entries and cancelled meals.','Scans refusés, saisies manuelles et repas annulés.')]
-    ].map(([ic,go,title,text])=>`<button class="act" onclick="${go}"><span class="dx-kic">${dxIcon(ic)}</span><span><b>${esc(title)}</b><small>${esc(text)}</small></span></button>`).join('')}</div>`;
+    ].map(([ic,go,title,text])=>`<button class="act" onclick="${go}">${kic(ic)}<span><b>${esc(title)}</b><small>${esc(text)}</small></span></button>`).join('')}</div>`;
   translateDOM($('#s-reports'));
 }
 function setReportRange(from){ $('#rp-from').value=from; $('#rp-to').value=todayISO(); renderReports(); }
@@ -3119,42 +3125,42 @@ function evId(id){ const s=state.services.find(x=>x.id===id); return s&&s.exclud
 const evLabel=id=>svcLabel(evId(id));
 function providerName(serviceId){ const s=state.services.find(x=>x.id===serviceId), p=s&&state.providers.find(x=>String(x.id)===String(s.providerId)); return p?p.name:''; }
 async function xlsxDownload(wb,name){ const buf=await wb.xlsx.writeBuffer(); const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); await audit('EXPORT_REPORT','report',name); }
-function styleHeader(ws){ ws.getRow(1).eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F6B2B'}};}); ws.getRow(1).height=20; }
+const rangeText=(a,b)=>a===b?frDate(a):frDate(a)+' – '+frDate(b);
+const stateText=x=>({VALID:T('Valid','Valide'),CANCELLED:T('Cancelled','Annulé'),PENDING:trl('Awaiting HR')})[x]||x;
 async function exportDaily(from,to){
-  const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('Daily meals');
-  ws.columns=[{header:'Date',width:12},{header:'Service',width:12},{header:'Employee ID',width:14},{header:'Full Name',width:26},{header:'Department',width:16},{header:'Category',width:12},{header:'Time',width:10},{header:'Method',width:12},{header:'Scanner',width:16},{header:'Unit Price',width:12},{header:'Status',width:12},{header:'Cancel reason',width:24}];
+  const wb=await reportBook(), title=T('Daily report','Rapport journalier');
+  const ws=reportSheet(wb,title,title,rangeText(from,to),['Date','Service','Employee ID','Full Name','Department','Category','Time','Method','Scanner','Unit Price','Status','Cancel reason'],[13,24,14,32,24,12,11,12,18,13,14,26]);
   (await mealsInRange(from,to)).forEach(m=>{const e=empById(m.employeeId)||{};
-    ws.addRow([m.mealDate,svcLabel(m.mealServiceId),m.employeeId,e.fullName||'',e.department||'',m.sourceCategoryAtScan||e.sourceCategory||'',new Date(m.scannedAt).toLocaleTimeString('fr-FR'),m.scanMethod,m.scannerUserId||'',Number(m.unitPrice)||0,m.status,m.cancelReason||'']);});
-  styleHeader(ws); await xlsxDownload(wb,`NTB_Canteen_Daily_${from}_${to}.xlsx`);
+    xlRow(ws,[frDate(m.mealDate),svcLabel(m.mealServiceId),m.employeeId,e.fullName||'',e.department||'',m.sourceCategoryAtScan||e.sourceCategory||'',new Date(m.scannedAt).toLocaleTimeString('fr-FR'),m.scanMethod==='MANUAL_ID'?trl('Manual'):'QR',m.scannerUserId||'',Number(m.unitPrice)||0,stateText(m.status),m.cancelReason||'']);});
+  xlFilter(ws,12); xlMoney(ws,10); xlGenerated(ws); await xlsxDownload(wb,`NTB_Canteen_Daily_${from}_${to}.xlsx`);
 }
 async function exportProvider(from,to){
-  const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('Provider summary');
-  ws.columns=[{header:'Date',width:12},{header:'Service',width:28},{header:'Provider',width:24},{header:'Valid meals',width:12},{header:'Cancelled',width:12},{header:'Unit Price',width:12},{header:'Gross',width:14},{header:'Adjustment',width:12},{header:'Net billable',width:16}];
+  const wb=await reportBook(), title=T('Provider summary','Synthèse prestataire');
+  const ws=reportSheet(wb,title,title,rangeText(from,to),['Date','Service','Provider','Valid meals','Cancelled','Unit Price','Gross','Adjustment','Net billable'],[22,30,28,14,12,14,16,14,20]);
   const groups={};
   (await mealsInRange(from,to)).forEach(m=>{const k=m.mealDate+'|'+m.mealServiceId;(groups[k]=groups[k]||[]).push(m);});
   let tot=0, totSpecial=0;
   Object.keys(groups).sort().forEach(k=>{const [d,s]=k.split('|');const arr=groups[k];const valid=arr.filter(m=>m.status==='VALID');const price=valid[0]?Number(valid[0].unitPrice):currentPrice(d);const gross=CC.billableSum(valid);if(isSpecialSvc(s)) totSpecial+=gross; else tot+=gross;
-    ws.addRow([d,svcLabel(s),providerName(s),valid.length,arr.filter(m=>m.status==='CANCELLED').length,price,gross,0,gross]);});
-  ws.addRow([]);
-  ws.addRow(['','','','','','Usual meals total','','',tot]).font={bold:true};
-  ws.addRow(['','','','','','Special meals total','','',totSpecial]).font={bold:true};
-  ws.addRow(['','','','','','TOTAL','','',tot+totSpecial]).font={bold:true};
-  styleHeader(ws); await xlsxDownload(wb,`NTB_Canteen_Provider_${from}_${to}.xlsx`);
+    xlRow(ws,[frDate(d),svcLabel(s),providerName(s),valid.length,arr.filter(m=>m.status==='CANCELLED').length,price,gross,0,gross]);});
+  xlTotal(ws,[trl('Usual meals total'),'','','','','','','',tot]);
+  xlTotal(ws,[trl('Special meals total'),'','','','','','','',totSpecial]);
+  ws.addRow([]); xlAmount(ws,trl('Total amount due'),tot+totSpecial,9);
+  xlMoney(ws,6,7,8,9); xlGenerated(ws); await xlsxDownload(wb,`NTB_Canteen_Provider_${from}_${to}.xlsx`);
 }
 async function exportEligible(){
-  const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('Eligible employees');
-  ws.columns=[{header:'Employee ID',width:14},{header:'Name',width:26},{header:'Department',width:16},{header:'Category',width:12},{header:'Access',width:10},{header:'Badge',width:14},{header:'Badge status',width:12}];
-  getEmployees().filter(e=>CC.computeEligibility(e).eligible).forEach(e=>{const b=activeBadgeOf(e.employeeId);ws.addRow([e.employeeId,e.fullName,e.department||'',e.sourceCategory,e.accessOverride,b?b.displayTokenReference:'',b?'active':'none']);});
-  styleHeader(ws); await xlsxDownload(wb,`NTB_Canteen_Eligible.xlsx`);
+  const wb=await reportBook(), title=T('Eligible employees','Employés éligibles');
+  const ws=reportSheet(wb,title,title,frDate(todayISO()),['Employee ID','Name','Department','Category','Access','Badge','Badge status'],[14,34,26,14,12,24,16]);
+  getEmployees().filter(e=>CC.computeEligibility(e).eligible).forEach(e=>{const b=activeBadgeOf(e.employeeId);xlRow(ws,[e.employeeId,e.fullName,e.department||'',e.sourceCategory,e.accessOverride,b?b.displayTokenReference:'',b?trl('active'):trl('none')]);});
+  xlFilter(ws,7); xlGenerated(ws); await xlsxDownload(wb,`NTB_Canteen_Eligible.xlsx`);
 }
 async function exportExceptions(from,to){
-  const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('Exceptions');
-  ws.columns=[{header:'Type',width:20},{header:'Date',width:12},{header:'Employee ID',width:14},{header:'Detail',width:40}];
+  const wb=await reportBook(), title=T('Exceptions','Exceptions');
+  const ws=reportSheet(wb,title,title,rangeText(from,to),['Type','Date','Employee ID','Detail'],[24,14,16,60]);
   const inRange=await mealsInRange(from,to), denied=await deniedInRange(from,to);
-  inRange.filter(m=>m.status==='CANCELLED').forEach(m=>ws.addRow(['Cancelled meal',m.mealDate,m.employeeId,m.cancelReason||'']));
-  inRange.filter(m=>m.scanMethod==='MANUAL_ID').forEach(m=>ws.addRow(['Manual entry',m.mealDate,m.employeeId,'']));
-  denied.forEach(a=>ws.addRow(['Denied access',(a.createdAt||'').slice(0,10),a.entityId,JSON.stringify(a.newValue||{})]));
-  styleHeader(ws); await xlsxDownload(wb,`NTB_Canteen_Exceptions_${from}_${to}.xlsx`);
+  inRange.filter(m=>m.status==='CANCELLED').forEach(m=>xlRow(ws,[T('Cancelled meal','Repas annulé'),frDate(m.mealDate),m.employeeId,m.cancelReason||'']));
+  inRange.filter(m=>m.scanMethod==='MANUAL_ID').forEach(m=>xlRow(ws,[T('Manual entry','Saisie manuelle'),frDate(m.mealDate),m.employeeId,'']));
+  denied.forEach(a=>xlRow(ws,[T('Denied access','Accès refusé'),a.createdAt?frDate(a.createdAt.slice(0,10)):'',a.entityId,JSON.stringify(a.newValue||{})]));
+  xlFilter(ws,4); xlGenerated(ws); await xlsxDownload(wb,`NTB_Canteen_Exceptions_${from}_${to}.xlsx`);
 }
 
 /* ===================================================================
