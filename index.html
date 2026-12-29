@@ -539,7 +539,7 @@ const I18N = { fr: {
   'Excel library still loading…':'Bibliothèque Excel en cours de chargement…',
   'Canteen':'Cantine','Generated on':'Établi le','Signature':'Signature',
   'Meal log':'Journal des repas','Loading…':'Chargement…','Meals served by badge':'Repas servis (badges)','Coupons accepted':'Coupons acceptés',
-  'No meals served on this date.':'Aucun repas servi à cette date.','All meals':'Tous les repas','shown':'affichés','Search':'Recherche','No meal matches this search.':'Aucun repas ne correspond à cette recherche.','Manual':'Saisie manuelle',
+  'No meals served on this date.':'Aucun repas servi à cette date.','All meals':'Tous les repas','All actions':'Toutes les actions','All statuses':'Tous les statuts','Search user / action / detail':'Rechercher utilisateur / action / détail','No event matches this search.':'Aucun événement ne correspond à cette recherche.','No employee matches this search.':'Aucun employé ne correspond à cette recherche.','shown':'affichés','Search':'Recherche','No meal matches this search.':'Aucun repas ne correspond à cette recherche.','Manual':'Saisie manuelle',
   'No connection — only the meals known to this device are shown.':'Pas de connexion — seuls les repas connus de cet appareil sont affichés.',
   'Cancel test meals':'Annuler des repas de test','Select all':'Tout sélectionner','Reason for cancellation':'Motif de l’annulation',
   'Cancelled meals stay in the history and are no longer billed. The person can be served again.':'Les repas annulés restent dans l’historique et ne sont plus facturés. La personne peut être servie de nouveau.',
@@ -2609,12 +2609,28 @@ function renderBadges(){
      <button onclick="generateMissingBadges()" ${without.length?'':'disabled'}>Generate ${without.length} missing</button>
      <button class="secondary" onclick="printBadges(getEmployees().filter(e=>window.CanteenCore.computeEligibility(e).eligible&&activeBadgeOf(e.employeeId)).map(e=>e.employeeId))" ${withBadge.length?'':'disabled'}>🖨 Print all eligible</button>
    </div></div>
-   <div class="card"><div class="tablewrap"><table>
+   <div class="card"><div class="row"><input id="bd-q" type="search" placeholder="Search name / ID / department" value="${esc(BD.q)}" oninput="BD.q=this.value.trim();drawBadgeList()" autocomplete="off" class="grow" style="min-width:0;">
+     <select id="bd-st" onchange="BD.st=this.value;drawBadgeList()" style="width:auto;max-width:100%;"><option value="">${esc(trl('All statuses'))}</option><option value="active" ${BD.st==='active'?'selected':''}>${esc(trl('With active badge'))}</option><option value="none" ${BD.st==='none'?'selected':''}>${esc(trl('Missing badge'))}</option></select></div>
+     <p id="bd-count" class="small muted" style="margin:8px 0 0;"></p></div>
+   <div id="bd-list"></div>`;
+  drawBadgeList();
+}
+let BD={q:'',st:''};
+function drawBadgeList(){
+  const box=$('#bd-list'); if(!box) return;
+  const all=getEmployees().filter(e=>CC.computeEligibility(e).eligible), tokens=BD.q.split(/\s+/).map(logNorm).filter(Boolean);
+  const eligible=all.filter(e=>{ const b=activeBadgeOf(e.employeeId);
+    if(BD.st==='active'&&!b) return false; if(BD.st==='none'&&b) return false;
+    const hay=logNorm([e.fullName,e.employeeId,e.department,b?b.displayTokenReference:''].join(' '));
+    return tokens.every(t=>hay.includes(t)); });
+  const info=$('#bd-count'); if(info) info.textContent=(BD.st||tokens.length)?`${eligible.length} / ${all.length} ${trl('shown')}`:'';
+  box.innerHTML=`<div class="card"><div class="tablewrap"><table>
      <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Badge ref</th><th>Status</th><th></th></tr></thead>
      <tbody>${eligible.map(e=>{const b=activeBadgeOf(e.employeeId);return `<tr><td>${esc(e.employeeId)}</td><td>${esc(e.fullName)}</td><td>${esc(e.department||'—')}</td>
        <td class="small">${b?esc(b.displayTokenReference):'—'}</td><td>${b?'<span class="badge ok">active</span>':'<span class="badge neutral">none</span>'}</td>
-       <td>${b?`<button class="small secondary" onclick="printBadges(['${jsa(e.employeeId)}'])">Print</button>`:`<button class="small" onclick="issueBadge('${jsa(e.employeeId)}');renderBadges();">Generate</button>`}</td></tr>`;}).join('')}</tbody>
+       <td>${b?`<button class="small secondary" onclick="printBadges(['${jsa(e.employeeId)}'])">Print</button>`:`<button class="small" onclick="issueBadge('${jsa(e.employeeId)}');renderBadges();">Generate</button>`}</td></tr>`;}).join('')||`<tr><td colspan="6" class="muted">${all.length?'No employee matches this search.':'No data.'}</td></tr>`}</tbody>
    </table></div></div>`;
+  translateDOM(box);
 }
 async function generateMissingBadges(){
   const without=getEmployees().filter(e=>CC.computeEligibility(e).eligible&&!activeBadgeOf(e.employeeId));
@@ -3005,9 +3021,26 @@ async function renderAudit(){
     }catch(e){}
   }
   const svcTag=a=>{ const id=svcOfMeal[String(a.entityId)]; return id?`<b style="overflow-wrap:anywhere;">${esc(evLabel(id))}</b> · `:''; };
+  AUD_ROWS=logs.slice(0,300).map(a=>{ const id=a.entity==='meal'?svcOfMeal[String(a.entityId)]:null, full=JSON.stringify(a.newValue||a.oldValue||'');
+    return {a,when:new Date(a.createdAt).toLocaleString(),tag:id?svcTag(a):'',detail:full.slice(0,80),hay:logNorm([a.userEmail,a.action,a.entity,a.entityId,id?evLabel(id):'',full,new Date(a.createdAt).toLocaleString()].join(' '))}; });
+  const actions=[...new Set(AUD_ROWS.map(r=>r.a.action).filter(Boolean))].sort();
+  if(AUD.action&&!actions.includes(AUD.action)) AUD.action='';
   $('#s-audit').innerHTML=`<h2>Audit log</h2>
-   <div class="card"><div class="tablewrap"><table><thead><tr><th>When</th><th>User</th><th>Action</th><th>Entity</th><th>Detail</th></tr></thead>
-     <tbody>${logs.slice(0,300).map(a=>`<tr><td class="small">${new Date(a.createdAt).toLocaleString()}</td><td>${esc(a.userEmail||'')}</td><td><span class="badge neutral">${esc(a.action)}</span></td><td class="small">${esc(a.entity||'')} ${esc(a.entityId||'')}</td><td class="small muted">${a.entity==='meal'?svcTag(a):''}${esc(JSON.stringify(a.newValue||a.oldValue||'').slice(0,80))}</td></tr>`).join('')||'<tr><td colspan=5 class="muted">No events.</td></tr>'}</tbody></table></div></div>`;
+   <div class="card"><div class="row"><input id="au-q" type="search" placeholder="Search user / action / detail" value="${esc(AUD.q)}" oninput="AUD.q=this.value.trim();drawAudit()" autocomplete="off" class="grow" style="min-width:0;">
+     <select id="au-act" onchange="AUD.action=this.value;drawAudit()" style="width:auto;max-width:100%;"><option value="">${esc(trl('All actions'))}</option>${actions.map(n=>`<option value="${esc(n)}" ${n===AUD.action?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+     <p id="au-count" class="small muted" style="margin:8px 0 0;"></p></div>
+   <div id="au-list"></div>`;
+  drawAudit(); translateDOM($('#s-audit'));
+}
+let AUD={q:'',action:''}, AUD_ROWS=[];
+function drawAudit(){
+  const box=$('#au-list'); if(!box) return;
+  const tokens=AUD.q.split(/\s+/).map(logNorm).filter(Boolean);
+  const rows=AUD_ROWS.filter(r=>(!AUD.action||r.a.action===AUD.action)&&tokens.every(t=>r.hay.includes(t)));
+  const info=$('#au-count'); if(info) info.textContent=(AUD.action||tokens.length)?`${rows.length} / ${AUD_ROWS.length} ${trl('shown')}`:'';
+  box.innerHTML=`<div class="card"><div class="tablewrap"><table><thead><tr><th>When</th><th>User</th><th>Action</th><th>Entity</th><th>Detail</th></tr></thead>
+     <tbody>${rows.map(({a,when,tag,detail})=>`<tr><td class="small">${esc(when)}</td><td>${esc(a.userEmail||'')}</td><td><span class="badge neutral">${esc(a.action)}</span></td><td class="small">${esc(a.entity||'')} ${esc(a.entityId||'')}</td><td class="small muted">${tag}${esc(detail)}</td></tr>`).join('')||`<tr><td colspan=5 class="muted">${AUD_ROWS.length?'No event matches this search.':'No events.'}</td></tr>`}</tbody></table></div></div>`;
+  translateDOM(box);
 }
 
 /* ===================================================================
