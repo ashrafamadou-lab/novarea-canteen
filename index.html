@@ -1997,7 +1997,7 @@ async function exportPayments(){
 /* ===================================================================
    FINANCE MEAL LOG — meals of a period with names and prices, for checking invoices.
    =================================================================== */
-let FJ={from:null,to:null,provider:''}, fjRequest=0, FJ_ROWS=[];
+let FJ={from:null,to:null,provider:'',service:'',q:''}, fjRequest=0, FJ_ROWS=[];
 async function loadFinanceJournal(from,to){
   if(CLOUD){
     const {data,error}=await SB.rpc('viewer_journal',{p_from:from,p_to:to});
@@ -2014,7 +2014,9 @@ function renderFinanceJournal(){
   $('#s-journal').innerHTML=`
    <h2 style="margin:0;">Meal log</h2>
    <div class="card" style="margin-top:14px;"><div class="row">${date('fj-from','From',FJ.from)}${date('fj-to','To',FJ.to)}</div>
-     <div class="row" style="margin-top:10px;"><label for="fj-prov" class="small" style="margin:0;">Provider</label><select id="fj-prov" onchange="FJ.provider=this.value;drawFinanceJournal()" style="width:auto;max-width:100%;"></select></div></div>
+     <div class="row" style="margin-top:10px;"><label for="fj-prov" class="small" style="margin:0;">Provider</label><select id="fj-prov" onchange="FJ.provider=this.value;drawFinanceJournal()" style="width:auto;max-width:100%;"></select></div>
+     <div class="row" style="margin-top:10px;"><input id="fj-q" type="search" placeholder="Search name / ID / department" value="${esc(FJ.q)}" oninput="FJ.q=this.value.trim();drawFinanceJournal()" autocomplete="off" class="grow" style="min-width:0;">
+       <select id="fj-svc" onchange="FJ.service=this.value;drawFinanceJournal()" style="width:auto;max-width:100%;"></select></div></div>
    <div id="fj-body"><p class="muted small">Loading…</p></div>`;
   refreshFinanceJournal();
 }
@@ -2037,9 +2039,17 @@ async function refreshFinanceJournal(){
   const names=[...new Set(rows.map(r=>r.provider).filter(Boolean))].sort();
   if(FJ.provider&&!names.includes(FJ.provider)) FJ.provider='';
   $('#fj-prov').innerHTML=`<option value="">${esc(trl('All providers'))}</option>`+names.map(n=>`<option value="${esc(n)}" ${n===FJ.provider?'selected':''}>${esc(n)}</option>`).join('');
+  const svcs=[...new Set(FJ_ROWS.map(r=>r.service).filter(Boolean))].sort();
+  if(FJ.service&&!svcs.includes(FJ.service)) FJ.service='';
+  $('#fj-svc').innerHTML=`<option value="">${esc(trl('All meals'))}</option>`+svcs.map(n=>`<option value="${esc(n)}" ${n===FJ.service?'selected':''}>${esc(n)}</option>`).join('');
   drawFinanceJournal();
 }
-const financeRows=()=>FJ_ROWS.filter(r=>!FJ.provider||r.provider===FJ.provider).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const financeRows=()=>{
+  const tokens=FJ.q.split(/\s+/).map(logNorm).filter(Boolean);
+  return FJ_ROWS.filter(r=>(!FJ.provider||r.provider===FJ.provider)&&(!FJ.service||r.service===FJ.service)&&
+    (!tokens.length||tokens.every(t=>logNorm([r.name,r.employeeId,r.department,r.service,r.provider].join(' ')).includes(t)))
+  ).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+};
 // a provider's manual entry once HR has confirmed it
 const hrConfirmed=r=>r.confirmedBy?trl('Confirmed by HR')+' : '+r.confirmedBy+(r.confirmedAt?' ('+frDate(r.confirmedAt)+')':''):'';
 const periodText=()=>FJ.from===FJ.to?frDate(FJ.from):frDate(FJ.from)+' – '+frDate(FJ.to);
@@ -2060,7 +2070,7 @@ function drawFinanceJournal(){
      <tbody>${shown.map(r=>`<tr><td style="white-space:nowrap;vertical-align:top;">${frDate(r.date)}<div class="small muted">${esc(r.time)}</div></td>
        <td style="overflow-wrap:anywhere;"><b>${esc(r.name)}</b><div class="small muted">${esc(r.employeeId)}${r.department?' · '+esc(r.department):''}<br>${esc(r.service)}${r.provider?' · '+esc(r.provider):''}</div>${r.method==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}${r.status==='CANCELLED'?'<span class="badge no">Cancelled</span>':''}${r.status==='PENDING'?'<span class="badge warn">Awaiting HR</span>':''}${r.confirmedBy?`<div class="small" style="margin-top:4px;color:var(--green-dark);font-weight:700;">${esc(hrConfirmed(r))}</div>`:''}</td>
        <td style="${num}">${r.status!=='VALID'?'—':Number(r.price).toLocaleString('fr-FR')}</td></tr>`).join('')}</tbody></table></div>
-     ${rows.length>shown.length?`<p class="small muted" style="margin:10px 0 0;">The screen shows the first 200 lines. The PDF and Excel files contain them all.</p>`:''}`:'<p class="muted small" style="margin:0;">No meals in this period.</p>'}</div>`;
+     ${rows.length>shown.length?`<p class="small muted" style="margin:10px 0 0;">The screen shows the first 200 lines. The PDF and Excel files contain them all.</p>`:''}`:`<p class="muted small" style="margin:0;">${FJ_ROWS.length?'No meal matches this search.':'No meals in this period.'}</p>`}</div>`;
   translateDOM(box);
 }
 async function exportFinanceJournal(){
@@ -2104,7 +2114,7 @@ function printFinanceJournal(){
   const body=`<p style="margin:0 0 8px;">${esc(trl('Meals served by badge'))} : <b>${s.total.served}</b> — ${esc(trl('Total amount due'))} : <b>${fmtMoney(s.total.amount)}</b></p>`+
     docTable(['Date','Time','Employee ID','Name','Service','Provider','Amount (FCFA)'],
       rows.map(r=>[frDate(r.date),r.time,r.employeeId,r.name+(r.confirmedBy?' — '+hrConfirmed(r):''),r.service,r.provider||'',r.status==='CANCELLED'?(LANG==='fr'?'Annulé':'Cancelled'):r.status==='PENDING'?trl('Awaiting HR'):Number(r.price).toLocaleString('fr-FR')]),[6]);
-  printDocument(`NTB_Cantine_journal_${FJ.from}_${FJ.to}`,trl('Meal log'),periodText()+(FJ.provider?' — '+FJ.provider:''),body);
+  printDocument(`NTB_Cantine_journal_${FJ.from}_${FJ.to}`,trl('Meal log'),periodText()+(FJ.provider?' — '+FJ.provider:'')+(FJ.service?' — '+FJ.service:'')+(FJ.q?' — '+trl('Search')+' : '+FJ.q:''),body);
 }
 const statementLines=(t,totalLabel)=>docTable(['Date','Service','Provider','Unit Price','Meals','Amount (FCFA)'],
   t.lines.map(l=>[lineDates(l),l.service,l.provider||'',l.price.toLocaleString('fr-FR'),l.served,l.amount.toLocaleString('fr-FR')]).concat([[trl(totalLabel),'','','',t.total.served,t.total.amount.toLocaleString('fr-FR')]]),[3,4,5]);
