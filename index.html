@@ -236,7 +236,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--green);}
 details.card>summary{list-style:none;position:relative;padding-right:28px;} details.card>summary::-webkit-details-marker{display:none;} details.card>summary::after{content:"";position:absolute;right:6px;top:.35em;width:8px;height:8px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);transition:transform .15s;} details.card[open]>summary::after{transform:rotate(-135deg);}
 .section .scan-result.idle{background:var(--dash-bg);}
 .modal.glass,#login .box.glass{background:var(--dash-card);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--dash-line);}
-@media(prefers-reduced-motion:reduce){.section.on{animation:none;} .sidebar{transition:none;}}
+@media(prefers-reduced-motion:reduce){.section.on{animation:none;} .sidebar,.sb-backdrop{transition:none!important;}}
 /* ---------- App shell ---------- */
 #app{display:none;min-height:100vh;min-height:100dvh;}
 #app.on{display:flex;}
@@ -267,11 +267,26 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
 .content{padding:1.25rem;max-width:min(112rem,100%);width:100%;margin:0 auto;}
 .section{display:none;} .section.on{display:block;animation:fade .2s;}
 @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;}}
-.sb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:35;}
+.sb-backdrop,.brand-app{display:none;} #app #sidebar{outline:0;}
 @media(max-width:900px){
-  .sidebar{position:fixed;left:env(safe-area-inset-left);top:env(safe-area-inset-top);z-index:50;width:min(17rem,calc(100vw - 3.5rem));height:calc(100dvh - 2*var(--gap) - env(safe-area-inset-top) - env(safe-area-inset-bottom));transform:translateX(calc(-100% - 40px));visibility:hidden;transition:transform .25s,visibility .25s;}
+  /* frosted panel against the left edge; behind it the page is blurred and does not move */
+  .sidebar{position:fixed;left:0;top:0;z-index:50;margin:0;width:min(78vw,21rem);height:100vh;height:100dvh;padding:calc(16px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));background:rgba(255,255,255,.86);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);border:0;border-radius:0 32px 32px 0;box-shadow:none;transform:translateX(-102%);visibility:hidden;transition:transform .25s,visibility .25s;overscroll-behavior:contain;}
+  .sb-backdrop{display:block;position:fixed;inset:0;z-index:45;background:rgba(38,50,43,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;touch-action:none;}
+  .sidebar .brand{padding:2px 8px 12px;} .sidebar .brand>.brand-logo,.sidebar .brand>.brand-sub{display:none;}
+  .brand-app{display:flex;align-items:center;gap:12px;font-size:1.2rem;font-weight:700;line-height:1.25;color:var(--ink);} .brand-app>span{min-width:0;overflow-wrap:anywhere;}
+  .sidebar .brand-app img{width:38px;height:38px;flex:none;padding:4px;border-radius:10px;background:#fff;border:1px solid #dfe6e1;}
+  .nav{overscroll-behavior:contain;padding-bottom:6px;}
+  /* lines share the height available: comfortable for the finger, and the list scrolls only on short screens */
+  .nav a{flex:none;min-height:clamp(42px,calc((100dvh - 12.5rem)/15),49px);padding:4px 16px;gap:17px;border-radius:16px;font-size:1.06rem;font-weight:500;color:#17251c;} .nav a.active{font-weight:600;}
+  .nav a .ic{color:#55655b;} .nav a .ic svg{width:20px;height:20px;}
+  .sb-out{width:42px;height:42px;border-radius:14px;}
   body.nav-open .sidebar{transform:none;visibility:visible;}
-  body.nav-open .sb-backdrop{display:block;}
+  body.nav-open .sb-backdrop{opacity:1;visibility:visible;}
+  body.nav-open{overflow:hidden;}
+  :root[data-theme="dark"] .sidebar{background:rgba(21,33,28,.84);box-shadow:none;}
+  :root[data-theme="dark"] .sb-backdrop{background:rgba(0,0,0,.42);}
+  :root[data-theme="dark"] .nav a{color:var(--ink);} :root[data-theme="dark"] .nav a .ic{color:var(--muted);}
+  .nav a.active,:root[data-theme="dark"] .nav a.active{color:#fff;box-shadow:none;} .nav a.active .ic,:root[data-theme="dark"] .nav a.active .ic{color:#c3d82e;}
   .mtopbar{display:flex;}
 }
 /* wide screens: stacks of independent cards (Settings) flow in two columns instead of stretching across the page */
@@ -426,8 +441,8 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
 <!-- ============================= APP ============================= -->
 <div id="app">
   <div class="sb-backdrop" onclick="closeNav()"></div>
-  <aside class="sidebar">
-    <div class="brand"><img class="brand-logo" src="assets/logo-novarea.png" alt="Novarea"><div class="brand-sub">Canteen Access</div></div>
+  <aside class="sidebar" id="sidebar" tabindex="-1">
+    <div class="brand"><div class="brand-app"><img src="assets/emblem.png" alt=""><span>Novarea Canteen</span></div><img class="brand-logo" src="assets/logo-novarea.png" alt="Novarea"><div class="brand-sub">Canteen Access</div></div>
     <nav class="nav" id="nav"></nav>
     <div class="sb-foot">
       <button class="secondary small" id="installBtn" style="display:none;" onclick="doInstall()">⬇ Install app</button>
@@ -437,7 +452,7 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
   </aside>
   <div class="main-col">
     <div class="mtopbar">
-      <button class="ghost" onclick="toggleNav()" style="font-size:1.3rem;padding:4px 10px;">☰</button>
+      <button class="ghost" id="nav-btn" onclick="toggleNav()" title="Menu" aria-controls="sidebar" aria-expanded="false" style="font-size:1.3rem;padding:4px 10px;">☰</button>
       <b id="mtitle" style="color:var(--green-dark);">Dashboard</b>
       <span class="grow"></span>
       <span class="pill"><span class="conn-dot" id="conn-dot2"></span><span id="conn-txt2">Local</span></span>
@@ -500,7 +515,7 @@ async function sha256(str){const b=await crypto.subtle.digest('SHA-256',new Text
 let LANG = localStorage.getItem('ntbc_lang') || 'fr';
 const I18N = { fr: {
   // shell / login
-  'Canteen Access & Meal Control':'Accès Cantine & Contrôle des Repas','Canteen Access':'Accès Cantine',
+  'Canteen Access & Meal Control':'Accès Cantine & Contrôle des Repas','Canteen Access':'Accès Cantine','Novarea Canteen':'Novarea Cantine',
   'Username':"Nom d'utilisateur",'Password':'Mot de passe','Sign in':'Se connecter',
   'Forgot password?':'Mot de passe oublié ?',
   'Enter your email in the Username field first.':"Saisissez d'abord votre e-mail dans le champ Nom d'utilisateur.",
@@ -1058,6 +1073,7 @@ async function doLogin(){
   enterApp();
 }
 async function logout(){
+  closeNav();
   await audit('LOGOUT','session',SESSION?.userId);
   if(CLOUD && SB){ try{ if(_mealChannel){ SB.removeChannel(_mealChannel); _mealChannel=null; } }catch(e){} try{ await SB.auth.signOut(); }catch(e){} }
   stopScanner();
@@ -1067,7 +1083,7 @@ async function logout(){
   $('#li-pass').value='';
 }
 function hideSplash(){ const s=$('#splash'); if(s) s.style.display='none'; }
-function showLogin(){ hideSplash(); const l=$('#login'); if(l) l.style.display='flex'; }
+function showLogin(){ hideSplash(); closeNav(); const l=$('#login'); if(l) l.style.display='flex'; }
 function enterApp(){
   hideSplash();
   $('#login').style.display='none';
@@ -1111,8 +1127,17 @@ function buildNav(){
 /* ===================================================================
    NAV / ROUTING
    =================================================================== */
-function toggleNav(){document.body.classList.toggle('nav-open');}
-function closeNav(){document.body.classList.remove('nav-open');}
+// phone menu: while it is open the page behind is out of reach (no scroll, no tap, no focus)
+function setNav(open){
+  if(document.body.classList.contains('nav-open')===open) return;
+  document.body.classList.toggle('nav-open',open);
+  $('.main-col').inert=open; $('#nav-btn').setAttribute('aria-expanded',open);
+  (open?$('#sidebar'):$('#nav-btn')).focus({preventScroll:true});
+}
+const toggleNav=()=>setNav(!document.body.classList.contains('nav-open'));
+const closeNav=()=>setNav(false);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeNav(); });
+matchMedia('(min-width:901px)').addEventListener('change',e=>{ if(e.matches) closeNav(); });
 let CURRENT=null;
 function showSection(id){
   if(!can(SESSION.role,id)){ toast('Not permitted for your role.'); return; }
