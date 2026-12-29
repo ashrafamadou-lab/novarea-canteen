@@ -112,19 +112,67 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 .kpi .v{font-size:1.3rem;font-weight:800;color:var(--green-dark);line-height:1.1;word-break:break-word;}
 .kpi .l{font-size:.76rem;color:var(--muted);}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:12px;}
-/* Dashboard: more compact zones */
-#s-dashboard .card{padding:14px;margin-bottom:12px;}
-#s-dashboard .kgrid{grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:10px 14px;}
-#s-dashboard .kpi .v{font-size:1.15rem;}
-#s-dashboard .kpi .l{font-size:.72rem;}
-#s-dashboard h2{margin-bottom:0;}
-#s-dashboard h3{font-size:.95rem;margin-bottom:8px;}
-#s-dashboard .dash-charts{align-items:flex-start;}
-#s-dashboard .dash-charts .card{margin-bottom:0;}
-#s-dashboard .date-zone{display:inline-flex;align-items:center;gap:8px;background:var(--glass-strong);border:1px solid var(--border-2);border-radius:12px;padding:4px 6px 4px 12px;box-shadow:var(--shadow-sm);margin-top:-4px;}
-#s-dashboard .flex-between + .card{margin-top:18px;}
-#s-dashboard .date-zone label{margin:0;font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
-#s-dashboard .date-zone input{width:auto;padding:6px 8px;font-size:.88rem;border:1px solid var(--border-2);border-radius:8px;background:#fff;}
+/* ---------- Dashboard: flat light background, white cards, discreet borders ---------- */
+:root{--dash-bg:#f4f6f5;--dash-card:#fff;--dash-line:#e1e7e2;--dash-shadow:0 1px 2px rgba(20,40,28,.06),0 2px 6px rgba(20,40,28,.04);}
+:root[data-theme="dark"]{--dash-bg:#0c150f;--dash-card:#15231a;--dash-line:rgba(255,255,255,.1);--dash-shadow:0 1px 3px rgba(0,0,0,.45);}
+body.dash-view,:root[data-theme="dark"] body.dash-view{background:var(--dash-bg);}
+body.dash-view::before,body.dash-view::after{display:none;}
+body.dash-view .sidebar,body.dash-view .mtopbar{background:var(--dash-card);backdrop-filter:none;-webkit-backdrop-filter:none;}
+#s-dashboard .card{background:var(--dash-card);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--dash-line);border-radius:14px;box-shadow:var(--dash-shadow);padding:16px;margin-bottom:12px;min-width:0;}
+#s-dashboard h2{margin:0;font-size:1.5rem;font-weight:800;color:var(--ink);}
+#s-dashboard h3{font-size:1rem;margin:0 0 10px;color:var(--ink);}
+#s-dashboard :focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+#s-dashboard button.secondary{background:var(--dash-card);}
+.dx-head{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+.dx-title{min-width:0;flex:1 1 16rem;} .dx-title p{margin:4px 0 0;}
+.dx-actions{display:flex;flex-wrap:wrap;gap:10px;}
+.dx-actions button{display:inline-flex;align-items:center;gap:8px;max-width:100%;} .dx-bic{width:18px;height:18px;flex:none;}
+.dx-filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px;}
+.dx-seg{background:var(--dash-card);color:var(--ink);border:1px solid var(--dash-line);box-shadow:none;padding:8px 16px;}
+.dx-seg.on{background:var(--green-bg);color:var(--green-dark);border-color:rgba(47,143,62,.35);}
+.dx-date{position:relative;display:inline-flex;align-items:center;gap:8px;margin:0;padding:8px 12px;background:var(--dash-card);border:1px solid var(--dash-line);border-radius:12px;color:var(--ink);font-size:1rem;font-weight:600;cursor:pointer;max-width:100%;}
+.dx-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0;}
+.dx-date:focus-within{outline:2px solid var(--green);outline-offset:2px;}
+.dx-ic{width:18px;height:18px;flex:none;}
+.dx-ctx{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.9rem;min-width:0;overflow-wrap:anywhere;}
+.dx-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px;}
+@media(min-width:1280px){.dx-cards{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media(max-width:520px){.dx-cards{grid-template-columns:minmax(0,1fr);}}
+#s-dashboard .dx-cards .card{margin:0;}
+.dx-kh{display:flex;align-items:center;gap:10px;}
+.dx-kic{width:36px;height:36px;border-radius:50%;background:var(--green-bg);color:var(--green-dark);display:inline-flex;align-items:center;justify-content:center;flex:none;} .dx-kic svg{width:19px;height:19px;}
+.dx-kl{font-weight:700;color:var(--ink);min-width:0;overflow-wrap:anywhere;}
+.dx-kv{font-size:2rem;font-weight:800;color:var(--green-dark);line-height:1.15;margin-top:8px;overflow-wrap:anywhere;} .dx-mv{font-size:1.6rem;}
+.dx-ks{font-size:.85rem;color:var(--muted);margin-top:4px;overflow-wrap:anywhere;}
+.dx-prog{height:10px;border-radius:6px;background:var(--dash-line);margin-top:12px;overflow:hidden;} .dx-prog i{display:block;height:100%;background:var(--green);border-radius:6px;}
+.dx-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:12px;margin-bottom:12px;}
+#s-dashboard .dx-two .card,#s-dashboard .dx-bottom .card{margin:0;}
+.dx-empty{margin:8px 0;}
+.dx-hbars{max-height:17rem;overflow-y:auto;padding-right:4px;}
+.dx-hrow{display:grid;grid-template-columns:minmax(4.5rem,8rem) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 2px;border-radius:8px;}
+.dx-hl{font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dx-ht{display:block;height:14px;} .dx-ht i{display:block;height:100%;background:var(--green);border-radius:0 6px 6px 0;}
+.dx-hist{display:flex;align-items:stretch;gap:8px;height:12rem;overflow-x:auto;}
+.dx-col{flex:1 0 2.6rem;display:flex;flex-direction:column;align-items:center;min-width:0;border-radius:8px;} .dx-col b{font-size:.85rem;}
+.dx-bw{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--dash-line);} .dx-bw i{display:block;width:70%;max-width:3.4rem;background:var(--green);border-radius:6px 6px 0 0;}
+.dx-cl{font-size:.75rem;color:var(--muted);margin-top:4px;white-space:nowrap;}
+.dx-trend{position:relative;height:8.5rem;margin:1.5rem .75rem 0;} .dx-trend svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.dx-line{fill:none;stroke:var(--green);stroke-width:2;} .dx-area{fill:var(--green);opacity:.1;stroke:none;}
+.dx-pt{position:absolute;width:12px;height:12px;margin:0 0 -6px -6px;border-radius:50%;background:var(--dash-card);border:2px solid var(--green);} .dx-pt.sel{background:var(--green);}
+.dx-pt em{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-style:normal;font-size:.75rem;font-weight:700;white-space:nowrap;color:var(--ink);}
+.dx-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:.5rem .75rem 0;text-align:center;font-size:.72rem;color:var(--muted);line-height:1.25;} .dx-days .sel{color:var(--green-dark);font-weight:700;}
+.dx-bottom{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start;}
+@media(max-width:1000px){.dx-bottom{grid-template-columns:minmax(0,1fr);}}
+.dx-ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:8px;} .dx-ph h3{margin:0;}
+.dx-table th{background:var(--dash-bg);position:static;}
+.dx-nm{overflow-wrap:anywhere;min-width:0;}
+.dx-sub{display:block;font-size:.8rem;color:var(--muted);} .dx-sub.dp{display:none;}
+@media(max-width:640px){.dx-hd{display:none;} .dx-sub.dp{display:block;}}
+.dx-fin{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;background:var(--dash-bg);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.dx-fin>div{min-width:0;display:flex;flex-direction:column;} .dx-per{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere;}
+.dx-fin strong{font-size:1.15rem;color:var(--green-dark);white-space:nowrap;}
+.dx-sep{margin:14px 0 0;font-size:.9rem;color:var(--ink);}
+.nav-h{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 12px 4px;}
 .bar{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--green-light),var(--green));}
 /* ---------- App shell ---------- */
 #app{display:none;min-height:100vh;min-height:100dvh;}
@@ -422,7 +470,7 @@ const I18N = { fr: {
   'Utilization rate':"Taux d'utilisation",'Manual entries':'Saisies manuelles',
   'Billable today':"Facturable aujourd'hui",'Billable 7 days':'Facturable 7 jours',
   'Billable this month':'Facturable ce mois','Meals by department':'Repas par département',
-  'Meals by hour':'Repas par heure','No meals yet.':"Aucun repas pour l'instant.",
+  'Meals by hour':'Repas par heure','Management':'Gestion','No meals yet.':"Aucun repas pour l'instant.",
   // employees
   'No employees. Import the staff Excel file.':'Aucun employé. Importez le fichier Excel du personnel.',
   'All categories':'Toutes catégories','Open':'Ouvrir','Access override':"Dérogation d'accès",
@@ -934,7 +982,7 @@ async function logout(){
   stopScanner();
   SESSION=null; localStorage.removeItem('ntbc_session'); sessionStorage.removeItem('ntbc_session');
   if(CLOUD) OFFLINE_CACHE.forEach(c=>localStorage.removeItem(KEY(c)));
-  $('#app').classList.remove('on'); $('#login').style.display='flex';
+  document.body.classList.remove('dash-view'); $('#app').classList.remove('on'); $('#login').style.display='flex';
   $('#li-pass').value='';
 }
 function hideSplash(){ const s=$('#splash'); if(s) s.style.display='none'; }
@@ -973,9 +1021,14 @@ const NAV_ICONS={
   tests:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'
 };
 function navSvg(id){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICONS[id]||''}</svg>`; }
+const NAV_GROUPS=[['',['dashboard']],['Service',['scanner','journal','special','coupons']],
+  ['Management',['monthly','payments','statement','employees','badges','imports','reports']],['Administration',['settings','users','audit','tests']]];
 function buildNav(){
-  $('#nav').innerHTML = NAV.filter(n=>can(SESSION.role,n.id))
-    .map(n=>`<a data-sec="${n.id}" onclick="showSection('${n.id}')"><span class="ic">${navSvg(n.id)}</span> ${n.label}</a>`).join('');
+  const link=n=>`<a data-sec="${n.id}" onclick="showSection('${n.id}')"><span class="ic">${navSvg(n.id)}</span> ${n.label}</a>`;
+  $('#nav').innerHTML = NAV_GROUPS.map(([title,ids])=>{
+    const items=ids.map(id=>NAV.find(n=>n.id===id)).filter(n=>n&&can(SESSION.role,n.id));
+    return items.length?(title?`<div class="nav-h">${title}</div>`:'')+items.map(link).join(''):'';
+  }).join('');
 }
 
 /* ===================================================================
@@ -993,6 +1046,7 @@ function showSection(id){
   $('#s-'+id).classList.add('on');
   $$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===id));
   $('#mtitle').textContent=(NAV.find(n=>n.id===id)||{}).label||'';
+  document.body.classList.toggle('dash-view',id==='dashboard');
   closeNav();
   ({dashboard:renderDashboard,statement:renderStatement,payments:renderPayments,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,special:renderSpecial,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,
     imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,
@@ -2280,64 +2334,185 @@ async function importCoupons(ev){
 /* ===================================================================
    DASHBOARD
    =================================================================== */
+/* Dashboard: figures follow the chosen day. Usual meals only; special meals keep their own card.
+   One person = one usual meal, so "meals served" and "people served" are told apart: the participation
+   rate and the "left to serve" count only use eligible people, never the number of meals. */
+let DB_DAY=null;                              // day chosen; null = today
+let CLOUD_LOADED=false;                       // true once the first server read has finished (or failed)
+const T=(en,fr)=>LANG==='fr'?fr:en;
+const dxLoc=()=>LANG==='fr'?'fr-FR':'en-GB';
+const dxNum=n=>Number(n).toLocaleString(dxLoc());
+const dxPct=v=>Number(v).toLocaleString(dxLoc(),{maximumFractionDigits:1})+(LANG==='fr'?' %':'%');
+const dxAdd=(iso,n)=>{ const d=new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+const dxDate=(iso,o)=>new Date(iso+'T12:00:00Z').toLocaleDateString(dxLoc(),{timeZone:'UTC',...o});
+const dxPeriod=(a,b)=>a===b?frDate(a):frDate(a)+' – '+frDate(b);
+const dashCover=()=>CLOUD?dxAdd(todayISO(),-59):'2000-01-01';   // the device keeps about 60 days of meals
+function dashDay(){ const t=todayISO(), lo=dashCover(); const d=DB_DAY&&DB_DAY<t?DB_DAY:t; return d<lo?lo:d; }
+function setDashDay(v,focusId){ DB_DAY=(v&&v<todayISO())?v:null; renderDashboard(); if(focusId) $('#'+focusId)?.focus(); }
+function dashOpenLog(day){
+  if(SESSION.role==='FINANCE_VIEWER'){ FJ.from=day; FJ.to=day; } else LOG_DAY=day<todayISO()?day:null;
+  showSection('journal');
+}
+function dashExport(day){
+  if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
+  exportDaily(day,day);
+}
+const DX_ICON={
+  meals:'<path d="M4 3v5a3 3 0 0 0 6 0V3"/><path d="M7 3v18"/><path d="M17 3c-2 2-3 5-3 8h3v10"/>',
+  people:NAV_ICONS.employees, rate:NAV_ICONS.monthly,
+  money:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  scan:NAV_ICONS.scanner, down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+  cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/>'
+};
+const dxIcon=(k,cls)=>`<svg class="${cls||'dx-ic'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DX_ICON[k]}</svg>`;
+function dxCard(icon,label,value,sub,extra){
+  return `<div class="card dx-kpi"><div class="dx-kh"><span class="dx-kic">${dxIcon(icon)}</span><span class="dx-kl">${esc(label)}</span></div>
+    <div class="dx-kv">${value}</div>${sub?`<div class="dx-ks">${sub}</div>`:''}${extra||''}</div>`;
+}
 function renderDashboard(){
-  const day=$('#db-date')?$('#db-date').value:todayISO();
-  const emps=getEmployees();
-  const eligible=emps.filter(e=>CC.computeEligibility(e).eligible);
+  const box=$('#s-dashboard'); if(!box) return;
+  try{ box.innerHTML=dashHtml(); }
+  catch(e){
+    console.error(e);
+    box.innerHTML=`<div class="card" role="alert"><h2>${esc(T('Dashboard','Tableau de bord'))}</h2><p style="color:var(--danger);font-weight:700;">${esc(T('The dashboard could not be displayed.','Le tableau de bord n’a pas pu être affiché.'))}</p><button onclick="renderDashboard()">${esc(T('Try again','Réessayer'))}</button></div>`;
+    return;
+  }
+  translateDOM(box);
+  if(SESSION.role==='HR_ADMIN') refreshApprovals();
+}
+function dashHtml(){
+  const day=dashDay(), today=todayISO(), cover=dashCover(), hr=SESSION.role==='HR_ADMIN';
+  const canScan=can(SESSION.role,'scanner');
+  const head=`
+   <div class="dx-head">
+     <div class="dx-title"><h2>${esc(T('Dashboard','Tableau de bord'))}</h2><p class="muted">${esc(T('Follow your canteen service at a glance.','Suivez votre service de cantine en un coup d’œil.'))}</p></div>
+     <div class="dx-actions">
+       ${canScan?`<button onclick="showSection('scanner')">${dxIcon('scan','dx-bic')}<span>${esc(T('Open the scanner','Ouvrir le scanner'))}</span></button>`:''}
+       ${hr?`<button class="secondary" onclick="dashExport('${jsa(day)}')" title="${esc(T('Download the Excel report of the chosen day','Télécharger le rapport Excel du jour choisi'))}">${dxIcon('down','dx-bic')}<span>${esc(T('Export','Exporter'))}</span></button>`:''}
+     </div></div>`;
+  const filters=ctx=>`
+   <div class="dx-filters" role="group" aria-label="${esc(T('Day shown','Jour affiché'))}">
+     <button id="dx-today" class="dx-seg${day===today?' on':''}" aria-pressed="${day===today}" onclick="setDashDay(null,'dx-today')">${esc(T('Today','Aujourd’hui'))}</button>
+     <button id="dx-yest" class="dx-seg${day===dxAdd(today,-1)?' on':''}" aria-pressed="${day===dxAdd(today,-1)}" onclick="setDashDay('${dxAdd(today,-1)}','dx-yest')">${esc(T('Yesterday','Hier'))}</button>
+     <label class="dx-date" for="dx-date">${dxIcon('cal','dx-ic')}<span class="dx-dt">${esc(dxDate(day,{day:'numeric',month:'short',year:'numeric'}))}</span>
+       <input type="date" id="dx-date" value="${day}" min="${cover}" max="${today}" aria-label="${esc(T('Choose a date','Choisir une date'))}" onclick="try{this.showPicker()}catch(e){}" onchange="setDashDay(this.value,'dx-date')"></label>
+     <span class="dx-ctx">${ctx?dxIcon('people','dx-ic')+esc(ctx):''}</span>
+   </div>`;
+  if(CLOUD&&!CLOUD_LOADED&&!state.employees.length){
+    return head+filters('')+`<div class="card" role="status" aria-busy="true"><p class="muted" style="margin:0;">${esc(T('Loading data…','Chargement des données…'))}</p></div>`;
+  }
+  const eligible=getEmployees().filter(e=>CC.computeEligibility(e).eligible);
   const allValid=getMeals().filter(m=>m.status==='VALID');
-  // special meals are counted apart from the usual lunch
-  const meals=allValid.filter(m=>!isSpecialSvc(m.mealServiceId));
+  const meals=allValid.filter(m=>!isSpecialSvc(m.mealServiceId));       // usual meals
   const specialToday=allValid.filter(m=>m.mealDate===day&&isSpecialSvc(m.mealServiceId));
   const todays=meals.filter(m=>m.mealDate===day);
   const servedIds=new Set(todays.map(m=>String(m.employeeId)));
-  const notServed=eligible.filter(e=>!servedIds.has(String(e.employeeId)));
-  const util=CC.utilizationRate(eligible.length, eligible.filter(e=>servedIds.has(String(e.employeeId))).length);
-  const manualCount=todays.filter(m=>m.scanMethod==='MANUAL_ID').length;
-  // billable
-  const weekAgo=new Date(Date.now()-6*864e5).toISOString().slice(0,10);
-  const monthStart=day.slice(0,8)+'01';
+  const eligServed=eligible.filter(e=>servedIds.has(String(e.employeeId))).length;
+  const left=eligible.length-eligServed, others=servedIds.size-eligServed;
+  const rate=CC.utilizationRate(eligible.length,eligServed);
+  const noEligible=!eligible.length;
+  const ctxText=noEligible?T('No eligible employee','Aucun employé éligible'):T(`${dxNum(eligible.length)} eligible employees`,`${dxNum(eligible.length)} employés éligibles`);
+  const sumRange=(a,b)=>CC.billableSum(meals.filter(m=>m.mealDate>=a&&m.mealDate<=b));
+  const wkFrom=dxAdd(day,-6), moFrom=day.slice(0,8)+'01';
   const billDay=CC.billableSum(todays);
-  const billWeek=CC.billableSum(meals.filter(m=>m.mealDate>=weekAgo&&m.mealDate<=day));
-  const billMonth=CC.billableSum(meals.filter(m=>m.mealDate>=monthStart&&m.mealDate<=day));
-  // by department
-  const byDept={}; todays.forEach(m=>{const e=empById(m.employeeId);const d=e?.department||'—';byDept[d]=(byDept[d]||0)+1;});
-  const deptRows=Object.entries(byDept).sort((a,b)=>b[1]-a[1]);
-  const maxDept=Math.max(1,...deptRows.map(r=>r[1]));
-  // by hour
-  const byHour={}; todays.forEach(m=>{const h=new Date(m.scannedAt).getHours();byHour[h]=(byHour[h]||0)+1;});
-  const hourRows=Object.entries(byHour).sort((a,b)=>a[0]-b[0]);
 
-  $('#s-dashboard').innerHTML=`
-   <div class="flex-between"><h2 style="margin:0;">Dashboard</h2>
-     <div class="date-zone"><label>Date</label><input type="date" id="db-date" value="${day}" onchange="renderDashboard()"></div>
-   </div>
-   ${backupBanner()}
-   <div id="db-pending"></div>
-   <div class="card"><div class="kgrid">
-     ${kpi(eligible.length,'Eligible employees')}
-     ${kpi(todays.length,'Meals served ('+day+')')}
-     ${kpi(notServed.length,'Eligible not served')}
-     ${kpi(util+'%','Utilization rate')}
-     ${kpi(manualCount,'Manual entries')}
-     ${kpi(fmtMoney(billDay),'Billable today')}
-     ${kpi(fmtMoney(billWeek),'Billable 7 days')}
-     ${kpi(fmtMoney(billMonth),'Billable this month')}
-   </div></div>
-   ${specialToday.length?`<div class="card"><h3>Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="kgrid">${[...new Set(specialToday.map(m=>evId(m.mealServiceId)))].map(id=>{
+  /* four main cards */
+  const nElig=dxNum(eligible.length);
+  const subMeals=[
+    noEligible?T('No eligible employee','Aucun employé éligible'):T(`Out of ${nElig} eligible employees`,`Sur ${nElig} employés éligibles`),
+    others>0?T(`${dxNum(others)} person(s) served are not on today's eligible list`,`${dxNum(others)} personne(s) servie(s) hors liste des éligibles`):'',
+    todays.length>servedIds.size?T(`${dxNum(todays.length)} meals for ${dxNum(servedIds.size)} people`,`${dxNum(todays.length)} repas pour ${dxNum(servedIds.size)} personnes`):'',
+    specialToday.length?T(`Special meals are counted apart (${dxNum(specialToday.length)})`,`Repas spéciaux comptés à part (${dxNum(specialToday.length)})`):''
+  ].filter(Boolean).map(esc).join('<br>');
+  const cards=`<div class="dx-cards">
+    ${dxCard('meals',T('Meals served','Repas servis'),dxNum(todays.length),subMeals)}
+    ${dxCard('people',T('Left to serve','Restant à servir'),noEligible?'—':dxNum(left),esc(noEligible?T('No eligible employee','Aucun employé éligible'):T('eligible employees not served yet','employés éligibles pas encore servis')))}
+    ${dxCard('rate',T('Participation rate','Taux de participation'),noEligible?'—':dxPct(rate),
+       esc(noEligible?T('No eligible employee','Aucun employé éligible'):T(`${dxNum(eligServed)} of ${nElig} eligible employees`,`${dxNum(eligServed)} sur ${nElig} employés éligibles`)),
+       noEligible?'':`<div class="dx-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rate}" aria-label="${esc(T('Participation rate','Taux de participation'))}"><i style="width:${Math.min(100,rate)}%"></i></div>`)}
+    ${dxCard('money',T('Billable for the day','Facturable du jour'),`<span class="dx-mv">${esc(fmtMoney(billDay))}</span>`,esc(T('Usual meals only','Repas habituels uniquement')+' · '+frDate(day)))}
+  </div>`;
+
+  /* special meals + approvals + test cancellation: unchanged features */
+  const special=specialToday.length?`<div class="card"><h3>${esc(T('Special meals','Repas spéciaux'))}</h3><p class="small muted" style="margin:0 0 8px;">${esc(T('Reported apart from the usual meals above.','Comptés à part des repas habituels ci-dessus.'))}</p><div class="kgrid">${[...new Set(specialToday.map(m=>evId(m.mealServiceId)))].map(id=>{
        // the whole event: a catch-up day counts with the day it replaces
        const l=allValid.filter(m=>evId(m.mealServiceId)===id), days=[...new Set(l.map(m=>m.mealDate))].sort();
-       return `<div>${kpi(l.length+' · '+fmtMoney(CC.billableSum(l)),svcLabel(id)+(days.length>1?' ('+days.map(shortDate).join(' + ')+')':''))}${days.length>1?`<div class="small muted" style="margin-top:4px;">${days.map(d=>shortDate(d)+' : '+l.filter(m=>m.mealDate===d).length).join(' · ')}</div>`:''}</div>`; }).join('')}</div></div>`:''}
-   ${SESSION.role==='HR_ADMIN'&&(todays.length||specialToday.length)?`<div class="row" style="justify-content:flex-end;margin-bottom:12px;"><button class="secondary small" onclick="openCancelMeals()">Cancel test meals</button></div>`:''}
-   <div class="row dash-charts">
-     <div class="card grow"><h3>Meals by department</h3>${deptRows.length?deptRows.map(([d,n])=>`
-        <div class="row" style="margin:6px 0;"><div style="width:7.5rem;" class="small">${esc(d)}</div>
-        <div class="grow"><div class="bar" style="width:${Math.round(n/maxDept*100)}%;"></div></div><b>${n}</b></div>`).join(''):'<p class="muted small">No meals yet.</p>'}</div>
-     <div class="card grow"><h3>Meals by hour</h3>${hourRows.length?hourRows.map(([h,n])=>`
-        <div class="row" style="margin:6px 0;"><div style="width:3.75rem;" class="small">${String(h).padStart(2,'0')}:00</div>
-        <div class="grow"><div class="bar" style="width:${Math.round(n/Math.max(1,...hourRows.map(r=>r[1]))*100)}%;"></div></div><b>${n}</b></div>`).join(''):'<p class="muted small">No meals yet.</p>'}</div>
+       return `<div>${kpi(l.length+' · '+fmtMoney(CC.billableSum(l)),svcLabel(id)+(days.length>1?' ('+days.map(shortDate).join(' + ')+')':''))}${days.length>1?`<div class="small muted" style="margin-top:4px;">${days.map(d=>shortDate(d)+' : '+l.filter(m=>m.mealDate===d).length).join(' · ')}</div>`:''}</div>`; }).join('')}</div></div>`:'';
+  const cancel=hr&&(todays.length||specialToday.length)?`<div class="row" style="justify-content:flex-end;margin-bottom:12px;"><button class="secondary small" onclick="openCancelMeals()">${esc(T('Cancel test meals','Annuler des repas de test'))}</button></div>`:'';
+
+  /* by department: horizontal bars */
+  const byDept={}; todays.forEach(m=>{ const d=empById(m.employeeId)?.department||T('Not set','Non renseigné'); byDept[d]=(byDept[d]||0)+1; });
+  const deptRows=Object.entries(byDept).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const maxDept=Math.max(1,...deptRows.map(r=>r[1]));
+  const empty=t=>`<p class="muted small dx-empty">${esc(t)}</p>`;
+  const noMeals=T('No meal recorded on this date.','Aucun repas enregistré à cette date.');
+  const deptChart=deptRows.length?`<div class="dx-hbars" role="list">${deptRows.map(([d,n])=>{
+      const tip=T(`${d}: ${n} meal(s) (${dxPct(n/todays.length*100)})`,`${d} : ${n} repas (${dxPct(n/todays.length*100)})`);
+      return `<div class="dx-hrow" role="listitem" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="dx-hl">${esc(d)}</span><span class="dx-ht"><i style="width:${Math.max(2,Math.round(n/maxDept*100))}%"></i></span><b>${dxNum(n)}</b></div>`; }).join('')}</div>`:empty(noMeals);
+
+  /* by hour: histogram over the hours with passages (empty hours in between are real zeros) */
+  const byHour={}; todays.forEach(m=>{ const h=new Date(m.scannedAt).getHours(); byHour[h]=(byHour[h]||0)+1; });
+  const hrs=Object.keys(byHour).map(Number);
+  let hourChart=empty(noMeals);
+  if(hrs.length){
+    const lo=Math.min(...hrs), hi=Math.max(...hrs), maxH=Math.max(...Object.values(byHour)), cols=[];
+    for(let h=lo;h<=hi;h++){
+      const n=byHour[h]||0, lab=LANG==='fr'?h+' h':String(h).padStart(2,'0')+':00';
+      const tip=T(`${lab}: ${n} meal(s)`,`${lab} : ${n} repas`);
+      cols.push(`<div class="dx-col" role="listitem" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}"><b>${dxNum(n)}</b><span class="dx-bw"><i style="height:${n?Math.max(3,Math.round(n/maxH*100)):0}%"></i></span><span class="dx-cl">${esc(lab)}</span></div>`);
+    }
+    hourChart=`<div class="dx-hist" role="list">${cols.join('')}</div>`;
+  }
+
+  /* seven days up to the chosen day */
+  const series=[]; for(let i=6;i>=0;i--){ const d=dxAdd(day,-i); series.push({d,v:d<cover?null:meals.filter(m=>m.mealDate===d).length}); }
+  const known=series.filter(p=>p.v!=null), maxS=Math.max(1,...known.map(p=>p.v));
+  const X=i=>(i+.5)/7*100, Y=v=>8+v/maxS*80;
+  let path=''; series.forEach((p,i)=>{ if(p.v==null) return; path+=(path&&series[i-1]&&series[i-1].v!=null?' L':' M')+X(i).toFixed(2)+' '+(100-Y(p.v)).toFixed(2); });
+  const first=series.indexOf(known[0]), last=series.indexOf(known[known.length-1]);
+  const area=known.length>1&&last-first+1===known.length
+    ?`<path d="${path.trim()} L${X(last).toFixed(2)} 100 L${X(first).toFixed(2)} 100 Z" class="dx-area"/>`:'';
+  const trend=known.length?`<div class="dx-trend"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${area}<path d="${path.trim()}" class="dx-line" vector-effect="non-scaling-stroke"/></svg>
+      ${series.map((p,i)=>{ if(p.v==null) return '';
+        const tip=cap(dxDate(p.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+T(`: ${p.v} meal(s)`,` : ${p.v} repas`);
+        return `<span class="dx-pt${p.d===day?' sel':''}" style="left:${X(i)}%;bottom:${Y(p.v)}%" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}"><em>${dxNum(p.v)}</em></span>`; }).join('')}</div>
+     <div class="dx-days">${series.map(p=>`<span class="${p.d===day?'sel':''}">${esc(cap(dxDate(p.d,{weekday:'short',timeZone:'UTC'})))}<br>${esc(shortDate(p.d))}</span>`).join('')}</div>`
+    :empty(T('Data not available for this period.','Données indisponibles pour cette période.'));
+
+  /* latest passages */
+  const recent=allValid.filter(m=>m.mealDate===day).sort((a,b)=>new Date(b.scannedAt)-new Date(a.scannedAt));
+  const hm=m=>new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const passages=recent.length?`<div class="tablewrap" style="max-height:none;"><table class="dx-table"><thead><tr><th>${esc(T('Time','Heure'))}</th><th>${esc(T('Employee','Employé'))}</th><th class="dx-hd">${esc(T('Department','Département'))}</th><th>${esc(T('Mode','Mode'))}</th></tr></thead><tbody>${recent.slice(0,8).map(m=>{
+      const e=empById(m.employeeId)||{}, sp=isSpecialSvc(m.mealServiceId);
+      return `<tr><td style="white-space:nowrap;">${hm(m)}</td><td class="dx-nm"><b>${esc(e.fullName||m.employeeId)}</b><span class="dx-sub dp">${esc(e.department||'—')}</span>${sp?`<span class="dx-sub">${esc(evLabel(m.mealServiceId))}</span>`:''}</td><td class="dx-hd dx-nm">${esc(e.department||'—')}</td>
+        <td>${m.scanMethod==='MANUAL_ID'?`<span class="badge warn">${esc(T('Manual','Manuel'))}</span>`:`<span class="badge ok">${esc(T('Badge','Badge'))}</span>`}</td></tr>`; }).join('')}</tbody></table></div>
+     ${recent.length>8?`<p class="small muted" style="margin:8px 0 0;">${esc(T(`Latest 8 of ${dxNum(recent.length)}.`,`8 derniers sur ${dxNum(recent.length)}.`))}</p>`:''}`
+    :empty(T('No passage recorded on this date.','Aucun passage enregistré à cette date.'));
+
+  /* money over exact periods; a period reaching before the data kept on this device is not shown as a figure */
+  const money=(label,a,b)=>{ const ok=a>=cover; return `<div class="dx-fin"><div><b>${esc(label)}</b><span class="dx-per">${esc(dxPeriod(a,b))}${ok?'':' · '+esc(T('incomplete on this device','incomplet sur cet appareil'))}</span></div><strong>${ok?esc(fmtMoney(sumRange(a,b))):'—'}</strong></div>`; };
+  const monthLabel=day.slice(0,7)===today.slice(0,7)?T('This month','Mois en cours'):monthName(day.slice(0,7));
+  const finance=`<div class="card"><h3>${esc(T('Financial follow-up','Suivi financier'))}</h3>
+      ${money(T('Last 7 days','7 derniers jours'),wkFrom,day)}${money(monthLabel,moFrom,day)}
+      <p class="small muted" style="margin:8px 0 0;">${esc(T('Usual meals, at the billing rules in force. Special meals are reported apart.','Repas habituels, selon les règles de facturation en vigueur. Les repas spéciaux sont comptés à part.'))}</p>
+      <h4 class="dx-sep">${esc(T('Meals served · last 7 days','Repas servis · 7 derniers jours'))}</h4>${trend}</div>`;
+
+  return head+filters(ctxText)+`
+   ${backupBanner()}
+   <div id="db-pending"></div>
+   ${cards}
+   ${special}
+   ${cancel}
+   <div class="dx-two">
+     <div class="card"><h3>${esc(T('Meals by department','Repas par département'))}</h3>${deptChart}</div>
+     <div class="card"><h3>${esc(T('Peak hours','Affluence par heure'))}</h3>${hourChart}</div>
+   </div>
+   <div class="dx-bottom">
+     <div class="card"><div class="dx-ph"><h3>${esc(T('Latest passages','Derniers passages'))}</h3><button class="ghost small" onclick="dashOpenLog('${jsa(day)}')">${esc(T('See the log','Voir le journal'))} →</button></div>${passages}</div>
+     ${finance}
    </div>`;
-  if(SESSION.role==='HR_ADMIN') refreshApprovals();
 }
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 function kpi(v,l){ return `<div class="kpi"><span class="v">${v}</span><span class="l">${esc(l)}</span></div>`; }
 
 /* ---------- manual entries made by a provider: HR confirms or refuses them ---------- */
@@ -2382,7 +2557,7 @@ async function decideMeal(i,accept){
 let cancelList=[], cancelBusy=false;
 async function openCancelMeals(){
   if(SESSION.role!=='HR_ADMIN') return;
-  const day=$('#db-date')?$('#db-date').value:todayISO();
+  const day=dashDay();
   if(CLOUD){ // read the server, so meals scanned on other devices are listed with their real ids
     await flushPendingMeals();
     let res; try{ res=await SB.from('meal_records').select('*').eq('meal_date',day).eq('status','VALID').order('scanned_at'); }catch(e){ res={error:e}; }
@@ -3122,9 +3297,11 @@ async function cloudLoadAll(){
     if(got(providers)) state.providers=providers.data.map(p=>({id:p.id,name:p.name,contact:p.contact,status:p.status}));
     if(got(emps)&&got(badges)) saveOfflineCache(); else toast('No connection to the server: using the data saved on this device.');
     if(SESSION) buildNav();
+    CLOUD_LOADED=true;
     if(CURRENT) showSection(CURRENT);
     flushPendingMeals();
   }catch(e){ toast('Cloud load failed: '+(e.message||e)); }
+  finally{ if(!CLOUD_LOADED){ CLOUD_LOADED=true; if(CURRENT==='dashboard') renderDashboard(); } }
   // realtime meals — subscribe ONCE, in its own guarded block so a realtime
   // hiccup never breaks the data load or shows an error toast.
   try{
