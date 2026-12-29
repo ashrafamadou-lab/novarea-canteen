@@ -264,7 +264,8 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
 .nav a .ic{width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .nav a .ic svg{width:18px;height:18px;display:block;stroke-width:1.6;}
 .nav a.active .ic{color:#c3d82e;}
-.nav-h{flex:none;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);line-height:1.2;padding:10px 13px 4px;overflow-wrap:anywhere;}
+.nav-g{display:flex;flex-direction:column;gap:inherit;flex:none;}
+.nav-h{border:0;border-radius:0;background:none;box-shadow:none;width:100%;text-align:left;pointer-events:none;flex:none;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);line-height:1.2;padding:10px 13px 4px;overflow-wrap:anywhere;}
 @media(max-height:850px){.nav{--o:13.5rem;gap:1px;} .nav-h{padding-top:7px;padding-bottom:2px;} .sidebar .brand{padding-bottom:8px;}}
 @media(max-height:740px){.nav{--o:11.9rem;gap:0;} .nav-h{padding-top:4px;padding-bottom:1px;}}
 .av{width:36px;height:36px;padding:0;flex:none;border:0;border-radius:50%;background:#0b6b38;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;box-shadow:none;}
@@ -316,12 +317,19 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
   .nav{scrollbar-color:rgba(255,255,255,.35) transparent;}
   .nav a,:root[data-theme="dark"] .nav a{color:rgba(255,255,255,.88);border-radius:20px;padding-left:14px;} .nav a:hover,:root[data-theme="dark"] .nav a:hover{background:rgba(255,255,255,.1);color:#fff;}
   .nav a.active,:root[data-theme="dark"] .nav a.active{background:#fff;color:#0d4526;box-shadow:0 6px 16px rgba(0,0,0,.16);} .nav a.active .ic{color:#2f8f3e;}
-  .nav-h{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.72);} .nav-h::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.18);}
+  .nav{--o:(236px + 5.5rem);gap:3px;} .nav a{min-height:clamp(38px,calc((100dvh - var(--o))/15),44px);}
+  .nav-h{display:flex;align-items:center;gap:10px;padding:16px 14px 6px;color:rgba(255,255,255,.72);} .nav-h::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.18);}
   #app .sidebar :focus-visible{outline-color:#d3e65a;}
   .content{padding:1.4rem 1.6rem 1.6rem;}
   :root[data-theme="dark"] #app.on{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09);box-shadow:none;} :root[data-theme="dark"] #app::before,:root[data-theme="dark"] #app::after{opacity:.16;}
 }
-@media(min-width:901px) and (max-height:850px){:root{--fr:8px;--gap:8px;} #app.on{border-radius:28px;} .sidebar,:root[data-theme="dark"] .sidebar{padding:12px 14px 10px;border-radius:21px;}}
+@media(min-width:901px) and (max-height:895px){:root{--fr:8px;--gap:8px;} #app.on{border-radius:28px;} .sidebar,:root[data-theme="dark"] .sidebar{padding:14px 14px 12px;border-radius:21px;} .nav{--o:(166px + 5.6rem);gap:2px;} .nav a{min-height:clamp(35px,calc((100dvh - var(--o))/15),42px);} .nav-h{padding:12px 14px 4px;}}
+@media(min-width:901px){
+  .nav.fold{gap:4px;} .nav.fold a,.nav.fold .nav-h{min-height:clamp(32px,calc((100dvh - 124px - 4.2rem)/10),44px);}
+  .nav.fold .nav-h{pointer-events:auto;cursor:pointer;padding:3px 14px;border-radius:20px;font-size:.74rem;color:rgba(255,255,255,.82);} .nav.fold .nav-h:hover{background:rgba(255,255,255,.1);color:#fff;filter:none;}
+  .nav.fold .nav-h::before{content:"";order:2;width:7px;height:7px;margin:-3px 3px 0 0;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);} .nav.fold .nav-h.shut::before{margin-top:0;transform:rotate(-45deg);}
+  .nav.fold .nav-g.shut{display:none;}
+}
 /* wide screens: stacks of independent cards (Settings) flow in two columns instead of stretching across the page */
 @media(min-width:1500px){
   .set-cols{column-count:2;column-gap:16px;}
@@ -1167,13 +1175,28 @@ const NAV_ICONS={
 function navSvg(id){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICONS[id]||''}</svg>`; }
 const NAV_GROUPS=[['',['dashboard']],['Service',['scanner','journal','special','coupons']],
   ['Management',['monthly','payments','statement','employees','badges','imports','reports']],['Administration',['settings','users','audit','tests']]];
+let NAV_OPEN='';
 function buildNav(){
   const link=n=>`<a href="#" data-sec="${n.id}" onclick="showSection('${n.id}');return false;"><span class="ic">${navSvg(n.id)}</span> ${n.label}</a>`;
   $('#nav').innerHTML = NAV_GROUPS.map(([title,ids])=>{
     const items=ids.map(id=>NAV.find(n=>n.id===id)).filter(n=>n&&can(SESSION.role,n.id));
-    return items.length?(title?`<div class="nav-h">${title}</div>`:'')+items.map(link).join(''):'';
+    return items.length?(title?`<button type="button" class="nav-h" data-g="${title}" onclick="openGroup('${title}',true)">${title}</button>`:'')+`<div class="nav-g" data-g="${title}">${items.map(link).join('')}</div>`:'';
   }).join('');
+  openGroup(NAV_OPEN||'Service'); fitNav();
 }
+// low screens: the headings fold, one category open at a time, so the lines keep their space and nothing scrolls away
+function openGroup(title,toggle){
+  NAV_OPEN=toggle&&NAV_OPEN===title?'-':title;
+  $$('#nav [data-g]').forEach(e=>{ const on=!e.dataset.g||e.dataset.g===NAV_OPEN; e.classList.toggle('shut',!on); if(e.tagName==='BUTTON') e.setAttribute('aria-expanded',on||!$('#nav').classList.contains('fold')); });
+}
+function fitNav(){
+  const n=$('#nav'); if(!n.clientHeight) return;
+  n.classList.remove('fold');
+  const fold=innerWidth>900&&n.scrollHeight>n.clientHeight+1;
+  n.classList.toggle('fold',fold);
+  n.querySelectorAll('.nav-h').forEach(b=>{ b.tabIndex=fold?0:-1; b.setAttribute('aria-expanded',!fold||!b.classList.contains('shut')); });
+}
+if('ResizeObserver' in window) new ResizeObserver(()=>requestAnimationFrame(()=>{ if(SESSION) fitNav(); })).observe($('#nav'));
 
 /* ===================================================================
    NAV / ROUTING
@@ -1198,6 +1221,7 @@ function showSection(id){
   $$('.section').forEach(s=>s.classList.remove('on'));
   $('#s-'+id).classList.add('on');
   $$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===id));
+  { const g=NAV_GROUPS.find(g=>g[1].includes(id)); if(g&&g[0]) openGroup(g[0]); }
   $('#mtitle').textContent=(NAV.find(n=>n.id===id)||{}).label||'';
   closeNav();
   ({dashboard:renderDashboard,statement:renderStatement,payments:renderPayments,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,special:renderSpecial,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,
