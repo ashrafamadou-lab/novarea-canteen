@@ -108,23 +108,24 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 .badge.warn{background:var(--warn-bg);color:var(--warn);}
 .badge.neutral{background:rgba(0,0,0,.06);color:var(--ink-2);}
 .pill{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid var(--border-2);font-size:.8rem;}
-.kpi{display:flex;flex-direction:column;gap:2px;min-width:min(9.4rem,100%);}
+.kpi{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:12px;background:var(--dash-bg);border:1px solid var(--dash-line);}
+.kpi .kt{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.kpi .kic{width:34px;height:34px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--green-bg);color:var(--green-dark);} .kpi .kic svg{width:18px;height:18px;}
+.kpi.warn .kic{background:var(--warn-bg);color:var(--warn);} .kpi.warn .v{color:var(--warn);}
+.kpi.no .kic{background:var(--danger-bg);color:var(--danger);} .kpi.no .v{color:var(--danger);}
 .kpi .v{font-size:1.3rem;font-weight:800;color:var(--green-dark);line-height:1.1;word-break:break-word;}
-.kpi .l{font-size:.76rem;color:var(--muted);}
-.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:12px;}
-/* ---------- Dashboard: flat light background, white cards, discreet borders ---------- */
-:root{--dash-bg:#f4f6f5;--dash-card:#fff;--dash-line:#e1e7e2;--dash-shadow:0 1px 2px rgba(20,40,28,.06),0 2px 6px rgba(20,40,28,.04);}
-:root[data-theme="dark"]{--dash-bg:#0c150f;--dash-card:#15231a;--dash-line:rgba(255,255,255,.1);--dash-shadow:0 1px 3px rgba(0,0,0,.45);}
-body.dash-view,:root[data-theme="dark"] body.dash-view{background:var(--dash-bg);}
-body.dash-view::before,body.dash-view::after{display:none;}
-body.dash-view .sidebar,body.dash-view .mtopbar{background:var(--dash-card);backdrop-filter:none;-webkit-backdrop-filter:none;}
-#s-dashboard .card{background:var(--dash-card);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--dash-line);border-radius:14px;box-shadow:var(--dash-shadow);padding:16px;margin-bottom:12px;min-width:0;}
-#s-dashboard h2{margin:0;font-size:1.5rem;font-weight:800;color:var(--ink);}
-#s-dashboard h3{font-size:1rem;margin:0 0 10px;color:var(--ink);}
-#s-dashboard :focus-visible{outline:2px solid var(--green);outline-offset:2px;}
-#s-dashboard button.secondary{background:var(--dash-card);}
-.dx-head{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
-.dx-title{min-width:0;flex:1 1 16rem;} .dx-title p{margin:4px 0 0;}
+.kpi .l{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere;}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:10px;}
+@media(max-width:520px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;} .kpi{flex-direction:column;align-items:flex-start;gap:6px;padding:10px;} .kpi .v{font-size:1.15rem;}}
+/* ---------- Shared look: white cards with discreet borders over the green gradient ---------- */
+:root{--dash-bg:#f1f6f2;--dash-card:#fff;--dash-line:#e1e7e2;--dash-shadow:0 1px 2px rgba(20,40,28,.06),0 2px 6px rgba(20,40,28,.04);}
+:root[data-theme="dark"]{--dash-bg:#1b2c21;--dash-card:#15231a;--dash-line:rgba(255,255,255,.1);--dash-shadow:0 1px 3px rgba(0,0,0,.45);}
+input[type=checkbox],input[type=radio]{accent-color:var(--green);}
+.section .card{background:var(--dash-card);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--dash-line);border-radius:14px;box-shadow:var(--dash-shadow);padding:16px;margin-bottom:12px;min-width:0;}
+#app h2{margin:0;font-size:1.5rem;font-weight:800;color:var(--ink);}
+.section h3,.modal h3{font-size:1rem;margin:0 0 10px;color:var(--ink);}
+#app :focus-visible,.modal :focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+#app button.secondary,#app .btn.secondary,.modal button.secondary,.modal .btn.secondary{background:var(--dash-card);color:var(--ink);border:1px solid var(--dash-line);}
 .dx-actions{display:flex;flex-wrap:wrap;gap:10px;}
 .dx-actions button{display:inline-flex;align-items:center;gap:8px;max-width:100%;} .dx-bic{width:18px;height:18px;flex:none;}
 .dx-filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px;}
@@ -138,7 +139,7 @@ body.dash-view .sidebar,body.dash-view .mtopbar{background:var(--dash-card);back
 .dx-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px;}
 @media(min-width:1280px){.dx-cards{grid-template-columns:repeat(4,minmax(0,1fr));}}
 @media(max-width:520px){.dx-cards{grid-template-columns:minmax(0,1fr);}}
-#s-dashboard .dx-cards .card{margin:0;}
+.section .dx-cards .card{margin:0;}
 .dx-kh{display:flex;align-items:center;gap:10px;}
 .dx-kic{width:36px;height:36px;border-radius:50%;background:var(--green-bg);color:var(--green-dark);display:inline-flex;align-items:center;justify-content:center;flex:none;} .dx-kic svg{width:19px;height:19px;}
 .dx-kl{font-weight:700;color:var(--ink);min-width:0;overflow-wrap:anywhere;}
@@ -146,7 +147,7 @@ body.dash-view .sidebar,body.dash-view .mtopbar{background:var(--dash-card);back
 .dx-ks{font-size:.85rem;color:var(--muted);margin-top:4px;overflow-wrap:anywhere;}
 .dx-prog{height:10px;border-radius:6px;background:var(--dash-line);margin-top:12px;overflow:hidden;} .dx-prog i{display:block;height:100%;background:var(--green);border-radius:6px;}
 .dx-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:12px;margin-bottom:12px;}
-#s-dashboard .dx-two .card,#s-dashboard .dx-bottom .card{margin:0;}
+.section .dx-two .card,.section .dx-bottom .card,.section .hero-row .card,.section .split .card{margin:0;}
 .dx-empty{margin:8px 0;}
 .dx-hbars{max-height:17rem;overflow-y:auto;padding-right:4px;}
 .dx-hrow{display:grid;grid-template-columns:minmax(4.5rem,8rem) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 2px;border-radius:8px;}
@@ -164,7 +165,6 @@ body.dash-view .sidebar,body.dash-view .mtopbar{background:var(--dash-card);back
 .dx-bottom{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start;}
 @media(max-width:1000px){.dx-bottom{grid-template-columns:minmax(0,1fr);}}
 .dx-ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:8px;} .dx-ph h3{margin:0;}
-.dx-table th{background:var(--dash-bg);position:static;}
 .dx-nm{overflow-wrap:anywhere;min-width:0;}
 .dx-sub{display:block;font-size:.8rem;color:var(--muted);} .dx-sub.dp{display:none;}
 @media(max-width:640px){.dx-hd{display:none;} .dx-sub.dp{display:block;}}
@@ -173,11 +173,59 @@ body.dash-view .sidebar,body.dash-view .mtopbar{background:var(--dash-card);back
 .dx-fin strong{font-size:1.15rem;color:var(--green-dark);white-space:nowrap;}
 .dx-sep{margin:14px 0 0;font-size:.9rem;color:var(--ink);}
 .nav-h{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 12px 4px;}
-.bar{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--green-light),var(--green));}
+/* page header: same block on every screen */
+.pg-head{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-bottom:16px;}
+.pg-ic{width:44px;height:44px;flex:none;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a7d38,#1a5c25);color:#fff;box-shadow:var(--shadow-sm);} .pg-ic svg{width:22px;height:22px;}
+.pg-t{flex:1 1 14rem;min-width:0;} .pg-t h2{overflow-wrap:anywhere;} .pg-t p{margin:3px 0 0;color:var(--ink-2);font-size:.92rem;}
+.pg-r{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:100%;}
+@media(max-width:520px){.pg-ic{display:none;}}
+/* amount block: the one figure to read first */
+.section .card.hero{background:linear-gradient(135deg,#1a5c25,#2a7d38);border-color:transparent;color:#fff;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;}
+.hero::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:rgba(139,197,63,.28);}
+.hero>*{position:relative;z-index:1;} .hero .muted{color:rgba(255,255,255,.88);}
+.hero-l{font-size:.9rem;font-weight:600;overflow-wrap:anywhere;} .hero-v{font-size:2rem;font-weight:800;line-height:1.15;margin:4px 0;overflow-wrap:anywhere;} .hero p{margin:4px 0 0;}
+.flag{display:inline-block;margin-top:8px;padding:6px 10px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:.85rem;font-weight:700;} .hero .flag{background:#fff4e0;color:#7a4f0c;}
+.hero-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px;margin-bottom:12px;}
+.amt{background:var(--green-bg);border-radius:12px;padding:12px 14px;margin-top:12px;} .amt b{display:block;font-size:1.6rem;font-weight:800;color:var(--green-dark);line-height:1.2;overflow-wrap:anywhere;}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:start;margin:0 auto 12px;}
+.split.scan{grid-template-columns:minmax(0,32.5rem) minmax(0,24rem);justify-content:center;}
+@media(max-width:1000px){.hero-row,.split,.split.scan{grid-template-columns:minmax(0,1fr);} .split.scan{justify-items:stretch;}}
+.dx-col.thin{flex-basis:1.7rem;} .dx-hist.many{gap:4px;} .dx-hist.many .dx-col b{font-size:.72rem;} .dx-col.off .dx-cl{opacity:.6;}
+.section p[id$=-count]:empty,.section #bulk-photo-status:empty{display:none;} .kgrid.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+.kgrid.info{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));} .kgrid.info .kpi{flex-direction:row;align-items:center;} .kgrid.info .v{font-size:1rem;overflow-wrap:break-word;}
+.nw{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
+@media(max-width:700px){#s-scanner .pg-t{display:none;} #s-scanner .pg-head{margin-bottom:10px;}}
+.mini{display:block;height:6px;border-radius:4px;background:var(--dash-line);margin-top:6px;overflow:hidden;max-width:14rem;} .mini i{display:block;height:100%;background:var(--green);border-radius:4px;}
+/* people */
+.who{display:flex;align-items:center;gap:10px;min-width:0;} .who>span:last-child{min-width:0;overflow-wrap:anywhere;}
+.ava{width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:var(--green-bg);color:var(--green-dark);font-size:.75rem;font-weight:800;} .ava img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;}
+.feed{list-style:none;margin:0;padding:0;} .feed li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--dash-line);} .feed li:first-child{border-top:0;} .feed .who{flex:1;} .feed time{color:var(--muted);font-size:.85rem;white-space:nowrap;}
+/* tables: only on screen, the printed documents keep their own style */
+.section .tablewrap,.modal .tablewrap{border:1px solid var(--dash-line);}
+.section th,.modal th{background:var(--dash-bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--dash-line);z-index:1;}
+.section td,.modal td{border-bottom:1px solid var(--dash-line);} .section tbody tr:last-child td{border-bottom:0;}
+.section tbody tr:hover td{background:var(--dash-bg);} .section tr.tot td{background:var(--green-bg);}
+.section table .badge{white-space:nowrap;}
+/* empty, loading */
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:22px 12px;color:var(--muted);font-size:.92rem;} .empty svg{width:30px;height:30px;opacity:.65;}
+.loading{display:flex;align-items:center;gap:10px;} .loading::before{content:"";width:18px;height:18px;flex:none;border:2px solid rgba(47,143,62,.25);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;}
+/* buttons, fields */
+.has-ic{display:inline-flex;align-items:center;justify-content:center;gap:8px;} .has-ic svg.bic{width:17px;height:17px;flex:none;}
+.section input:not([type=checkbox]):not([type=file]),.section select,.modal input:not([type=checkbox]):not([type=file]),.modal select{border-color:var(--dash-line);}
+.section input[type=file]{border:2px dashed rgba(47,143,62,.4);background:var(--dash-bg);padding:18px 14px;cursor:pointer;}
+.section input[type=file]::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:8px 14px;margin-right:12px;background:var(--green);color:#fff;cursor:pointer;}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:12px;margin-bottom:12px;}
+#app button.act{display:flex;align-items:flex-start;gap:12px;text-align:left;background:var(--dash-card);color:var(--ink);border:1px solid var(--dash-line);border-radius:14px;box-shadow:var(--dash-shadow);padding:16px;} #app button.act:hover{border-color:var(--green);}
+.act>span:last-child{min-width:0;} .act b{display:block;} .act small{display:block;color:var(--muted);font-weight:500;font-size:.85rem;margin-top:2px;}
+.hi{display:flex;align-items:center;gap:8px;} .hi svg{width:19px;height:19px;flex:none;color:var(--green-dark);}
+details.card>summary{list-style:none;position:relative;padding-right:28px;} details.card>summary::-webkit-details-marker{display:none;} details.card>summary::after{content:"";position:absolute;right:6px;top:.35em;width:8px;height:8px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);transition:transform .15s;} details.card[open]>summary::after{transform:rotate(-135deg);}
+.section .scan-result.idle{background:var(--dash-bg);}
+.modal.glass,#login .box.glass{background:var(--dash-card);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--dash-line);}
+@media(prefers-reduced-motion:reduce){.section.on{animation:none;} .sidebar{transition:none;}}
 /* ---------- App shell ---------- */
 #app{display:none;min-height:100vh;min-height:100dvh;}
 #app.on{display:flex;}
-.sidebar{width:15rem;flex-shrink:0;position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:6px;padding:16px 12px;background:rgba(255,255,255,.55);backdrop-filter:blur(20px) saturate(170%);border-right:1px solid var(--border);}
+.sidebar{width:15rem;flex-shrink:0;position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:6px;padding:16px 12px;background:rgba(255,255,255,.72);backdrop-filter:blur(20px) saturate(170%);border-right:1px solid var(--border);}
 .brand{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:4px 8px 14px;}
 .brand img{height:1.875rem;width:auto;max-width:100%;}
 .brand-sub{color:var(--green-dark);font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.82;}
@@ -209,7 +257,7 @@ body.dash-view .sidebar,body.dash-view .mtopbar{background:var(--dash-card);back
 /* wide screens: stacks of independent cards (Settings) flow in two columns instead of stretching across the page */
 @media(min-width:1500px){
   #s-settings{column-count:2;column-gap:16px;}
-  #s-settings>h1,#s-settings>h2{column-span:all;}
+  #s-settings>.pg-head{column-span:all;}
   #s-settings .card{break-inside:avoid;}
 }
 /* ---------- Login ---------- */
@@ -470,7 +518,8 @@ const I18N = { fr: {
   'Utilization rate':"Taux d'utilisation",'Manual entries':'Saisies manuelles',
   'Billable today':"Facturable aujourd'hui",'Billable 7 days':'Facturable 7 jours',
   'Billable this month':'Facturable ce mois','Meals by department':'Repas par département',
-  'Meals by hour':'Repas par heure','Management':'Gestion','No meals yet.':"Aucun repas pour l'instant.",
+  'Meals by hour':'Repas par heure','Management':'Gestion','📷 Import photos':'📷 Importer des photos','📷 Upload photo':'📷 Choisir une photo','Appears on the printed badge.':'Apparaît sur le badge imprimé.','Upload the current':'Importez le classeur',
+  'workbook. The app auto-detects the employee sheet by its headers (Employee ID + Staff/ANPE/PSIE), previews the changes, then imports on your confirmation.':"actuel. L’application repère la feuille du personnel grâce à ses en-têtes (matricule + Staff/ANPE/PSIE), affiche un aperçu des changements, puis importe après votre confirmation.",'No eligible employee.':'Aucun employé éligible.','No meals yet.':"Aucun repas pour l'instant.",
   // employees
   'No employees. Import the staff Excel file.':'Aucun employé. Importez le fichier Excel du personnel.',
   'All categories':'Toutes catégories','Open':'Ouvrir','Access override':"Dérogation d'accès",
@@ -482,8 +531,6 @@ const I18N = { fr: {
   'No printable badge.':'Aucun badge à imprimer.','CANTEEN ACCESS':'ACCÈS CANTINE',
   // import
   'Import staff list (Excel)':'Importer la liste du personnel (Excel)','Import history':'Historique des imports',
-  'Upload the current ':'Importez le classeur ',
-  ' workbook. The app auto-detects the employee sheet by its headers (Employee ID + Staff/ANPE/PSIE), previews the changes, then imports on your confirmation.':' actuel. L\'app détecte automatiquement la feuille des employés grâce à ses en-têtes (Employee ID + Staff/ANPE/PSIE), affiche un aperçu, puis importe après votre confirmation.',
   'Reading workbook…':'Lecture du classeur…','No imports yet.':'Aucun import.',
   '❌ Could not find an employee sheet (need Employee ID + Staff/ANPE/PSIE headers).':'❌ Feuille des employés introuvable (en-têtes Employee ID + Staff/ANPE/PSIE requis).',
   'Preview — confirm to apply':'Aperçu — confirmer pour appliquer','✔ Confirm import':"✔ Confirmer l'import",
@@ -661,6 +708,18 @@ const PATTERNS = [
   [/^· (\d+) rows · (\d+) exit IDs$/, m=>`· ${m[1]} lignes · ${m[2]} IDs de sortie`],
   [/^Employees$/, ()=>'Employés']
 ];
+const BTN_ICON={'⬇':'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+  '▶':'<path d="M7 4l13 8-13 8z"/>','⏸':'<path d="M8 5v14M16 5v14"/>','⌨':'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  '📷':'<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
+  '🖨':'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>','➕':'<path d="M12 5v14M5 12h14"/>',
+  '✔':'<path d="m5 12 5 5L20 7"/>','↺':'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>','⎋':'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'};
+const BTN_SYMBOL=new RegExp('^\\s*('+Object.keys(BTN_ICON).join('|')+')\\uFE0F?\\s*','u');
+function iconise(n){
+  const b=n.parentElement; if(!b||!(b.tagName==='BUTTON'||b.classList.contains('btn'))) return;
+  const m=n.nodeValue.match(BTN_SYMBOL); if(!m) return;
+  n.nodeValue=n.nodeValue.slice(m[0].length); b.classList.add('has-ic');
+  if(!b.querySelector('svg.bic')) b.insertAdjacentHTML('afterbegin','<svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+BTN_ICON[m[1]]+'</svg>');
+}
 function trPhrase(raw){
   if(LANG!=='fr' || raw==null) return null;
   if(I18N.fr[raw]!==undefined) return I18N.fr[raw];
@@ -680,6 +739,7 @@ function translateDOM(root){
     const raw=n._en.trim(); if(!raw) return;
     const fr=trPhrase(raw);
     n.nodeValue = (LANG==='fr'&&fr!=null) ? n._en.replace(raw,fr) : n._en;
+    iconise(n);
   });
   root.querySelectorAll('[placeholder]').forEach(el=>{
     if(el._enPh===undefined) el._enPh=el.getAttribute('placeholder');
@@ -982,7 +1042,7 @@ async function logout(){
   stopScanner();
   SESSION=null; localStorage.removeItem('ntbc_session'); sessionStorage.removeItem('ntbc_session');
   if(CLOUD) OFFLINE_CACHE.forEach(c=>localStorage.removeItem(KEY(c)));
-  document.body.classList.remove('dash-view'); $('#app').classList.remove('on'); $('#login').style.display='flex';
+  $('#app').classList.remove('on'); $('#login').style.display='flex';
   $('#li-pass').value='';
 }
 function hideSplash(){ const s=$('#splash'); if(s) s.style.display='none'; }
@@ -1024,7 +1084,7 @@ function navSvg(id){ return `<svg viewBox="0 0 24 24" fill="none" stroke="curren
 const NAV_GROUPS=[['',['dashboard']],['Service',['scanner','journal','special','coupons']],
   ['Management',['monthly','payments','statement','employees','badges','imports','reports']],['Administration',['settings','users','audit','tests']]];
 function buildNav(){
-  const link=n=>`<a data-sec="${n.id}" onclick="showSection('${n.id}')"><span class="ic">${navSvg(n.id)}</span> ${n.label}</a>`;
+  const link=n=>`<a href="#" data-sec="${n.id}" onclick="showSection('${n.id}');return false;"><span class="ic">${navSvg(n.id)}</span> ${n.label}</a>`;
   $('#nav').innerHTML = NAV_GROUPS.map(([title,ids])=>{
     const items=ids.map(id=>NAV.find(n=>n.id===id)).filter(n=>n&&can(SESSION.role,n.id));
     return items.length?(title?`<div class="nav-h">${title}</div>`:'')+items.map(link).join(''):'';
@@ -1046,7 +1106,6 @@ function showSection(id){
   $('#s-'+id).classList.add('on');
   $$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.sec===id));
   $('#mtitle').textContent=(NAV.find(n=>n.id===id)||{}).label||'';
-  document.body.classList.toggle('dash-view',id==='dashboard');
   closeNav();
   ({dashboard:renderDashboard,statement:renderStatement,payments:renderPayments,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,special:renderSpecial,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,
     imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,
@@ -1077,7 +1136,7 @@ function pickService(id){
 function drawServiceBar(){
   const box=$('#scan-services'); if(!box) return;
   const list=dayServices(), current=activeService();
-  box.innerHTML=list.length<2?'':`<div class="card solid" style="max-width:32.5rem;margin:14px auto 0;">
+  box.innerHTML=list.length<2?'':`<div class="card" style="max-width:57.25rem;margin:0 auto 12px;">
     <div class="small muted" style="margin-bottom:8px;">Two meals today — choose the one being served:</div>
     <div class="row">${list.map(s=>`<button class="grow ${s.id===current.id?'':'secondary'}" aria-pressed="${s.id===current.id}" onclick="pickService('${jsa(s.id)}')">${esc(s.label)}</button>`).join('')}</div></div>`;
   const name=$('#scan-svc'); if(name) name.textContent=current.label;
@@ -1107,21 +1166,16 @@ function renderScanner(){
   if((scanRunning||camStarting) && $('#scan-reader')){ drawServiceBar(); refreshScanCount(); updateScanConn(); setScanButton(true); return; }
   if(!dayServices().length){
     if(scanRunning||camStarting) stopScanner();
-    $('#s-scanner').innerHTML='<h2 style="margin:0;">Scanner</h2><div class="card" style="margin-top:14px;"><p style="margin:0;">None of your meals is served today.</p></div>';
+    $('#s-scanner').innerHTML=pageHead('scanner','Scanner')+`<div class="card">${emptyBox('None of your meals is served today.','cal')}</div>`;
     translateDOM($('#s-scanner')); return;
   }
   const svc=activeService();
   $('#s-scanner').innerHTML=`
-   <div class="flex-between">
-     <h2 style="margin:0;">Scanner</h2>
-     <div class="row">
-       <span class="pill"><span class="conn-dot" id="scan-conn"></span><span id="scan-conn-t"></span></span>
+   ${pageHead('scanner','Scanner',`<span class="pill"><span class="conn-dot" id="scan-conn"></span><span id="scan-conn-t"></span></span>
        <span class="pill">Service: <b>&nbsp;<span id="scan-svc">${esc(svc.label)}</span></b></span>
-       <span class="pill">Served today: <b id="scan-count">&nbsp;${scanTodayCount()}</b></span>
-     </div>
-   </div>
+       <span class="pill">Served today: <b id="scan-count">&nbsp;${scanTodayCount()}</b></span>`)}
    <div id="scan-services"></div>
-   <div class="card solid" style="max-width:32.5rem;margin:14px auto;">
+   <div class="split scan"><div class="card">
      <div id="scan-view"><div id="scan-reader"></div></div>
      <div class="row" style="margin-top:12px;justify-content:center;">
        <button id="scan-start" onclick="startScanner()">▶ Start camera</button>
@@ -1129,15 +1183,28 @@ function renderScanner(){
        <button class="secondary" onclick="manualEntry()">⌨ Manual ID</button>
      </div>
      <div id="scan-result" class="scan-result idle"><div>Point the camera at a badge QR code.</div></div>
-   </div>`;
-  updateScanConn(); drawServiceBar();
+   </div><div id="scan-side"></div></div>`;
+  updateScanConn(); drawServiceBar(); drawScanSide();
   if(!SCAN_SESSION_ID) SCAN_SESSION_ID=uid();
 }
 function updateScanConn(){ const el=$('#scan-conn'); if(!el)return; const online=navigator.onLine;
   el.className='conn-dot '+(CLOUD?(online?'conn-online':'conn-offline'):'conn-local');
   $('#scan-conn-t').textContent=CLOUD?(online?'Online':'Offline — queueing'):'Local'; }
 function setScanButton(on){ const b=$('#scan-start'); if(b) b.disabled=on; }
-function refreshScanCount(){ const c=$('#scan-count'); if(c) c.textContent=' '+scanTodayCount(); }
+function refreshScanCount(){ const c=$('#scan-count'); if(c) c.textContent=' '+scanTodayCount(); drawScanSide(); }
+// beside the camera: the counter and the last people served. Display only, it must never disturb a scan
+function drawScanSide(){
+  const box=$('#scan-side'); if(!box) return;
+  try{
+    const t=todayISO(), svc=activeService();
+    const list=getMeals().filter(m=>m.mealDate===t&&m.mealServiceId===svc.id&&m.status==='VALID').sort((a,b)=>new Date(b.scannedAt)-new Date(a.scannedAt));
+    box.innerHTML=`<div class="card"><div class="dx-kh"><span class="dx-kic">${dxIcon('meals')}</span><span class="dx-kl">${esc(T('Served today','Servis aujourd’hui'))}</span></div>
+      <div class="dx-kv">${dxNum(list.length)}</div><div class="dx-ks">${esc(svc.label)}</div>
+      <h3 style="margin:16px 0 4px;">${esc(T('Latest passages','Derniers passages'))}</h3>
+      ${list.length?`<ul class="feed">${list.slice(0,6).map(m=>{ const e=empById(m.employeeId)||{}; return `<li><span class="who">${avatar(m.employeeId,e)}<span><b>${esc(e.fullName||m.employeeId)}</b><span class="dx-sub">${esc(m.employeeId)}${e.department?' · '+esc(e.department):''}</span></span></span><time>${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></li>`; }).join('')}</ul>`:emptyBox(esc(T('Nobody served yet.','Personne n’a encore été servi.')),'meals')}</div>`;
+    showAvatars(box);
+  }catch(e){ box.innerHTML=''; }
+}
 // Camera starts and stops run one after the other, so a double tap or a quick screen change cannot leave one behind.
 function camDo(fn){ camQueue=camQueue.then(fn).catch(()=>{}); return camQueue; }
 function startScanner(){ return camDo(openCamera); }
@@ -1310,13 +1377,8 @@ let LOG_DAY=null, logRequest=0;          // LOG_DAY: past day chosen; null = tod
 function renderJournal(){
   if(SESSION.role==='FINANCE_VIEWER'){ renderFinanceJournal(); return; }
   const day=LOG_DAY||todayISO();
-  $('#s-journal').innerHTML=`
-   <div class="flex-between">
-     <h2 style="margin:0;">Meal log</h2>
-     <div class="row"><label for="jl-day" class="small" style="margin:0;">Date</label>
-       <input type="date" id="jl-day" value="${day}" max="${todayISO()}" onchange="setLogDay(this.value)" style="width:auto;"></div>
-   </div>
-   <div id="jl-body" style="margin-top:14px;"><p class="muted small">Loading…</p></div>`;
+  $('#s-journal').innerHTML=pageHead('journal','Meal log',dateBtn('date','jl-day',day,T('Choose a date','Choisir une date'),'setLogDay(this.value)',todayISO()))+`
+   <div id="jl-body"><p class="loading muted small">Loading…</p></div>`;
   refreshJournal();
 }
 function setLogDay(v){ LOG_DAY=(v&&v<todayISO())?v:null; LOG_SVC=''; renderJournal(); translateDOM($('#s-journal')); }
@@ -1341,11 +1403,14 @@ function renderLogList(){
   const info=$('#jl-count');
   if(info) info.textContent=(LOG_SVC||tokens.length)?`${list.length} / ${LOG_ALL.length} ${trl('shown')}`:'';
   box.innerHTML=`<div class="card">${list.length?`<div class="tablewrap"><table>
-     <thead><tr><th>Time</th><th>Employee</th></tr></thead>
+     <thead><tr><th>Time</th><th>Employee</th><th class="dx-hd">Department</th>${LOG_SPLIT?'<th class="dx-hd">Service</th>':''}<th>Method</th></tr></thead>
      <tbody>${list.map(m=>{const e=empById(m.employeeId);return `<tr>
-       <td style="white-space:nowrap;vertical-align:top;">${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</td>
-       <td style="overflow-wrap:anywhere;"><b>${esc(e?.fullName||'')}</b><div class="small muted">${esc(m.employeeId)}${e?.department?' · '+esc(e.department):''}</div>${LOG_SPLIT?`<div class="small">${esc(evLabel(m.mealServiceId))}</div>`:''}${m.scanMethod==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}</td></tr>`;}).join('')}</tbody>
-   </table></div>`:`<p class="muted small" style="margin:0;">${LOG_ALL.length?'No meal matches this search.':'No meals served on this date.'}</p>`}</div>`;
+       <td style="white-space:nowrap;">${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</td>
+       <td><div class="who">${avatar(m.employeeId,e)}<span><b>${esc(e?.fullName||'')}</b><span class="dx-sub">${esc(m.employeeId)}</span><span class="dx-sub dp">${esc(e?.department||'')}</span>${LOG_SPLIT?`<span class="dx-sub dp">${esc(evLabel(m.mealServiceId))}</span>`:''}</span></div></td>
+       <td class="dx-hd dx-nm">${esc(e?.department||'—')}</td>${LOG_SPLIT?`<td class="dx-hd dx-nm">${esc(evLabel(m.mealServiceId))}</td>`:''}
+       <td>${m.scanMethod==='MANUAL_ID'?'<span class="badge warn">Manual</span>':'<span class="badge ok">QR</span>'}</td></tr>`;}).join('')}</tbody>
+   </table></div>`:LOG_ALL.length?emptyBox('No meal matches this search.'):emptyBox('No meals served on this date.','meals')}</div>`;
+  showAvatars(box);
 }
 async function refreshJournal(){
   const day=LOG_DAY||todayISO(), mine=++logRequest;
@@ -1371,18 +1436,19 @@ async function refreshJournal(){
   const waiting=meals.filter(m=>m.status==='PENDING');
   const typing=document.activeElement&&document.activeElement.id==='jl-q', caret=typing?document.activeElement.selectionStart:0;
   box.innerHTML=`
-   ${served.length?'<div class="row" style="justify-content:center;margin-bottom:12px;"><button onclick="printJournal()">⬇ Download PDF</button></div>':''}
    ${waiting.length?`<div class="card" style="border-left:4px solid #e0a800;"><p style="margin:0 0 6px;font-weight:700;"><span>Awaiting HR confirmation</span> (${waiting.length})</p>${waiting.map(m=>`<div class="small" style="overflow-wrap:anywhere;">${esc(empById(m.employeeId)?.fullName||'')} — ${esc(m.employeeId)}</div>`).join('')}</div>`:''}
    ${offline?'<p class="small" style="color:var(--warn);font-weight:700;">No connection — only the meals known to this device are shown.</p>':''}
-   <div class="card"><div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));">
+   <div class="card"><div class="kgrid">
      ${kpi(served.length,'Meals served by badge')}
-     ${split?perService.map(id=>kpi(served.filter(m=>evId(m.mealServiceId)===id).length,svcLabel(id))).join(''):''}
+     ${split?perService.map(id=>kpi(served.filter(m=>evId(m.mealServiceId)===id).length,svcLabel(id),state.services.find(x=>x.id===id)?.onlyDate?'star':'meals')).join(''):''}
      ${kpi(served.filter(m=>m.scanMethod==='MANUAL_ID').length,'Manual entries')}
      ${kpi(coupons==null?'—':coupons,'Coupons accepted')}
    </div>${cancelled?`<p class="small muted" style="margin:10px 0 0;">${cancelled} cancelled meal(s) not counted.</p>`:''}</div>
+   ${served.length?`<div class="card"><h3>${esc(T('Peak hours','Affluence par heure'))}</h3>${hourCols(served.map(m=>new Date(m.scannedAt).getHours()))}</div>`:''}
    ${served.length?`<div class="card"><div class="row">
      <input id="jl-q" type="search" placeholder="Search name / ID / department" value="${esc(LOG_Q)}" oninput="setLogFilter()" autocomplete="off" class="grow" style="min-width:0;">
      ${perService.length>1?`<select id="jl-svc" onchange="setLogFilter()" style="width:auto;max-width:100%;"><option value="">All meals</option>${perService.map(id=>`<option value="${esc(id)}" ${id===LOG_SVC?'selected':''}>${esc(svcLabel(id))}</option>`).join('')}</select>`:''}
+     <button onclick="printJournal()">⬇ Download PDF</button>
    </div><p id="jl-count" class="small muted" style="margin:8px 0 0;"></p></div>`:''}
    <div id="jl-list"></div>`;
   renderLogList();
@@ -1404,13 +1470,8 @@ function monthName(month){
 }
 function renderMonthly(){
   const month=REPORT_MONTH||currentMonth();
-  $('#s-monthly').innerHTML=`
-   <div class="flex-between">
-     <h2 style="margin:0;">Monthly report</h2>
-     <div class="row"><label for="mr-month" class="small" style="margin:0;">Month</label>
-       <input type="month" id="mr-month" value="${month}" max="${currentMonth()}" onchange="setReportMonth(this.value)" style="width:auto;max-width:100%;"></div>
-   </div>
-   <div id="mr-body" style="margin-top:14px;"><p class="muted small">Loading…</p></div>`;
+  $('#s-monthly').innerHTML=pageHead('monthly','Monthly report',dateBtn('month','mr-month',month,T('Choose a month','Choisir un mois'),'setReportMonth(this.value)',currentMonth()))+`
+   <div id="mr-body"><p class="loading muted small">Loading…</p></div>`;
   refreshMonthly();
 }
 function setReportMonth(v){ REPORT_MONTH=(/^\d{4}-\d{2}$/.test(v)&&v<currentMonth())?v:null; renderMonthly(); translateDOM($('#s-monthly')); }
@@ -1451,7 +1512,7 @@ async function refreshMonthly(){
   let report=null; try{ report=await loadMonth(month); }catch(e){}
   const box=$('#mr-body'); if(!box||mine!==monthRequest) return;
   if(!report){
-    box.innerHTML=`<div class="card"><p style="color:var(--warn);font-weight:700;margin-top:0;">Report unavailable — check the connection.</p>
+    box.innerHTML=`<div class="card"><p class="flag" style="margin-top:0;">Report unavailable — check the connection.</p>
       <button class="secondary" onclick="renderMonthly();translateDOM($('#s-monthly'))">Try again</button></div>`;
     translateDOM(box); return;
   }
@@ -1508,27 +1569,24 @@ function drawFigures(){
   const totalLabel=report.partial?'Selected total':'Month total';
   const providers=providerRows(report);
   box.innerHTML=`
-   <div class="card">
-     <div class="small muted">${providers.length?'Total amount due':'Amount due to the provider'}</div>
-     <div style="font-size:1.6rem;font-weight:800;color:var(--green-dark);overflow-wrap:anywhere;">${fmtMoney(t.amount)}</div>
-     ${t.served?`<p class="small muted" style="margin:2px 0 0;">Calculation: ${rateText(report)}</p>`:''}
-     ${providers.length?`<div class="tablewrap" style="margin-top:10px;"><table><thead><tr><th>Provider</th><th style="text-align:right;">Meals</th><th style="text-align:right;">Amount (FCFA)</th></tr></thead>
-       <tbody>${providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name)}</b><div class="small muted">${rateText(p)}</div></td><td style="text-align:right;">${p.served}</td><td style="text-align:right;white-space:nowrap;"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div>`:''}
-     ${t.coupons?'<p class="small muted" style="margin:2px 0 0;">Coupons are not added to the amount.</p>':''}
-     ${MONTH_SPECIAL?'<p class="small" style="margin:8px 0 0;">Special meals are reported apart — see the Special meals report.</p>':''}
-     ${report.partial?'<p class="small" style="margin:8px 0 0;color:var(--warn);font-weight:700;">Partial report — only the selected days are counted.</p>':''}
+   <div class="hero-row">
+     ${heroCard(providers.length?'Total amount due':'Amount due to the provider',t.amount,`
+       ${t.served?`<p class="small muted">Calculation: ${rateText(report)}</p>`:''}
+       ${t.coupons?'<p class="small muted">Coupons are not added to the amount.</p>':''}
+       ${MONTH_SPECIAL?'<p class="small muted">Special meals are reported apart — see the Special meals report.</p>':''}
+       ${report.partial?'<div><span class="flag">Partial report — only the selected days are counted.</span></div>':''}`)}
+     <div class="card"><div class="kgrid two">
+       ${kpi(t.served,'Meals served by badge')}${kpi(t.coupons,'Coupons accepted')}${kpi(t.serviceDays,'Days with meals')}${kpi(dxNum(t.average),'Average per day')}
+     </div>${report.month===currentMonth()?`<p class="small muted" style="margin:10px 0 0;">Month in progress — figures up to ${frDate(todayISO())}.</p>`:''}</div>
    </div>
-   <div class="card"><div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));">
-     ${kpi(t.served,'Meals served by badge')}
-     ${kpi(t.coupons,'Coupons accepted')}
-     ${kpi(t.serviceDays,'Days with meals')}
-     ${kpi(t.average,'Average per day')}
-   </div>${report.month===currentMonth()?`<p class="small muted" style="margin:10px 0 0;">Month in progress — figures up to ${frDate(todayISO())}.</p>`:''}</div>
+   ${t.served?`<div class="card"><h3>${esc(T('Meals per day','Repas par jour'))}</h3>${dayCols(report.days.map(d=>({date:d.date,n:d.served})))}</div>`:''}
+   ${providers.length?`<div class="card"><h3>By provider</h3><div class="tablewrap"><table><thead><tr><th>Provider</th><th style="text-align:right;">Meals</th><th style="text-align:right;">Amount (FCFA)</th></tr></thead>
+       <tbody>${providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name)}</b><div class="small muted">${rateText(p)}</div>${miniBar(p.amount,t.amount)}</td><td style="text-align:right;">${p.served}</td><td style="text-align:right;white-space:nowrap;"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
    <div class="card"><h3>By week</h3>${none?'<p class="muted small" style="margin:0;">No day selected.</p>':`<div class="tablewrap"><table>
      <thead><tr><th>Week</th><th style="text-align:right;">Meals</th><th style="text-align:right;">Amount (FCFA)</th></tr></thead>
-     <tbody>${report.weeks.map(w=>`<tr><td><b>Week ${w.n}</b><div class="small muted">${shortDate(w.from)} – ${shortDate(w.to)}</div></td>
+     <tbody>${report.weeks.map(w=>`<tr><td><b>Week ${w.n}</b><div class="small muted">${shortDate(w.from)} – ${shortDate(w.to)}</div>${miniBar(w.served,Math.max(...report.weeks.map(x=>x.served)))}</td>
        <td style="text-align:right;">${w.served}</td><td style="text-align:right;white-space:nowrap;"><b>${w.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
-       <tr><td><b>${totalLabel}</b></td><td style="text-align:right;"><b>${t.served}</b></td><td style="text-align:right;white-space:nowrap;"><b>${t.amount.toLocaleString('fr-FR')}</b></td></tr></tbody>
+       <tr class="tot"><td><b>${totalLabel}</b></td><td style="text-align:right;"><b>${t.served}</b></td><td style="text-align:right;white-space:nowrap;"><b>${t.amount.toLocaleString('fr-FR')}</b></td></tr></tbody>
    </table></div>`}</div>
    <div class="row" style="justify-content:center;margin-top:6px;">
      <button onclick="exportMonthly()" ${none?'disabled':''}>⬇ Download Excel</button>
@@ -1689,13 +1747,8 @@ async function loadStatement(month){
 }
 function renderStatement(){
   const month=STATEMENT_MONTH||currentMonth();
-  $('#s-statement').innerHTML=`
-   <div class="flex-between">
-     <h2 style="margin:0;">Amounts due</h2>
-     <div class="row"><label for="st-month" class="small" style="margin:0;">Month</label>
-       <input type="month" id="st-month" value="${month}" max="${currentMonth()}" onchange="setStatementMonth(this.value)" style="width:auto;max-width:100%;"></div>
-   </div>
-   <div id="st-body" style="margin-top:14px;"><p class="muted small">Loading…</p></div>`;
+  $('#s-statement').innerHTML=pageHead('statement','Amounts due',dateBtn('month','st-month',month,T('Choose a month','Choisir un mois'),'setStatementMonth(this.value)',currentMonth()))+`
+   <div id="st-body"><p class="loading muted small">Loading…</p></div>`;
   refreshStatement();
 }
 function setStatementMonth(v){ STATEMENT_MONTH=(/^\d{4}-\d{2}$/.test(v)&&v<currentMonth())?v:null; renderStatement(); translateDOM($('#s-statement')); }
@@ -1705,7 +1758,7 @@ async function refreshStatement(){
   let data=null; try{ data=await loadStatement(month); }catch(e){}
   const box=$('#st-body'); if(!box||mine!==statementRequest) return;
   if(!data){
-    box.innerHTML=`<div class="card"><p style="color:var(--warn);font-weight:700;margin-top:0;">Report unavailable — check the connection.</p>
+    box.innerHTML=`<div class="card"><p class="flag" style="margin-top:0;">Report unavailable — check the connection.</p>
       <button class="secondary" onclick="renderStatement();translateDOM($('#s-statement'))">Try again</button></div>`;
     translateDOM(box); return;
   }
@@ -1720,22 +1773,22 @@ async function refreshStatement(){
   STATEMENT={month,...s,usual,special};
   const num='text-align:right;white-space:nowrap;';
   box.innerHTML=`
-   <div class="card">
-     ${data.provider?`<div style="font-weight:800;overflow-wrap:anywhere;">${esc(data.provider)}</div>`:''}
-     <div class="small muted">${special.lines.length?'Total amount due (usual + special meals)':'Total amount due'}</div>
-     <div style="font-size:1.6rem;font-weight:800;color:var(--green-dark);overflow-wrap:anywhere;">${fmtMoney(s.total.amount)}</div>
-     <p class="small muted" style="margin:2px 0 0;"><span>Meals served by badge</span> : ${s.total.served}</p>
-     ${special.lines.length?`<p class="small" style="margin:6px 0 0;"><span>Usual meals</span> : <b>${usual.total.served}</b> · <b>${fmtMoney(usual.total.amount)}</b><br><span>Special meals</span> : <b>${special.total.served}</b> · <b>${fmtMoney(special.total.amount)}</b></p>`:''}
+   <div class="hero-row">
+     ${heroCard(special.lines.length?'Total amount due (usual + special meals)':'Total amount due',s.total.amount,data.provider?`<p><b>${esc(data.provider)}</b></p>`:'')}
+     <div class="card"><div class="kgrid">${kpi(s.total.served,'Meals served by badge')}
+       ${special.lines.length?kpi(fmtMoney(usual.total.amount),trl('Usual meals')+' · '+usual.total.served,'meals')+kpi(fmtMoney(special.total.amount),trl('Special meals')+' · '+special.total.served,'star'):''}</div></div>
    </div>
+   ${(()=>{ const by={}; usual.lines.forEach(l=>by[l.date]=(by[l.date]||0)+l.served); const d=Object.keys(by).sort();
+     return d.length>1?`<div class="card"><h3>${esc(special.lines.length?T('Usual meals per day','Repas habituels par jour'):T('Meals per day','Repas par jour'))}</h3>${dayCols(d.map(x=>({date:x,n:by[x]})))}</div>`:''; })()}
    ${s.providers.length>1?`<div class="card"><h3>By provider</h3><div class="tablewrap"><table><thead><tr><th>Provider</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
-     <tbody>${s.providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name||trl('Provider not set'))}</b></td><td style="${num}">${p.served}</td><td style="${num}"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
+     <tbody>${s.providers.map(p=>`<tr><td style="overflow-wrap:anywhere;"><b>${esc(p.name||trl('Provider not set'))}</b>${miniBar(p.amount,s.total.amount)}</td><td style="${num}">${p.served}</td><td style="${num}"><b>${p.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
    ${(()=>{ const lineTable=(t)=>`<div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
      <tbody>${t.lines.map(l=>`<tr><td>${lineDates(l)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
-     <tr><td><b>${special.lines.length?'Usual meals total':'Month total'}</b></td><td style="${num}"><b>${t.total.served}</b></td><td style="${num}"><b>${t.total.amount.toLocaleString('fr-FR')}</b></td></tr></tbody></table></div>`;
+     <tr class="tot"><td><b>${special.lines.length?'Usual meals total':'Month total'}</b></td><td style="${num}"><b>${t.total.served}</b></td><td style="${num}"><b>${t.total.amount.toLocaleString('fr-FR')}</b></td></tr></tbody></table></div>`;
      return `<div class="card"><h3>${special.lines.length?'Usual meals':'By day'}</h3>${usual.lines.length?lineTable(usual):'<p class="muted small" style="margin:0;">No meals served in this month.</p>'}</div>`+
        (special.lines.length?`<div class="card"><h3>Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
          <tbody>${special.lines.map(l=>`<tr><td>${lineDates(l)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
-         <tr><td><b>Special meals total</b></td><td style="${num}"><b>${special.total.served}</b></td><td style="${num}"><b>${special.total.amount.toLocaleString('fr-FR')}</b></td></tr></tbody></table></div></div>`:''); })()}
+         <tr class="tot"><td><b>Special meals total</b></td><td style="${num}"><b>${special.total.served}</b></td><td style="${num}"><b>${special.total.amount.toLocaleString('fr-FR')}</b></td></tr></tbody></table></div></div>`:''); })()}
    <div class="row" style="justify-content:center;margin-top:6px;"><button onclick="printStatement()" ${s.lines.length?'':'disabled'}>⬇ Download PDF</button><button class="secondary" onclick="exportStatement()" ${s.lines.length?'':'disabled'}>⬇ Download Excel</button></div>`;
   translateDOM(box);
 }
@@ -1778,9 +1831,8 @@ async function loadSpecial(){
     .filter(b=>b.served||b.pending||b.cancelled);
 }
 function renderSpecial(){
-  $('#s-special').innerHTML=`<h2 style="margin:0;">Special meals</h2>
-    <p class="small muted" style="margin:4px 0 0;">Not included in the usual meal reports.</p>
-    <div id="sp-body" style="margin-top:14px;"><p class="muted small">Loading…</p></div>`;
+  $('#s-special').innerHTML=pageHead('special','Special meals')+`
+    <div id="sp-body"><p class="loading muted small">Loading…</p></div>`;
   refreshSpecial();
 }
 async function refreshSpecial(){
@@ -1788,32 +1840,29 @@ async function refreshSpecial(){
   let blocks=null; try{ blocks=await loadSpecial(); }catch(e){}
   const box=$('#sp-body'); if(!box||mine!==specialRequest) return;
   if(!blocks){
-    box.innerHTML=`<div class="card"><p style="color:var(--warn);font-weight:700;margin-top:0;">Report unavailable — check the connection.</p>
+    box.innerHTML=`<div class="card"><p class="flag" style="margin-top:0;">Report unavailable — check the connection.</p>
       <button class="secondary" onclick="renderSpecial();translateDOM($('#s-special'))">Try again</button></div>`;
     translateDOM(box); return;
   }
   SPECIAL_BLOCKS=blocks;
-  if(!blocks.length){ box.innerHTML='<div class="card"><p class="muted small" style="margin:0;">No special meal recorded yet.</p></div>'; translateDOM(box); return; }
+  if(!blocks.length){ box.innerHTML=`<div class="card">${emptyBox('No special meal recorded yet.','star')}</div>`; translateDOM(box); return; }
   const num='text-align:right;white-space:nowrap;';
   const all=blocks.reduce((t,b)=>({served:t.served+b.served,amount:t.amount+b.amount}),{served:0,amount:0});
   // each event is a small monthly report: amount due, figures, by day, by department, Excel and PDF with signatures
   box.innerHTML=
-    (blocks.length>1?`<div class="card"><div class="small muted">Total — special meals</div>
-       <div style="font-size:1.6rem;font-weight:800;color:var(--green-dark);overflow-wrap:anywhere;">${fmtMoney(all.amount)}</div>
-       <p class="small muted" style="margin:2px 0 0;"><span>Meals served</span> : ${all.served}</p></div>`:'')+
+    (blocks.length>1?heroCard('Total — special meals',all.amount,`<p class="muted"><span>Meals served</span> : ${dxNum(all.served)}</p>`):'')+
     blocks.map(b=>{ const f=specialFigures(b); return `<div class="card">
-      <h3 style="overflow-wrap:anywhere;">${esc(b.label)}</h3>
-      <div class="small muted" style="overflow-wrap:anywhere;">${specialDates(b)}${b.provider?' · '+esc(b.provider):''}</div>
-      <div class="small muted" style="margin-top:10px;">Amount due to the provider</div>
-      <div style="font-size:1.6rem;font-weight:800;color:var(--green-dark);overflow-wrap:anywhere;">${fmtMoney(b.amount)}</div>
-      ${b.served?`<p class="small muted" style="margin:2px 0 0;">${esc(trl('Calculation'))} : ${rateText(b)}</p>`:''}
-      <div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));margin-top:10px;">
-        ${kpi(b.served,'Meals served by badge')}${kpi(b.manual,'Manual entries')}${kpi(f.days.length,'Days with meals')}${kpi(f.average,'Average per day')}
+      <div class="dx-kh"><span class="dx-kic">${dxIcon('star')}</span><div style="min-width:0;"><h3 style="margin:0;overflow-wrap:anywhere;">${esc(b.label)}</h3>
+        <div class="small muted" style="overflow-wrap:anywhere;">${specialDates(b)}${b.provider?' · '+esc(b.provider):''}</div></div></div>
+      <div class="amt"><span class="small">Amount due to the provider</span><b>${fmtMoney(b.amount)}</b>
+        ${b.served?`<span class="small muted">${esc(trl('Calculation'))} : ${rateText(b)}</span>`:''}</div>
+      <div class="kgrid" style="margin-top:10px;">
+        ${kpi(b.served,'Meals served by badge')}${kpi(b.manual,'Manual entries')}${kpi(f.days.length,'Days with meals')}${kpi(dxNum(f.average),'Average per day')}
         ${b.pending?kpi(b.pending,'Awaiting HR confirmation'):''}${b.cancelled?kpi(b.cancelled,'Cancelled'):''}
       </div>
       ${f.days.length?`<h3 style="margin-top:14px;">By day</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
-        <tbody>${f.days.map(d=>`<tr><td>${frDate(d.date)}</td><td style="${num}">${d.served}</td><td style="${num}"><b>${d.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
-        ${f.days.length>1?`<tr><td><b>Special meals total</b></td><td style="${num}"><b>${b.served}</b></td><td style="${num}"><b>${b.amount.toLocaleString('fr-FR')}</b></td></tr>`:''}</tbody></table></div>`:''}
+        <tbody>${f.days.map(d=>`<tr><td>${frDate(d.date)}${f.days.length>1?miniBar(d.served,b.served):''}</td><td style="${num}">${d.served}</td><td style="${num}"><b>${d.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
+        ${f.days.length>1?`<tr class="tot"><td><b>Special meals total</b></td><td style="${num}"><b>${b.served}</b></td><td style="${num}"><b>${b.amount.toLocaleString('fr-FR')}</b></td></tr>`:''}</tbody></table></div>`:''}
       <div class="row" style="justify-content:center;margin-top:12px;">
         <button onclick="exportSpecial('${jsa(b.serviceId)}')" ${b.served?'':'disabled'}>⬇ Download Excel</button>
         <button class="secondary" onclick="printSpecial('${jsa(b.serviceId)}')" ${b.served?'':'disabled'}>Print / PDF</button>
@@ -1936,9 +1985,8 @@ async function loadPayments(){
   return {providers,payments:(state.payments||[]).slice().reverse(),unlinked:false,special};
 }
 function renderPayments(){
-  $('#s-payments').innerHTML=`
-   <h2 style="margin:0;">Payments</h2>
-   <div id="pay-body" style="margin-top:14px;"><p class="muted small">Loading…</p></div>`;
+  $('#s-payments').innerHTML=pageHead('payments','Payments')+`
+   <div id="pay-body"><p class="loading muted small">Loading…</p></div>`;
   refreshPayments();
 }
 async function refreshPayments(){
@@ -1946,7 +1994,7 @@ async function refreshPayments(){
   let data=null; try{ data=await loadPayments(); }catch(e){}
   const box=$('#pay-body'); if(!box||mine!==payRequest) return;
   if(!data){
-    box.innerHTML=`<div class="card"><p style="color:var(--warn);font-weight:700;margin-top:0;">Report unavailable — check the connection.</p>
+    box.innerHTML=`<div class="card"><p class="flag" style="margin-top:0;">Report unavailable — check the connection.</p>
       <button class="secondary" onclick="renderPayments();translateDOM($('#s-payments'))">Try again</button></div>`;
     translateDOM(box); return;
   }
@@ -1956,10 +2004,10 @@ async function refreshPayments(){
   const num='text-align:right;white-space:nowrap;';
   const nameOf=id=>(data.providers.find(p=>String(p.id)===String(id))||{}).name||'';
   box.innerHTML=`
-   ${balances.map(b=>`<div class="card"><div style="font-weight:800;overflow-wrap:anywhere;">${esc(b.name)}</div>
-     <div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(8.1rem,1fr));margin-top:8px;">
+   ${balances.map(b=>`<div class="card"><div class="dx-kh"><span class="dx-kic">${dxIcon('person')}</span><h3 style="margin:0;min-width:0;overflow-wrap:anywhere;">${esc(b.name)}</h3></div>
+     <div class="kgrid" style="margin-top:8px;">
        ${kpi(fmtMoney(b.due),'Total amount due')}${kpi(fmtMoney(b.paid),'Paid')}${kpi(fmtMoney(Math.abs(b.balance)),b.balance<0?'Paid in advance':'Remaining to pay')}
-     </div>${(()=>{
+     </div>${b.due>0?(()=>{ const share=Math.round(b.paid/b.due*1000)/10, text=T(`${dxPct(share)} of the amount due is paid`,`${dxPct(share)} du montant dû est payé`); return progress(share,text)+`<p class="small muted" style="margin:6px 0 0;">${esc(text)}</p>`; })():''}${(()=>{
        // what the total is made of: usual meals, then each special event (a catch-up day counts with its event)
        const sp=(data.special||[]).filter(x=>x.provider===b.name&&x.served);
        if(!sp.length) return '';
@@ -1977,7 +2025,7 @@ async function refreshPayments(){
      <tbody>${data.payments.map(y=>`<tr><td style="overflow-wrap:anywhere;"><b>${frDate(y.paidOn)}</b> · ${esc(nameOf(y.providerId))}
          <div class="small muted"><span>Period</span> : ${frDate(y.from)} – ${frDate(y.to)}<br><span>${PAY_METHODS[y.method]||esc(y.method)}</span>${y.reference?' · '+esc(y.reference):''}${y.note?'<br>'+esc(y.note):''}${y.by?'<br>'+esc(y.by):''}</div>
          ${y.cancelled?`<span class="badge no">Cancelled</span> <span class="small">${esc(y.cancelReason)}</span>`:(canRecordPayments()?`<button class="small secondary" onclick="cancelPayment(${Number(y.id)})">Cancel this entry</button>`:'')}</td>
-       <td style="${num}${y.cancelled?'text-decoration:line-through;':''}"><b>${Number(y.amount).toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted small" style="margin:0;">No payment recorded yet.</p>'}</div>`;
+       <td style="${num}${y.cancelled?'text-decoration:line-through;':''}"><b>${Number(y.amount).toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div>`:emptyBox('No payment recorded yet.','money')}</div>`;
   translateDOM(box);
 }
 function paymentForm(){
@@ -2064,14 +2112,12 @@ async function loadFinanceJournal(from,to){
 }
 function renderFinanceJournal(){
   if(!FJ.from){ FJ.from=currentMonth()+'-01'; FJ.to=todayISO(); }
-  const date=(id,label,v)=>`<label for="${id}" class="small" style="margin:0;">${label}</label><input type="date" id="${id}" value="${v}" max="${todayISO()}" onchange="setFinancePeriod()" style="width:auto;max-width:100%;">`;
-  $('#s-journal').innerHTML=`
-   <h2 style="margin:0;">Meal log</h2>
-   <div class="card" style="margin-top:14px;"><div class="row">${date('fj-from','From',FJ.from)}${date('fj-to','To',FJ.to)}</div>
-     <div class="row" style="margin-top:10px;"><label for="fj-prov" class="small" style="margin:0;">Provider</label><select id="fj-prov" onchange="FJ.provider=this.value;drawFinanceJournal()" style="width:auto;max-width:100%;"></select></div>
-     <div class="row" style="margin-top:10px;"><input id="fj-q" type="search" placeholder="Search name / ID / department" value="${esc(FJ.q)}" oninput="FJ.q=this.value.trim();drawFinanceJournal()" autocomplete="off" class="grow" style="min-width:0;">
-       <select id="fj-svc" onchange="FJ.service=this.value;drawFinanceJournal()" style="width:auto;max-width:100%;"></select></div></div>
-   <div id="fj-body"><p class="muted small">Loading…</p></div>`;
+  const date=(id,label,v)=>`<span class="nw"><span class="small">${label}</span>${dateBtn('date',id,v,trl(label),'setFinancePeriod()',todayISO())}</span>`;
+  $('#s-journal').innerHTML=pageHead('journal','Meal log',date('fj-from','From',FJ.from)+date('fj-to','To',FJ.to),'finjournal')+`
+   <div class="card"><div class="row"><input id="fj-q" type="search" placeholder="Search name / ID / department" value="${esc(FJ.q)}" oninput="FJ.q=this.value.trim();drawFinanceJournal()" autocomplete="off" class="grow" style="min-width:12rem;">
+       <select id="fj-svc" aria-label="${esc(trl('Service'))}" onchange="FJ.service=this.value;drawFinanceJournal()" style="width:auto;max-width:100%;"></select>
+       <select id="fj-prov" aria-label="${esc(trl('Provider'))}" onchange="FJ.provider=this.value;drawFinanceJournal()" style="width:auto;max-width:100%;"></select></div></div>
+   <div id="fj-body"><p class="loading muted small">Loading…</p></div>`;
   refreshFinanceJournal();
 }
 function setFinancePeriod(){
@@ -2112,20 +2158,23 @@ function drawFinanceJournal(){
   const rows=financeRows(), s=CC.journalSummary(rows), num='text-align:right;white-space:nowrap;';
   const shown=rows.slice(0,200);
   box.innerHTML=`
-   <div class="card"><div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(8.1rem,1fr));">
+   <div class="card"><div class="kgrid">
      ${kpi(s.total.served,'Meals served by badge')}${kpi(fmtMoney(s.total.amount),'Total amount due')}
      ${kpi(s.employees.length,'People served')}${kpi(s.total.manual,'Manual entries')}${kpi(s.total.cancelled,'Cancelled meals')}
    </div></div>
+   ${(()=>{ const ok=rows.filter(r=>r.status==='VALID'), by={}; ok.forEach(r=>by[r.date]=(by[r.date]||0)+1); const d=Object.keys(by).sort();
+     return !d.length?'':`<div class="card"><h3>${esc(d.length>1?T('Meals per day','Repas par jour'):T('Peak hours','Affluence par heure'))}</h3>${d.length>1?dayCols(d.map(x=>({date:x,n:by[x]}))):hourCols(ok.map(r=>Number(String(r.time).slice(0,2))))}</div>`; })()}
    <div class="row" style="justify-content:center;margin:6px 0 12px;">
      <button onclick="printFinanceJournal()" ${rows.length?'':'disabled'}>⬇ Download PDF</button>
      <button class="secondary" onclick="exportFinanceJournal()" ${rows.length?'':'disabled'}>⬇ Download Excel</button>
    </div>
-   <div class="card">${rows.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Employee</th><th style="${num}">FCFA</th></tr></thead>
-     <tbody>${shown.map(r=>`<tr><td style="white-space:nowrap;vertical-align:top;">${frDate(r.date)}<div class="small muted">${esc(r.time)}</div></td>
-       <td style="overflow-wrap:anywhere;"><b>${esc(r.name)}</b><div class="small muted">${esc(r.employeeId)}${r.department?' · '+esc(r.department):''}<br>${esc(r.service)}${r.provider?' · '+esc(r.provider):''}</div>${r.method==='MANUAL_ID'?'<span class="badge warn">Manual</span>':''}${r.status==='CANCELLED'?'<span class="badge no">Cancelled</span>':''}${r.status==='PENDING'?'<span class="badge warn">Awaiting HR</span>':''}${r.confirmedBy?`<div class="small" style="margin-top:4px;color:var(--green-dark);font-weight:700;">${esc(hrConfirmed(r))}</div>`:''}</td>
+   <div class="card">${rows.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Employee</th><th class="dx-hd">Department</th><th class="dx-hd">Service</th><th style="${num}">FCFA</th></tr></thead>
+     <tbody>${shown.map(r=>`<tr><td style="white-space:nowrap;">${frDate(r.date)}<div class="small muted">${esc(r.time)}</div></td>
+       <td><div class="who">${avatar(r.employeeId,{fullName:r.name})}<span><b>${esc(r.name)}</b><span class="dx-sub">${esc(r.employeeId)}</span><span class="dx-sub dp">${r.department?esc(r.department)+' · ':''}${esc(r.service)}${r.provider?' · '+esc(r.provider):''}</span>${r.method==='MANUAL_ID'?'<span class="badge warn">Manual</span> ':''}${r.status==='CANCELLED'?'<span class="badge no">Cancelled</span>':''}${r.status==='PENDING'?'<span class="badge warn">Awaiting HR</span>':''}${r.confirmedBy?`<div class="small" style="margin-top:4px;color:var(--green-dark);font-weight:700;">${esc(hrConfirmed(r))}</div>`:''}</span></div></td>
+       <td class="dx-hd dx-nm">${esc(r.department||'—')}</td><td class="dx-hd dx-nm">${esc(r.service)}${r.provider?`<span class="dx-sub">${esc(r.provider)}</span>`:''}</td>
        <td style="${num}">${r.status!=='VALID'?'—':Number(r.price).toLocaleString('fr-FR')}</td></tr>`).join('')}</tbody></table></div>
-     ${rows.length>shown.length?`<p class="small muted" style="margin:10px 0 0;">The screen shows the first 200 lines. The PDF and Excel files contain them all.</p>`:''}`:`<p class="muted small" style="margin:0;">${FJ_ROWS.length?'No meal matches this search.':'No meals in this period.'}</p>`}</div>`;
-  translateDOM(box);
+     ${rows.length>shown.length?`<p class="small muted" style="margin:10px 0 0;">The screen shows the first 200 lines. The PDF and Excel files contain them all.</p>`:''}`:emptyBox(FJ_ROWS.length?'No meal matches this search.':'No meals in this period.')}</div>`;
+  translateDOM(box); showAvatars(box);
 }
 async function exportFinanceJournal(){
   const rows=financeRows(); if(!rows.length) return;
@@ -2211,21 +2260,18 @@ function couponDay(){ return (SESSION.role==='HR_ADMIN'&&COUPON_DAY)||beninToday
 function setCouponDay(v){ COUPON_DAY=(v&&v<beninToday())?v:null; renderCoupons(); translateDOM($('#s-coupons')); }
 function renderCoupons(){
   const day=couponDay(), hr=SESSION.role==='HR_ADMIN';
-  $('#s-coupons').innerHTML=`
-   <div class="flex-between">
-     <h2 style="margin:0;">Coupons</h2>
-     <div class="row">${hr
-       ? `<label for="cp-day" class="small" style="margin:0;">Service day</label><input type="date" id="cp-day" value="${day}" max="${beninToday()}" onchange="setCouponDay(this.value)" style="width:auto;">`
-       : `<span class="pill">Service day: <b>&nbsp;${frDate(day)}</b></span>`}</div>
-   </div>
-   <div class="card solid" style="max-width:32.5rem;margin:14px auto;">
+  $('#s-coupons').innerHTML=pageHead('coupons','Coupons',hr
+       ? dateBtn('date','cp-day',day,trl('Service day'),'setCouponDay(this.value)',beninToday())
+       : `<span class="pill">Service day: <b>&nbsp;${frDate(day)}</b></span>`)+`
+   <div class="split"><div class="card">
+     <h3 class="hi">${dxIcon('ticket')}<span>${esc(T('Check a coupon','Contrôler un coupon'))}</span></h3>
      <label for="cp-input">Serial number</label>
      <input id="cp-input" placeholder="250015 AB23" autocomplete="off" autocapitalize="characters" spellcheck="false">
      <p class="small muted">Type the employee ID and the 4-character code printed on the coupon, or the full serial number, then press Enter.</p>
      <button style="width:100%;" onclick="checkCoupon()">Check coupon</button>
      <div id="cp-result" class="scan-result idle"><div>Each coupon is accepted once, on its own day.</div></div>
    </div>
-   <div id="cp-summary"></div>
+   <div id="cp-summary"></div></div>
    ${hr?`<div class="card"><h3>Load issued coupons</h3>
      <p class="small muted">Once a month: choose the coupon register (.xlsx) or the list of issued series (.csv) produced by the coupon generator. Loading a file again never resets coupons already presented.</p>
      <input type="file" id="cp-file" accept=".xlsx,.csv" onchange="importCoupons(event)"><div id="cp-import" class="small" style="margin-top:8px;"></div></div>`:''}`;
@@ -2288,8 +2334,8 @@ async function refreshCouponSummary(){
    <div class="card"><div class="kgrid">
      ${kpi(s.issued,'Issued for this day')}${kpi(s.accepted,'Accepted coupons')}${kpi(s.refused,'Refused attempts')}
      ${kpi(fmtMoney(s.amount),'Amount due (day)')}${kpi(s.month_accepted,'Accepted this month')}${kpi(fmtMoney(s.month_amount),'Amount due (month)')}
-   </div></div>
-   <div class="card"><h3>Latest checks</h3><div class="tablewrap"><table>
+   </div>${s.issued?(()=>{ const share=Math.round(s.accepted/s.issued*1000)/10, text=T(`${dxPct(share)} of the coupons of the day presented`,`${dxPct(share)} des coupons du jour présentés`); return progress(share,text)+`<p class="small muted" style="margin:6px 0 0;">${esc(text)}</p>`; })():''}</div>
+   <div class="card" style="margin-top:12px;"><h3>Latest checks</h3><div class="tablewrap"><table>
      <thead><tr><th>Time</th><th>Serial number</th><th>Employee</th><th>Result</th></tr></thead>
      <tbody>${rows||'<tr><td colspan="4" class="muted">No coupon checked for this day.</td></tr>'}</tbody></table></div></div>`;
   translateDOM(el);
@@ -2362,8 +2408,70 @@ const DX_ICON={
   people:NAV_ICONS.employees, rate:NAV_ICONS.monthly,
   money:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
   scan:NAV_ICONS.scanner, down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
-  cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/>'
+  cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/>',
+  star:NAV_ICONS.special, ticket:NAV_ICONS.coupons, badge:NAV_ICONS.badges, file:NAV_ICONS.reports, gear:NAV_ICONS.settings, up:NAV_ICONS.imports,
+  pen:BTN_ICON['⌨'], check:BTN_ICON['✔'], camera:BTN_ICON['📷'],
+  cross:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  person:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'
 };
+/* ---------- blocks shared by every screen ---------- */
+const PAGE_SUB={
+  dashboard:['Follow your canteen service at a glance.','Suivez votre service de cantine en un coup d’œil.'],
+  scanner:['Scan the badges and record the meals of the day.','Scannez les badges et enregistrez les repas du jour.'],
+  journal:['Every meal served on the chosen day.','Tous les repas servis le jour choisi.'],
+  finjournal:['Meals of the period, with names and prices.','Repas de la période, avec noms et prix.'],
+  monthly:['Meals served and amount due to the provider.','Repas servis et montant dû au prestataire.'],
+  special:['Not included in the usual meal reports.','Non inclus dans les rapports des repas habituels.'],
+  payments:['Amounts due, paid and remaining for each provider.','Montants dus, payés et restants pour chaque prestataire.'],
+  statement:['What is owed for the month, day by day.','Ce qui est dû pour le mois, jour par jour.'],
+  coupons:['Check the paper coupons and follow the day.','Contrôlez les coupons papier et suivez la journée.'],
+  employees:['Staff list and right to the canteen.','Liste du personnel et droit d’accès à la cantine.'],
+  badges:['Generate, find and print the access badges.','Générez, retrouvez et imprimez les badges d’accès.'],
+  imports:['Update the staff list from the Excel file.','Mettez à jour la liste du personnel à partir du fichier Excel.'],
+  reports:['Excel files for the period of your choice.','Fichiers Excel pour la période de votre choix.'],
+  settings:['Preferences and data of the application.','Préférences et données de l’application.'],
+  users:['Who can use the application, and with which role.','Qui peut utiliser l’application, et avec quel rôle.'],
+  audit:['Who did what, and when.','Qui a fait quoi, et quand.'],
+  tests:['Checks the calculation rules in this browser.','Vérifie les règles de calcul dans ce navigateur.']
+};
+const pageHead=(id,title,right,sub)=>`<div class="pg-head"><span class="pg-ic">${navSvg(id)}</span><div class="pg-t"><h2>${title}</h2><p>${esc(T(...PAGE_SUB[sub||id]))}</p></div>${right?`<div class="pg-r">${right}</div>`:''}</div>`;
+// date or month written in the language of the screen; the real field lies on top. A browser without a month picker keeps the plain field.
+const MONTH_FIELD=(()=>{ const i=document.createElement('input'); i.type='month'; return i.type==='month'; })();
+function dateBtn(type,id,value,label,change,max,min){
+  const input=(extra)=>`<input type="${type}" id="${id}" value="${value}"${min?` min="${min}"`:''}${max?` max="${max}"`:''} aria-label="${esc(label)}" onchange="${change}"${extra}>`;
+  if(type==='month'&&!MONTH_FIELD) return input(' style="width:auto;max-width:100%;"');
+  const text=type==='month'?monthName(value):dxDate(value,{day:'numeric',month:'short',year:'numeric'});
+  return `<label class="dx-date" for="${id}">${dxIcon('cal')}<span class="dx-dt">${esc(text)}</span>${input(' onclick="try{this.showPicker()}catch(e){}"')}</label>`;
+}
+const emptyBox=(text,icon)=>`<div class="empty">${dxIcon(icon||'search')}<span>${text}</span></div>`;
+const heroCard=(label,amount,extra)=>`<div class="card hero"><div class="hero-l">${label}</div><div class="hero-v">${fmtMoney(amount)}</div>${extra||''}</div>`;
+const progress=(value,label)=>`<div class="dx-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,value)}" aria-label="${esc(label)}"><i style="width:${Math.max(0,Math.min(100,value))}%"></i></div>`;
+const miniBar=(n,max)=>`<span class="mini" aria-hidden="true"><i style="width:${max?Math.round(n/max*100):0}%"></i></span>`;
+// columns: [{n,label,tip}]; the value is always written above its column
+function colChart(items){
+  const max=Math.max(1,...items.map(i=>i.n)), many=items.length>12;
+  return `<div class="dx-hist${many?' many':''}" role="list">${items.map(i=>`<div class="dx-col${many?' thin':''}${i.n?'':' off'}" role="listitem" title="${esc(i.tip)}" aria-label="${esc(i.tip)}"><b>${i.n?dxNum(i.n):many?'':'0'}</b><span class="dx-bw"><i style="height:${i.n?Math.max(3,Math.round(i.n/max*100)):0}%"></i></span><span class="dx-cl">${i.label}</span></div>`).join('')}</div>`;
+}
+// hours: one number per meal; empty hours between two passages are real zeros
+function hourCols(hours){
+  const by={}; hours.forEach(h=>by[h]=(by[h]||0)+1); const k=Object.keys(by).map(Number), out=[];
+  for(let h=Math.min(...k);h<=Math.max(...k);h++){ const n=by[h]||0, lab=LANG==='fr'?h+' h':String(h).padStart(2,'0')+':00';
+    out.push({n,label:esc(lab),tip:T(`${lab}: ${n} meal(s)`,`${lab} : ${n} repas`)}); }
+  return colChart(out);
+}
+const dayCols=days=>colChart(days.map(d=>({n:d.n,label:days.length>12?esc(dxDate(d.date,{weekday:'narrow'}))+'<br>'+d.date.slice(8,10):esc(cap(dxDate(d.date,{weekday:'short'})))+'<br>'+shortDate(d.date),
+  tip:cap(dxDate(d.date,{weekday:'long',day:'numeric',month:'long'}))+T(`: ${d.n} meal(s)`,` : ${d.n} repas`)})));
+// round portrait: initials first, the photo only when the line comes into view (a day can list hundreds of people)
+const initialsOf=e=>((e&&e.fullName||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('')||'?').toUpperCase();
+const avatar=(id,e)=>`<span class="ava" data-emp="${esc(id)}" aria-hidden="true">${esc(initialsOf(e))}</span>`;
+let avaWatch=null;
+function showAvatars(root){
+  const fill=el=>{ const e=empById(el.dataset.emp); if(e&&e.photo){ const i=new Image(); i.alt=''; i.src=e.photo; el.replaceChildren(i); } };
+  if(!('IntersectionObserver' in window)) return;
+  if(!avaWatch) avaWatch=new IntersectionObserver(list=>list.forEach(x=>{ if(x.isIntersecting){ avaWatch.unobserve(x.target); fill(x.target); } }),{rootMargin:'150px'});
+  root.querySelectorAll('.ava[data-emp]').forEach(el=>avaWatch.observe(el));
+}
 const dxIcon=(k,cls)=>`<svg class="${cls||'dx-ic'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DX_ICON[k]}</svg>`;
 function dxCard(icon,label,value,sub,extra){
   return `<div class="card dx-kpi"><div class="dx-kh"><span class="dx-kic">${dxIcon(icon)}</span><span class="dx-kl">${esc(label)}</span></div>
@@ -2377,25 +2485,20 @@ function renderDashboard(){
     box.innerHTML=`<div class="card" role="alert"><h2>${esc(T('Dashboard','Tableau de bord'))}</h2><p style="color:var(--danger);font-weight:700;">${esc(T('The dashboard could not be displayed.','Le tableau de bord n’a pas pu être affiché.'))}</p><button onclick="renderDashboard()">${esc(T('Try again','Réessayer'))}</button></div>`;
     return;
   }
-  translateDOM(box);
+  translateDOM(box); showAvatars(box);
   if(SESSION.role==='HR_ADMIN') refreshApprovals();
 }
 function dashHtml(){
   const day=dashDay(), today=todayISO(), cover=dashCover(), hr=SESSION.role==='HR_ADMIN';
   const canScan=can(SESSION.role,'scanner');
-  const head=`
-   <div class="dx-head">
-     <div class="dx-title"><h2>${esc(T('Dashboard','Tableau de bord'))}</h2><p class="muted">${esc(T('Follow your canteen service at a glance.','Suivez votre service de cantine en un coup d’œil.'))}</p></div>
-     <div class="dx-actions">
-       ${canScan?`<button onclick="showSection('scanner')">${dxIcon('scan','dx-bic')}<span>${esc(T('Open the scanner','Ouvrir le scanner'))}</span></button>`:''}
-       ${hr?`<button class="secondary" onclick="dashExport('${jsa(day)}')" title="${esc(T('Download the Excel report of the chosen day','Télécharger le rapport Excel du jour choisi'))}">${dxIcon('down','dx-bic')}<span>${esc(T('Export','Exporter'))}</span></button>`:''}
-     </div></div>`;
+  const head=pageHead('dashboard',esc(T('Dashboard','Tableau de bord')),
+      (canScan?`<button class="has-ic" onclick="showSection('scanner')">${dxIcon('scan','bic')}<span>${esc(T('Open the scanner','Ouvrir le scanner'))}</span></button>`:'')+
+      (hr?`<button class="secondary has-ic" onclick="dashExport('${jsa(day)}')" title="${esc(T('Download the Excel report of the chosen day','Télécharger le rapport Excel du jour choisi'))}">${dxIcon('down','bic')}<span>${esc(T('Export','Exporter'))}</span></button>`:''));
   const filters=ctx=>`
    <div class="dx-filters" role="group" aria-label="${esc(T('Day shown','Jour affiché'))}">
      <button id="dx-today" class="dx-seg${day===today?' on':''}" aria-pressed="${day===today}" onclick="setDashDay(null,'dx-today')">${esc(T('Today','Aujourd’hui'))}</button>
      <button id="dx-yest" class="dx-seg${day===dxAdd(today,-1)?' on':''}" aria-pressed="${day===dxAdd(today,-1)}" onclick="setDashDay('${dxAdd(today,-1)}','dx-yest')">${esc(T('Yesterday','Hier'))}</button>
-     <label class="dx-date" for="dx-date">${dxIcon('cal','dx-ic')}<span class="dx-dt">${esc(dxDate(day,{day:'numeric',month:'short',year:'numeric'}))}</span>
-       <input type="date" id="dx-date" value="${day}" min="${cover}" max="${today}" aria-label="${esc(T('Choose a date','Choisir une date'))}" onclick="try{this.showPicker()}catch(e){}" onchange="setDashDay(this.value,'dx-date')"></label>
+     ${dateBtn('date','dx-date',day,T('Choose a date','Choisir une date'),"setDashDay(this.value,'dx-date')",today,cover)}
      <span class="dx-ctx">${ctx?dxIcon('people','dx-ic')+esc(ctx):''}</span>
    </div>`;
   if(CLOUD&&!CLOUD_LOADED&&!state.employees.length){
@@ -2437,32 +2540,21 @@ function dashHtml(){
   const special=specialToday.length?`<div class="card"><h3>${esc(T('Special meals','Repas spéciaux'))}</h3><p class="small muted" style="margin:0 0 8px;">${esc(T('Reported apart from the usual meals above.','Comptés à part des repas habituels ci-dessus.'))}</p><div class="kgrid">${[...new Set(specialToday.map(m=>evId(m.mealServiceId)))].map(id=>{
        // the whole event: a catch-up day counts with the day it replaces
        const l=allValid.filter(m=>evId(m.mealServiceId)===id), days=[...new Set(l.map(m=>m.mealDate))].sort();
-       return `<div>${kpi(l.length+' · '+fmtMoney(CC.billableSum(l)),svcLabel(id)+(days.length>1?' ('+days.map(shortDate).join(' + ')+')':''))}${days.length>1?`<div class="small muted" style="margin-top:4px;">${days.map(d=>shortDate(d)+' : '+l.filter(m=>m.mealDate===d).length).join(' · ')}</div>`:''}</div>`; }).join('')}</div></div>`:'';
+       return `<div>${kpi(l.length+' · '+fmtMoney(CC.billableSum(l)),svcLabel(id)+(days.length>1?' ('+days.map(shortDate).join(' + ')+')':''),'star')}${days.length>1?`<div class="small muted" style="margin-top:4px;">${days.map(d=>shortDate(d)+' : '+l.filter(m=>m.mealDate===d).length).join(' · ')}</div>`:''}</div>`; }).join('')}</div></div>`:'';
   const cancel=hr&&(todays.length||specialToday.length)?`<div class="row" style="justify-content:flex-end;margin-bottom:12px;"><button class="secondary small" onclick="openCancelMeals()">${esc(T('Cancel test meals','Annuler des repas de test'))}</button></div>`:'';
 
   /* by department: horizontal bars */
   const byDept={}; todays.forEach(m=>{ const d=empById(m.employeeId)?.department||T('Not set','Non renseigné'); byDept[d]=(byDept[d]||0)+1; });
   const deptRows=Object.entries(byDept).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   const maxDept=Math.max(1,...deptRows.map(r=>r[1]));
-  const empty=t=>`<p class="muted small dx-empty">${esc(t)}</p>`;
+  const empty=t=>emptyBox(esc(t));
   const noMeals=T('No meal recorded on this date.','Aucun repas enregistré à cette date.');
   const deptChart=deptRows.length?`<div class="dx-hbars" role="list">${deptRows.map(([d,n])=>{
       const tip=T(`${d}: ${n} meal(s) (${dxPct(n/todays.length*100)})`,`${d} : ${n} repas (${dxPct(n/todays.length*100)})`);
       return `<div class="dx-hrow" role="listitem" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="dx-hl">${esc(d)}</span><span class="dx-ht"><i style="width:${Math.max(2,Math.round(n/maxDept*100))}%"></i></span><b>${dxNum(n)}</b></div>`; }).join('')}</div>`:empty(noMeals);
 
   /* by hour: histogram over the hours with passages (empty hours in between are real zeros) */
-  const byHour={}; todays.forEach(m=>{ const h=new Date(m.scannedAt).getHours(); byHour[h]=(byHour[h]||0)+1; });
-  const hrs=Object.keys(byHour).map(Number);
-  let hourChart=empty(noMeals);
-  if(hrs.length){
-    const lo=Math.min(...hrs), hi=Math.max(...hrs), maxH=Math.max(...Object.values(byHour)), cols=[];
-    for(let h=lo;h<=hi;h++){
-      const n=byHour[h]||0, lab=LANG==='fr'?h+' h':String(h).padStart(2,'0')+':00';
-      const tip=T(`${lab}: ${n} meal(s)`,`${lab} : ${n} repas`);
-      cols.push(`<div class="dx-col" role="listitem" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}"><b>${dxNum(n)}</b><span class="dx-bw"><i style="height:${n?Math.max(3,Math.round(n/maxH*100)):0}%"></i></span><span class="dx-cl">${esc(lab)}</span></div>`);
-    }
-    hourChart=`<div class="dx-hist" role="list">${cols.join('')}</div>`;
-  }
+  const hourChart=todays.length?hourCols(todays.map(m=>new Date(m.scannedAt).getHours())):empty(noMeals);
 
   /* seven days up to the chosen day */
   const series=[]; for(let i=6;i>=0;i--){ const d=dxAdd(day,-i); series.push({d,v:d<cover?null:meals.filter(m=>m.mealDate===d).length}); }
@@ -2484,7 +2576,7 @@ function dashHtml(){
   const hm=m=>new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   const passages=recent.length?`<div class="tablewrap" style="max-height:none;"><table class="dx-table"><thead><tr><th>${esc(T('Time','Heure'))}</th><th>${esc(T('Employee','Employé'))}</th><th class="dx-hd">${esc(T('Department','Département'))}</th><th>${esc(T('Mode','Mode'))}</th></tr></thead><tbody>${recent.slice(0,8).map(m=>{
       const e=empById(m.employeeId)||{}, sp=isSpecialSvc(m.mealServiceId);
-      return `<tr><td style="white-space:nowrap;">${hm(m)}</td><td class="dx-nm"><b>${esc(e.fullName||m.employeeId)}</b><span class="dx-sub dp">${esc(e.department||'—')}</span>${sp?`<span class="dx-sub">${esc(evLabel(m.mealServiceId))}</span>`:''}</td><td class="dx-hd dx-nm">${esc(e.department||'—')}</td>
+      return `<tr><td style="white-space:nowrap;">${hm(m)}</td><td class="dx-nm"><div class="who">${avatar(m.employeeId,e)}<span><b>${esc(e.fullName||m.employeeId)}</b><span class="dx-sub dp">${esc(e.department||'—')}</span>${sp?`<span class="dx-sub">${esc(evLabel(m.mealServiceId))}</span>`:''}</span></div></td><td class="dx-hd dx-nm">${esc(e.department||'—')}</td>
         <td>${m.scanMethod==='MANUAL_ID'?`<span class="badge warn">${esc(T('Manual','Manuel'))}</span>`:`<span class="badge ok">${esc(T('Badge','Badge'))}</span>`}</td></tr>`; }).join('')}</tbody></table></div>
      ${recent.length>8?`<p class="small muted" style="margin:8px 0 0;">${esc(T(`Latest 8 of ${dxNum(recent.length)}.`,`8 derniers sur ${dxNum(recent.length)}.`))}</p>`:''}`
     :empty(T('No passage recorded on this date.','Aucun passage enregistré à cette date.'));
@@ -2513,7 +2605,17 @@ function dashHtml(){
    </div>`;
 }
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
-function kpi(v,l){ return `<div class="kpi"><span class="v">${v}</span><span class="l">${esc(l)}</span></div>`; }
+const KPI_ICON={'Meals served by badge':'meals','Meals served':'meals','Valid meals':'meals','Manual entries':'pen','Coupons accepted':'ticket','Days with meals':'cal','Average per day':'rate',
+  'Awaiting HR confirmation':'clock','Cancelled':'cross','Cancelled meals':'cross','Total amount due':'money','Billable amount':'money','Paid':'check','Remaining to pay':'clock','Paid in advance':'check',
+  'People served':'people','Issued for this day':'ticket','Accepted coupons':'check','Refused attempts':'cross','Amount due (day)':'money','Accepted this month':'cal','Amount due (month)':'money',
+  'Eligible':'people','With active badge':'badge','Missing badge':'cross','Employees':'people','Not eligible':'cross','Without photo':'camera',
+  'Rows read':'file','New':'check','Updated':'pen','Unchanged':'file','Eligible Agents':'people','Newly eligible':'check','Lost eligibility':'cross','Duplicates in file':'file','Invalid rows':'cross','Missing from file':'search',
+  'Employee ID':'badge','Category':'person','Department':'people','Position':'person','Status':'check','Joined':'cal','passed':'check','failed':'cross'};
+const KPI_TONE={'Awaiting HR confirmation':'warn','Manual entries':'','Cancelled':'no','Cancelled meals':'no','Refused attempts':'no','Missing badge':'warn','Without photo':'warn','Invalid rows':'warn','Duplicates in file':'warn','Missing from file':'warn','Lost eligibility':'warn','Remaining to pay':'warn','failed':'no'};
+function kpi(v,l,icon){
+  const ic=icon||KPI_ICON[l], zero=/^0(\D|$)/.test(String(v));      // a zero is never shown as an alert
+  return `<div class="kpi${KPI_TONE[l]&&!zero?' '+KPI_TONE[l]:''}">${ic?`<span class="kic">${dxIcon(ic)}</span>`:''}<span class="kt"><span class="v">${v}</span><span class="l">${esc(l)}</span></span></div>`;
+}
 
 /* ---------- manual entries made by a provider: HR confirms or refuses them ---------- */
 let approvalBusy=false;
@@ -2613,58 +2715,69 @@ async function confirmCancelMeals(){
 /* ===================================================================
    EMPLOYEES
    =================================================================== */
+let EMP={q:'',cat:'',show:''};
 function renderEmployees(){
-  const q=($('#emp-q')?.value||'').toLowerCase();
-  const catF=$('#emp-cat')?.value||'';
-  const list=getEmployees().filter(e=>{
-    if(catF && e.sourceCategory!==catF) return false;
-    if(q && !((e.fullName||'').toLowerCase().includes(q)||String(e.employeeId).includes(q)||(e.department||'').toLowerCase().includes(q))) return false;
-    return true;
-  });
-  const cats=['','Agent','ANPE','Staff','PSIE'];
-  const hr=SESSION.role==='HR_ADMIN';   // others only read: no photo import, no badge column
-  $('#s-employees').innerHTML=`
-   <div class="flex-between"><h2 style="margin:0;">Employees <span class="muted small">(${getEmployees().length})</span></h2>
-     ${hr?'<label class="btn secondary small" style="cursor:pointer;margin:0;">📷 Import photos<input type="file" accept="image/*" multiple style="display:none" onchange="bulkImportPhotos(this.files)"></label>':''}
-   </div>
+  const cats=['','Agent','ANPE','Staff','PSIE'], hr=SESSION.role==='HR_ADMIN';   // others only read: no photo import, no badge column
+  const all=getEmployees(), ok=all.filter(e=>CC.computeEligibility(e).eligible).length, noPhoto=all.filter(e=>!e.photo&&CC.computeEligibility(e).eligible).length;
+  const shows=[['','Everybody','Tout le monde'],['yes','Eligible','Éligibles'],['no','Not eligible','Non éligibles']].concat(hr?[['photo','Eligible without photo','Éligibles sans photo'],['badge','Eligible without badge','Éligibles sans badge']]:[]);
+  $('#s-employees').innerHTML=pageHead('employees','Employees',hr?'<label class="btn secondary" style="cursor:pointer;margin:0;">📷 Import photos<input type="file" accept="image/*" multiple style="display:none" onchange="bulkImportPhotos(this.files)"></label>':'')+`
+   <div class="card"><div class="kgrid">${kpi(dxNum(all.length),'Employees')}${kpi(dxNum(ok),'Eligible')}${kpi(dxNum(all.length-ok),'Not eligible')}${hr?kpi(dxNum(noPhoto),T('Eligible without photo','Éligibles sans photo'),'camera'):''}</div></div>
    <div class="card"><div class="row">
-     <input id="emp-q" placeholder="Search name / ID / department" value="${esc($('#emp-q')?.value||'')}" oninput="renderEmployees()" class="grow">
-     <select id="emp-cat" onchange="renderEmployees()" style="width:auto;">${cats.map(c=>`<option value="${c}" ${c===catF?'selected':''}>${c||'All categories'}</option>`).join('')}</select>
-   </div>
+     <input id="emp-q" type="search" placeholder="Search name / ID / department" value="${esc(EMP.q)}" oninput="EMP.q=this.value.trim();drawEmployees()" autocomplete="off" class="grow" style="min-width:12rem;">
+     <select id="emp-cat" onchange="EMP.cat=this.value;drawEmployees()" style="width:auto;max-width:100%;">${cats.map(c=>`<option value="${c}" ${c===EMP.cat?'selected':''}>${c||'All categories'}</option>`).join('')}</select>
+     <select id="emp-show" onchange="EMP.show=this.value;drawEmployees()" style="width:auto;max-width:100%;">${shows.map(([v,en,fr])=>`<option value="${v}" ${v===EMP.show?'selected':''}>${esc(T(en,fr))}</option>`).join('')}</select>
+   </div><p id="emp-count" class="small muted" style="margin:8px 0 0;"></p>
    <div id="bulk-photo-status" class="small muted" style="margin-top:6px;"></div></div>
-   <div class="card"><div class="tablewrap"><table>
-     <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Dept</th><th>Status</th><th>Access</th><th>Eligible</th>${hr?'<th>Badge</th>':''}<th></th></tr></thead>
+   <div id="emp-list"></div>`;
+  drawEmployees(); translateDOM($('#s-employees'));
+}
+function drawEmployees(){
+  const box=$('#emp-list'); if(!box) return;
+  const hr=SESSION.role==='HR_ADMIN', all=getEmployees(), tokens=EMP.q.split(/\s+/).map(logNorm).filter(Boolean);
+  const list=all.filter(e=>{
+    if(EMP.cat&&e.sourceCategory!==EMP.cat) return false;
+    if(EMP.show){ const ok=CC.computeEligibility(e).eligible;
+      if(EMP.show==='no'?ok:!ok) return false;
+      if(EMP.show==='photo'&&e.photo) return false;
+      if(EMP.show==='badge'&&activeBadgeOf(e.employeeId)) return false; }
+    const hay=logNorm([e.fullName,e.employeeId,e.department].join(' '));
+    return tokens.every(t=>hay.includes(t));
+  });
+  const info=$('#emp-count'); if(info) info.textContent=(EMP.cat||EMP.show||tokens.length)?`${list.length} / ${all.length} ${trl('shown')}`:'';
+  box.innerHTML=`<div class="card">${list.length?`<div class="tablewrap"><table>
+     <thead><tr><th>Name</th><th class="dx-hd">Category</th><th class="dx-hd">Dept</th><th class="dx-hd">Status</th><th class="dx-hd">Access</th><th>${esc(T('Eligible','Éligible'))}</th>${hr?'<th class="dx-hd">Badge</th>':''}<th></th></tr></thead>
      <tbody>${list.map(e=>{const el=CC.computeEligibility(e);const b=activeBadgeOf(e.employeeId);return `<tr>
-       <td>${esc(e.employeeId)}</td><td>${esc(e.fullName)}</td>
-       <td><span class="badge ${e.sourceCategory==='Agent'?'ok':'neutral'}">${esc(e.sourceCategory||'—')}</span></td>
-       <td>${esc(e.department||'—')}</td>
-       <td>${esc(e.employmentStatus)}${e.missingFromLatestImport?' <span class="badge warn">missing</span>':''}</td>
-       <td><span class="badge ${e.accessOverride==='BLOCKED'?'no':(e.accessOverride==='ALLOWED'?'warn':'neutral')}">${esc(e.accessOverride)}</span></td>
+       <td><div class="who">${avatar(e.employeeId,e)}<span><b>${esc(e.fullName)}</b><span class="dx-sub">${esc(e.employeeId)}</span><span class="dx-sub dp">${esc(e.department||'—')}</span></span></div></td>
+       <td class="dx-hd"><span class="badge ${e.sourceCategory==='Agent'?'ok':'neutral'}">${esc(e.sourceCategory||'—')}</span></td>
+       <td class="dx-hd dx-nm">${esc(e.department||'—')}</td>
+       <td class="dx-hd">${esc(e.employmentStatus)}${e.missingFromLatestImport?' <span class="badge warn">missing</span>':''}</td>
+       <td class="dx-hd"><span class="badge ${e.accessOverride==='BLOCKED'?'no':(e.accessOverride==='ALLOWED'?'warn':'neutral')}">${esc(e.accessOverride)}</span></td>
        <td>${el.eligible?'<span class="badge ok">Yes</span>':'<span class="badge no">No</span>'}</td>
-       ${hr?`<td>${b?'<span class="badge ok">active</span>':'<span class="badge neutral">none</span>'}</td>`:''}
-       <td><button class="small secondary" onclick="empDetail('${jsa(e.employeeId)}')">Open</button></td></tr>`;}).join('')||'<tr><td colspan="9" class="muted">No employees. Import the staff Excel file.</td></tr>'}</tbody>
-   </table></div></div>`;
+       ${hr?`<td class="dx-hd">${b?'<span class="badge ok">active</span>':'<span class="badge neutral">none</span>'}</td>`:''}
+       <td style="text-align:right;"><button class="small secondary" onclick="empDetail('${jsa(e.employeeId)}')">Open</button></td></tr>`;}).join('')}</tbody>
+   </table></div>`:emptyBox(all.length?'No employee matches this search.':'No employees. Import the staff Excel file.','people')}</div>`;
+  translateDOM(box); showAvatars(box);
 }
 function empDetail(id){
   const e=empById(id); if(!e)return; const el=CC.computeEligibility(e); const b=activeBadgeOf(id);
   if(SESSION.role!=='HR_ADMIN'){
-    openModal(`<div class="flex-between"><h3 style="margin:0;">${esc(e.fullName)}</h3><span class="badge ${el.eligible?'ok':'no'}">${el.eligible?'Eligible':'Not eligible'}</span></div>
+    openModal(`<div class="flex-between"><h3 style="margin:0;">${esc(e.fullName)}</h3><span class="badge ${el.eligible?'ok':'no'}">${el.eligible?esc(T('Eligible','Éligible')):'Not eligible'}</span></div>
       <p class="small muted" style="margin:4px 0 12px;">${esc(el.reason)}</p>
       ${e.photo?`<div class="emp-photo" style="margin-bottom:10px;"><img src="${esc(e.photo)}" alt=""></div>`:''}
-      <div class="kgrid">
+      <div class="kgrid info">
         ${kpi(esc(e.employeeId),'Employee ID')}${kpi(esc(e.sourceCategory||'—'),'Category')}
         ${kpi(esc(e.department||'—'),'Department')}${kpi(esc(e.position||'—'),'Position')}
-        ${kpi(esc(e.employmentStatus),'Status')}${kpi(esc(e.joiningDate||'—'),'Joined')}
+        ${kpi(esc(e.employmentStatus),'Status')}${kpi(/^\d{4}-\d\d-\d\d$/.test(e.joiningDate||'')?frDate(e.joiningDate):esc(e.joiningDate||'—'),'Joined')}
       </div>
       <div class="row" style="margin-top:14px;justify-content:flex-end;"><button class="ghost" onclick="closeModal()">Close</button></div>`,'wide');
     return;
   }
-  openModal(`<div class="flex-between"><h3 style="margin:0;">${esc(e.fullName)}</h3><span class="badge ${el.eligible?'ok':'no'}">${el.eligible?'Eligible':'Not eligible'}</span></div>
+  openModal(`<div class="flex-between"><h3 style="margin:0;">${esc(e.fullName)}</h3><span class="badge ${el.eligible?'ok':'no'}">${el.eligible?esc(T('Eligible','Éligible')):'Not eligible'}</span></div>
     <p class="small muted" style="margin:4px 0 12px;">${esc(el.reason)}</p>
-    <div class="kgrid">
+    <div class="kgrid info">
       ${kpi(esc(e.employeeId),'Employee ID')}${kpi(esc(e.sourceCategory||'—'),'Category')}
       ${kpi(esc(e.department||'—'),'Department')}${kpi(esc(e.position||'—'),'Position')}
-      ${kpi(esc(e.employmentStatus),'Status')}${kpi(esc(e.joiningDate||'—'),'Joined')}
+      ${kpi(esc(e.employmentStatus),'Status')}${kpi(/^\d{4}-\d\d-\d\d$/.test(e.joiningDate||'')?frDate(e.joiningDate):esc(e.joiningDate||'—'),'Joined')}
     </div>
     <div class="row" style="align-items:center;gap:14px;margin:8px 0 4px;">
       <div class="emp-photo">${e.photo?`<img src="${esc(e.photo)}" alt="">`:esc(((e.fullName||'?').trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('')||'?').toUpperCase())}</div>
@@ -2685,7 +2798,7 @@ function empDetail(id){
          :`<button class="secondary" onclick="issueBadge('${jsa(id)}')">Generate badge</button>`}
       <span class="grow"></span><button class="ghost" onclick="closeModal()">Close</button>
     </div>
-    <p class="small muted" style="margin-top:10px;">Badge: ${b?esc(b.displayTokenReference)+' · issued '+new Date(b.issuedAt).toLocaleDateString():'none'}</p>`,'wide');
+    <p class="small muted" style="margin-top:10px;">${b?esc('Badge '+b.displayTokenReference+T(' · issued ',' · émis le ')+new Date(b.issuedAt).toLocaleDateString(dxLoc())):esc(T('No active badge','Aucun badge actif'))}</p>`,'wide');
 }
 function resizeImage(file,w,h){
   w=w||240; h=h||320;   // portrait rectangle (3:4), center-cropped
@@ -2777,18 +2890,15 @@ function renderBadges(){
   const withBadge=eligible.filter(e=>activeBadgeOf(e.employeeId));
   const without=eligible.filter(e=>!activeBadgeOf(e.employeeId));
   $('#s-badges').innerHTML=`
-   <h2>Badges</h2>
-   <div class="card"><div class="row">
-     ${kpi(eligible.length,'Eligible')}${kpi(withBadge.length,'With active badge')}${kpi(without.length,'Missing badge')}
-     <span class="grow"></span>
-     <button onclick="generateMissingBadges()" ${without.length?'':'disabled'}>Generate ${without.length} missing</button>
-     <button class="secondary" onclick="printBadges(getEmployees().filter(e=>window.CanteenCore.computeEligibility(e).eligible&&activeBadgeOf(e.employeeId)).map(e=>e.employeeId))" ${withBadge.length?'':'disabled'}>🖨 Print all eligible</button>
-   </div></div>
+   ${pageHead('badges','Badges',`<button onclick="generateMissingBadges()" ${without.length?'':'disabled'}>Generate ${without.length} missing</button>
+     <button class="secondary" onclick="printBadges(getEmployees().filter(e=>window.CanteenCore.computeEligibility(e).eligible&&activeBadgeOf(e.employeeId)).map(e=>e.employeeId))" ${withBadge.length?'':'disabled'}>🖨 Print all eligible</button>`)}
+   <div class="card"><div class="kgrid">${kpi(eligible.length,'Eligible')}${kpi(withBadge.length,'With active badge')}${kpi(without.length,'Missing badge')}</div>
+     ${eligible.length?(()=>{ const share=Math.round(withBadge.length/eligible.length*1000)/10, text=T(`${dxPct(share)} of eligible employees have a badge`,`${dxPct(share)} des employés éligibles ont un badge`); return progress(share,text)+`<p class="small muted" style="margin:6px 0 0;">${esc(text)}</p>`; })():''}</div>
    <div class="card"><div class="row"><input id="bd-q" type="search" placeholder="Search name / ID / department" value="${esc(BD.q)}" oninput="BD.q=this.value.trim();drawBadgeList()" autocomplete="off" class="grow" style="min-width:0;">
      <select id="bd-st" onchange="BD.st=this.value;drawBadgeList()" style="width:auto;max-width:100%;"><option value="">${esc(trl('All statuses'))}</option><option value="active" ${BD.st==='active'?'selected':''}>${esc(trl('With active badge'))}</option><option value="none" ${BD.st==='none'?'selected':''}>${esc(trl('Missing badge'))}</option></select></div>
      <p id="bd-count" class="small muted" style="margin:8px 0 0;"></p></div>
    <div id="bd-list"></div>`;
-  drawBadgeList();
+  drawBadgeList(); translateDOM($('#s-badges'));
 }
 let BD={q:'',st:''};
 function drawBadgeList(){
@@ -2800,12 +2910,12 @@ function drawBadgeList(){
     return tokens.every(t=>hay.includes(t)); });
   const info=$('#bd-count'); if(info) info.textContent=(BD.st||tokens.length)?`${eligible.length} / ${all.length} ${trl('shown')}`:'';
   box.innerHTML=`<div class="card"><div class="tablewrap"><table>
-     <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Badge ref</th><th>Status</th><th></th></tr></thead>
-     <tbody>${eligible.map(e=>{const b=activeBadgeOf(e.employeeId);return `<tr><td>${esc(e.employeeId)}</td><td>${esc(e.fullName)}</td><td>${esc(e.department||'—')}</td>
-       <td class="small">${b?esc(b.displayTokenReference):'—'}</td><td>${b?'<span class="badge ok">active</span>':'<span class="badge neutral">none</span>'}</td>
-       <td>${b?`<button class="small secondary" onclick="printBadges(['${jsa(e.employeeId)}'])">Print</button>`:`<button class="small" onclick="issueBadge('${jsa(e.employeeId)}');renderBadges();">Generate</button>`}</td></tr>`;}).join('')||`<tr><td colspan="6" class="muted">${all.length?'No employee matches this search.':'No data.'}</td></tr>`}</tbody>
+     <thead><tr><th>Name</th><th class="dx-hd">Dept</th><th class="dx-hd">Badge ref</th><th>Status</th><th></th></tr></thead>
+     <tbody>${eligible.map(e=>{const b=activeBadgeOf(e.employeeId);return `<tr><td><div class="who">${avatar(e.employeeId,e)}<span><b>${esc(e.fullName)}</b><span class="dx-sub">${esc(e.employeeId)}</span><span class="dx-sub dp">${esc(e.department||'—')}</span></span></div></td><td class="dx-hd dx-nm">${esc(e.department||'—')}</td>
+       <td class="small dx-hd">${b?esc(b.displayTokenReference):'—'}</td><td>${b?'<span class="badge ok">active</span>':'<span class="badge neutral">none</span>'}</td>
+       <td>${b?`<button class="small secondary" onclick="printBadges(['${jsa(e.employeeId)}'])">Print</button>`:`<button class="small" onclick="issueBadge('${jsa(e.employeeId)}');renderBadges();">Generate</button>`}</td></tr>`;}).join('')||`<tr><td colspan="5">${emptyBox(all.length?'No employee matches this search.':'No eligible employee.','people')}</td></tr>`}</tbody>
    </table></div></div>`;
-  translateDOM(box);
+  translateDOM(box); showAvatars(box);
 }
 async function generateMissingBadges(){
   const without=getEmployees().filter(e=>CC.computeEligibility(e).eligible&&!activeBadgeOf(e.employeeId));
@@ -2853,15 +2963,16 @@ function printBadges(ids){
 let importPreview=null;
 function renderImports(){
   $('#s-imports').innerHTML=`
-   <h2>Import staff list (Excel)</h2>
+   ${pageHead('imports','Import staff list (Excel)')}
    <div class="card">
-     <p class="small muted">Upload the current <b>NTB Staff list</b> workbook. The app auto-detects the employee sheet by its headers (Employee ID + Staff/ANPE/PSIE), previews the changes, then imports on your confirmation.</p>
+     <p class="small muted" style="margin-top:0;">Upload the current <b>NTB Staff list</b> workbook. The app auto-detects the employee sheet by its headers (Employee ID + Staff/ANPE/PSIE), previews the changes, then imports on your confirmation.</p>
      <input type="file" id="imp-file" accept=".xlsx,.xls" onchange="handleImportFile(event)">
      <div id="imp-status" class="small" style="margin-top:8px;"></div>
    </div>
    <div id="imp-preview"></div>
    <div class="card"><h3>Import history</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>File</th><th>New</th><th>Updated</th><th>Eligible</th></tr></thead>
-     <tbody>${(state.imports||[]).map(i=>`<tr><td class="small">${new Date(i.createdAt).toLocaleString()}</td><td>${esc(i.fileName||'')}</td><td>${i.stats?.newEmployees||0}</td><td>${i.stats?.updated||0}</td><td>${i.stats?.eligibleAgents||0}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">No imports yet.</td></tr>'}</tbody></table></div></div>`;
+     <tbody>${(state.imports||[]).map(i=>`<tr><td class="small">${new Date(i.createdAt).toLocaleString()}</td><td>${esc(i.fileName||'')}</td><td>${i.stats?.newEmployees||0}</td><td>${i.stats?.updated||0}</td><td>${i.stats?.eligibleAgents||0}</td></tr>`).join('')||`<tr><td colspan="5">${emptyBox('No imports yet.','up')}</td></tr>`}</tbody></table></div></div>`;
+  translateDOM($('#s-imports'));
 }
 async function handleImportFile(ev){
   const file=ev.target.files[0]; if(!file)return;
@@ -2983,24 +3094,24 @@ async function renderReports(){
   const valid=usual.filter(m=>m.status==='VALID');
   const specials=CC.specialReport(split.special,state.services,state.providers,id=>empById(id)?.department).filter(b=>b.served||b.pending||b.cancelled);
   $('#s-reports').innerHTML=`
-   <h2>Reports</h2>
-   <div class="card"><div class="row">
-     <div><label>From</label><input type="date" id="rp-from" value="${from}" onchange="renderReports()"></div>
-     <div><label>To</label><input type="date" id="rp-to" value="${to}" onchange="renderReports()"></div>
-   </div></div>
+   ${pageHead('reports','Reports',`<span class="nw"><span class="small">From</span>${dateBtn('date','rp-from',from,trl('From'),'renderReports()',todayISO())}</span><span class="nw"><span class="small">To</span>${dateBtn('date','rp-to',to,trl('To'),'renderReports()',todayISO())}</span>`)}
+   <div class="dx-filters">${[[todayISO(),T('Today','Aujourd’hui')],[dxAdd(todayISO(),-6),T('Last 7 days','7 derniers jours')],[todayISO().slice(0,8)+'01',T('This month','Mois en cours')]].map(([a,label],i)=>{ const on=to===todayISO()&&from===a&&!(i===2&&a===todayISO()); return `<button class="dx-seg${on?' on':''}" aria-pressed="${on}" onclick="setReportRange('${a}')">${esc(label)}</button>`; }).join('')}</div>
    <div class="card"><div class="kgrid">
-     ${kpi(valid.length,'Valid meals')}${kpi(usual.length-valid.length,'Cancelled')}
+     ${kpi(valid.length,'Valid meals')}${kpi(usual.filter(m=>m.status==='CANCELLED').length,'Cancelled')}${(n=>n?kpi(n,'Awaiting HR confirmation'):'')(usual.filter(m=>m.status==='PENDING').length)}
      ${kpi(fmtMoney(CC.billableSum(valid)),'Billable amount')}
      ${kpi(valid.filter(m=>m.scanMethod==='MANUAL_ID').length,'Manual entries')}
    </div>
-   ${specials.length?`<h3 style="margin-top:14px;">Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="kgrid">${specials.map(b=>kpi(b.served+' · '+fmtMoney(b.amount),b.label)).join('')}</div>`:''}
-   <div class="row" style="margin-top:14px;">
-     <button onclick="exportDaily('${jsa(from)}','${jsa(to)}')">⬇ Daily report</button>
-     <button class="secondary" onclick="exportProvider('${jsa(from)}','${jsa(to)}')">⬇ Provider summary</button>
-     <button class="secondary" onclick="exportEligible()">⬇ Eligible list</button>
-     <button class="secondary" onclick="exportExceptions('${jsa(from)}','${jsa(to)}')">⬇ Exceptions</button>
-   </div></div>`;
+   ${specials.length?`<h3 style="margin-top:14px;">Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="kgrid">${specials.map(b=>kpi(b.served+' · '+fmtMoney(b.amount),b.label,'star')).join('')}</div>`:''}
+   </div>
+   <div class="acts">${[
+     ['cal',`exportDaily('${jsa(from)}','${jsa(to)}')`,T('Daily report','Rapport journalier'),T('Every meal of the period, person by person.','Chaque repas de la période, personne par personne.')],
+     ['money',`exportProvider('${jsa(from)}','${jsa(to)}')`,T('Provider summary','Synthèse prestataire'),T('Meals and amounts by day and by provider.','Repas et montants par jour et par prestataire.')],
+     ['people','exportEligible()',T('Eligible list','Liste des éligibles'),T('Everybody entitled to a meal, with their badge.','Toutes les personnes ayant droit au repas, avec leur badge.')],
+     ['cross',`exportExceptions('${jsa(from)}','${jsa(to)}')`,T('Exceptions','Exceptions'),T('Refused scans, manual entries and cancelled meals.','Scans refusés, saisies manuelles et repas annulés.')]
+    ].map(([ic,go,title,text])=>`<button class="act" onclick="${go}"><span class="dx-kic">${dxIcon(ic)}</span><span><b>${esc(title)}</b><small>${esc(text)}</small></span></button>`).join('')}</div>`;
+  translateDOM($('#s-reports'));
 }
+function setReportRange(from){ $('#rp-from').value=from; $('#rp-to').value=todayISO(); renderReports(); }
 const isSpecialSvc=id=>CC.isSpecialService(state.services,id);
 function svcLabel(id){ const s=state.services.find(x=>x.id===id); return s?s.label:id; }
 // a catch-up service is shown under the service it replaces
@@ -3082,19 +3193,19 @@ async function backupAll(){
 function renderSettings(){
   const isAdmin = SESSION.role==='HR_ADMIN';
   const dataCard = `
-   <div class="card"><h3>Data</h3>
+   <div class="card"><h3 class="hi">${dxIcon('data')}<span>Data</span></h3>
      <p class="small muted">Clears the cache on this device and reloads the latest version. Cloud data is not affected.</p>
      <button class="secondary" onclick="resetLocalData()">↺ Reset local data</button>
    </div>`;
   const lb=lastBackupDate();
   const backupCard=!(isAdmin&&CLOUD)?'':`
-   <div class="card"><h3>Backup</h3>
+   <div class="card"><h3 class="hi">${dxIcon('down')}<span>Backup</span></h3>
      <p class="small muted">Downloads every table (staff, badges, meals, reports, audit log) as one file. Do it every week and keep the file somewhere safe: it holds personal data, and the free Supabase plan has no automatic backup.</p>
      <p class="small"><span>Last backup</span> : <b>${lb?lb.toLocaleDateString('fr-FR'):'never'}</b></p>
      <button id="bk-btn" onclick="backupAll()">⬇ Download full backup</button>
    </div>`;
   const prefCard=`
-   <div class="card"><h3>Preferences</h3>
+   <div class="card"><h3 class="hi">${dxIcon('gear')}<span>Preferences</span></h3>
      <div class="row" style="gap:28px;align-items:flex-start;">
        <div><label style="margin-top:0;">Language</label>
          <span class="lang-toggle">
@@ -3123,11 +3234,11 @@ function renderSettings(){
        </div>
      </div></div>`;
   const adminCards = !isAdmin ? '' : `
-   <div class="card"><h3>Meal service</h3><p class="small muted">Lunch is the only meal service served.</p>
+   <div class="card"><h3 class="hi">${dxIcon('meals')}<span>Meal service</span></h3><p class="small muted">Lunch is the only meal service served.</p>
      <table><thead><tr><th>Service</th><th>Active</th></tr></thead><tbody>
      ${state.services.filter(s=>!s.onlyDate).map(s=>`<tr><td>${esc(s.label)}</td><td><input type="checkbox" style="width:auto;" ${s.isActive?'checked':''} onchange="toggleService('${jsa(s.id)}',this.checked)"></td></tr>`).join('')}
      </tbody></table></div>
-   <div class="card"><h3>Meal price (versioned)</h3>
+   <div class="card"><h3 class="hi">${dxIcon('money')}<span>Meal price (versioned)</span></h3>
      <p class="small muted">Adding a new price keeps the old one for historical reports. Current: <b>${fmtMoney(currentPrice())}</b></p>
      <div class="row">
        <div><label>Amount (FCFA)</label><input type="number" id="pr-amt" value="${currentPrice()}"></div>
@@ -3137,14 +3248,15 @@ function renderSettings(){
      <div class="tablewrap" style="margin-top:10px;max-height:200px;"><table><thead><tr><th>From</th><th>To</th><th>Amount</th></tr></thead>
        <tbody>${state.prices.slice().sort((a,b)=>b.effectiveFrom.localeCompare(a.effectiveFrom)).map(p=>`<tr><td>${p.effectiveFrom}</td><td>${p.effectiveTo||'—'}</td><td>${fmtMoney(p.amount)}</td></tr>`).join('')}</tbody></table></div>
    </div>
-   <div class="card"><h3>Food providers</h3>
+   <div class="card"><h3 class="hi">${dxIcon('people')}<span>Food providers</span></h3>
      <div class="row"><input id="pv-name" placeholder="Provider name" class="grow"><input id="pv-contact" placeholder="Contact" class="grow"><button onclick="addProvider()">Add</button></div>
      <div class="tablewrap" style="margin-top:10px;"><table><thead><tr><th>Name</th><th>Contact</th><th>Status</th></tr></thead>
        <tbody>${state.providers.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.contact||'')}</td><td>${esc(p.status)}</td></tr>`).join('')||'<tr><td colspan=3 class="muted">None</td></tr>'}</tbody></table></div>
    </div>`;
-  $('#s-settings').innerHTML=`<h2>Settings</h2>${prefCard}${dataCard}${backupCard}${adminCards}`;
+  $('#s-settings').innerHTML=`${pageHead('settings','Settings')}${prefCard}${dataCard}${backupCard}${adminCards}`;
   $$('#s-settings .lang-btn[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
   $$('#s-settings .lang-btn[data-theme]').forEach(b=>b.classList.toggle('on',b.dataset.theme===THEME));
+  translateDOM($('#s-settings'));
 }
 async function toggleService(id,on){ const s=state.services.find(x=>x.id===id);
   if(CLOUD && !await cloudSaved(SB.from('meal_services').update({is_active:on}).eq('id',id).select('id'))){ renderSettings(); return; }
@@ -3163,16 +3275,16 @@ async function addProvider(){ const name=$('#pv-name').value.trim(); if(!name)re
    USERS (local mode management)
    =================================================================== */
 function renderUsers(){
-  if(CLOUD){ $('#s-users').innerHTML=`<h2>Users</h2><div class="card"><p>In cloud mode, create users in the <b>Supabase dashboard</b> (Authentication → Users), then activate them and set their role in the <code>profiles</code> table (a new account stays inactive until then):</p><pre style="background:rgba(0,0,0,.05);padding:10px;border-radius:8px;overflow:auto;">update public.profiles set role='HR_ADMIN', is_active=true where email='person@novarea.com';</pre></div>`; return; }
+  if(CLOUD){ $('#s-users').innerHTML=`${pageHead('users','Users')}<div class="card"><p>In cloud mode, create users in the <b>Supabase dashboard</b> (Authentication → Users), then activate them and set their role in the <code>profiles</code> table (a new account stays inactive until then):</p><pre style="background:rgba(0,0,0,.05);padding:10px;border-radius:8px;overflow:auto;">update public.profiles set role='HR_ADMIN', is_active=true where email='person@novarea.com';</pre></div>`; return; }
   $('#s-users').innerHTML=`
-   <h2>Users</h2>
+   ${pageHead('users','Users')}
    <div class="card"><h3>Add user</h3><div class="row">
      <input id="us-user" placeholder="username" class="grow"><input id="us-name" placeholder="full name" class="grow">
      <select id="us-role" style="width:auto;">${Object.keys(ROLES).map(r=>`<option value="${r}">${ROLES[r]}</option>`).join('')}</select>
      <input id="us-pass" placeholder="password" class="grow"><button onclick="addUser()">Add</button>
    </div></div>
    <div class="card"><div class="tablewrap"><table><thead><tr><th>Username</th><th>Name</th><th>Role</th><th></th></tr></thead>
-     <tbody>${state.users.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.name)}</td><td>${ROLES[u.role]}</td>
+     <tbody>${state.users.map(u=>`<tr><td>${esc(u.username)}</td><td><div class="who"><span class="ava" aria-hidden="true">${esc(initialsOf({fullName:u.name}))}</span><span>${esc(u.name)}</span></div></td><td>${ROLES[u.role]}</td>
        <td><button class="small secondary" onclick="resetPass('${jsa(u.id)}')">Reset password</button> ${u.username!=='admin'?`<button class="small danger" onclick="delUser('${jsa(u.id)}')">Delete</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 async function addUser(){ const u=$('#us-user').value.trim(); if(!u)return; if(state.users.find(x=>x.username===u)){toast('Username exists');return;}
@@ -3200,7 +3312,7 @@ async function renderAudit(){
     return {a,when:new Date(a.createdAt).toLocaleString(),tag:id?svcTag(a):'',detail:full.slice(0,80),hay:logNorm([a.userEmail,a.action,a.entity,a.entityId,id?evLabel(id):'',full,new Date(a.createdAt).toLocaleString()].join(' '))}; });
   const actions=[...new Set(AUD_ROWS.map(r=>r.a.action).filter(Boolean))].sort();
   if(AUD.action&&!actions.includes(AUD.action)) AUD.action='';
-  $('#s-audit').innerHTML=`<h2>Audit log</h2>
+  $('#s-audit').innerHTML=`${pageHead('audit','Audit log')}
    <div class="card"><div class="row"><input id="au-q" type="search" placeholder="Search user / action / detail" value="${esc(AUD.q)}" oninput="AUD.q=this.value.trim();drawAudit()" autocomplete="off" class="grow" style="min-width:0;">
      <select id="au-act" onchange="AUD.action=this.value;drawAudit()" style="width:auto;max-width:100%;"><option value="">${esc(trl('All actions'))}</option>${actions.map(n=>`<option value="${esc(n)}" ${n===AUD.action?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
      <p id="au-count" class="small muted" style="margin:8px 0 0;"></p></div>
@@ -3208,13 +3320,15 @@ async function renderAudit(){
   drawAudit(); translateDOM($('#s-audit'));
 }
 let AUD={q:'',action:''}, AUD_ROWS=[];
+// colour by kind of event: refused or removed, changed, added or confirmed
+const auditTone=a=>/DENIED|CANCEL|REFUSED|DELETE|REVOKE|FAIL/.test(a)?'no':/CREATE|CONFIRM|ISSUE|ADD|RECORD|IMPORT/.test(a)?'ok':/UPDATE|CHANGE|TOGGLE|OVERRIDE|RESET/.test(a)?'warn':'neutral';
 function drawAudit(){
   const box=$('#au-list'); if(!box) return;
   const tokens=AUD.q.split(/\s+/).map(logNorm).filter(Boolean);
   const rows=AUD_ROWS.filter(r=>(!AUD.action||r.a.action===AUD.action)&&tokens.every(t=>r.hay.includes(t)));
   const info=$('#au-count'); if(info) info.textContent=(AUD.action||tokens.length)?`${rows.length} / ${AUD_ROWS.length} ${trl('shown')}`:'';
   box.innerHTML=`<div class="card"><div class="tablewrap"><table><thead><tr><th>When</th><th>User</th><th>Action</th><th>Entity</th><th>Detail</th></tr></thead>
-     <tbody>${rows.map(({a,when,tag,detail})=>`<tr><td class="small">${esc(when)}</td><td>${esc(a.userEmail||'')}</td><td><span class="badge neutral">${esc(a.action)}</span></td><td class="small">${esc(a.entity||'')} ${esc(a.entityId||'')}</td><td class="small muted">${tag}${esc(detail)}</td></tr>`).join('')||`<tr><td colspan=5 class="muted">${AUD_ROWS.length?'No event matches this search.':'No events.'}</td></tr>`}</tbody></table></div></div>`;
+     <tbody>${rows.map(({a,when,tag,detail})=>`<tr><td class="small">${esc(when)}</td><td>${esc(a.userEmail||'')}</td><td><span class="badge ${auditTone(a.action)}">${esc(a.action)}</span></td><td class="small">${esc(a.entity||'')} ${esc(a.entityId||'')}</td><td class="small muted">${tag}${esc(detail)}</td></tr>`).join('')||`<tr><td colspan=5>${emptyBox(AUD_ROWS.length?'No event matches this search.':'No events.')}</td></tr>`}</tbody></table></div></div>`;
   translateDOM(box);
 }
 
@@ -3222,13 +3336,13 @@ function drawAudit(){
    TESTS
    =================================================================== */
 function renderTests(){
-  $('#s-tests').innerHTML=`<h2>Automated tests</h2>
+  $('#s-tests').innerHTML=`${pageHead('tests','Automated tests')}
    <div class="card"><p class="small muted">Runs the real unit tests (eligibility, one-meal rule, billing, import mapping) in this browser.</p>
      <button onclick="runTests()">▶ Run tests</button><div id="test-out" style="margin-top:14px;"></div></div>`;
 }
 function runTests(){
   const r=window.CanteenTests.run();
-  $('#test-out').innerHTML=`<div class="kgrid"><div class="kpi"><span class="v" style="color:${r.failed?'var(--danger)':'var(--ok)'}">${r.passed}/${r.total}</span><span class="l">passed</span></div>${r.failed?`<div class="kpi"><span class="v" style="color:var(--danger)">${r.failed}</span><span class="l">failed</span></div>`:''}</div>
+  $('#test-out').innerHTML=`<div class="kgrid">${kpi(r.passed+'/'+r.total,'passed')}${r.failed?kpi(r.failed,'failed'):''}</div>
    <div class="tablewrap" style="margin-top:12px;"><table><thead><tr><th></th><th>Test</th><th>Detail</th></tr></thead>
    <tbody>${r.results.map(t=>`<tr><td>${t.pass?'<span class="badge ok">PASS</span>':'<span class="badge no">FAIL</span>'}</td><td>${esc(t.name)}</td><td class="small muted">${t.pass?'':esc(t.detail)}</td></tr>`).join('')}</tbody></table></div>`;
   translateDOM($('#test-out'));

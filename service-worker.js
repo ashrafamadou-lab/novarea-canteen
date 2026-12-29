@@ -1,5 +1,5 @@
 // Novarea — Canteen Access & Meal Control — Service Worker (offline PWA)
-const CACHE_NAME = 'ntb-canteen-v69';
+const CACHE_NAME = 'ntb-canteen-v70';
 const APP_SHELL = [
   './',
   './index.html',
