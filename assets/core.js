@@ -105,6 +105,15 @@
     return !!(s && s.onlyDate);
   }
 
+  /**
+   * Meals given to people who have no badge and are not in the staff list (cleaners, security guards)
+   * are recorded by HR under a code: SB-ENTRETIEN-01, SB-SECURITE-01... Returns null for an employee.
+   */
+  function guestOf(id) {
+    var m = /^SB-(ENTRETIEN|SECURITE)-(\d+)$/.exec(String(id == null ? '' : id));
+    return m ? { group: m[1], n: Number(m[2]) } : null;
+  }
+
   /** The meals of the usual services (regular) and of the special ones (special). */
   function splitSpecial(meals, services) {
     var out = { regular: [], special: [] };
@@ -132,7 +141,7 @@
       if (!b) {
         var p = (providers || []).filter(function (x) { return String(x.id) === String(root.providerId); })[0];
         b = blocks[g] = { serviceId: g, label: root.label, date: s.onlyDate, dates: [], provider: p ? p.name : '',
-          served: 0, manual: 0, pending: 0, cancelled: 0, amount: 0, prices: {}, depts: {}, parts: {} };
+          served: 0, manual: 0, noBadge: 0, pending: 0, cancelled: 0, amount: 0, prices: {}, depts: {}, groups: {}, parts: {} };
       }
       if (s.onlyDate < b.date) b.date = s.onlyDate;
       if (b.dates.indexOf(s.onlyDate) < 0) b.dates.push(s.onlyDate);
@@ -145,7 +154,9 @@
       var price = Number(m.unitPrice) || 0;
       b.served++; b.amount += price; b.prices[price] = (b.prices[price] || 0) + 1;
       b.parts[m.mealServiceId].served++; b.parts[m.mealServiceId].amount += price;
-      if (m.scanMethod === SCAN_METHOD.MANUAL) { b.manual++; b.parts[m.mealServiceId].manual++; }
+      var guest = guestOf(m.employeeId);
+      if (guest) { b.noBadge++; b.groups[guest.group] = (b.groups[guest.group] || 0) + 1; }
+      else if (m.scanMethod === SCAN_METHOD.MANUAL) { b.manual++; b.parts[m.mealServiceId].manual++; }
       var d = (deptOf && deptOf(m.employeeId)) || '—';
       b.depts[d] = (b.depts[d] || 0) + 1;
     });
@@ -157,7 +168,8 @@
       b.dates.sort();
       b.parts = Object.keys(b.parts).map(function (id) { return b.parts[id]; })
         .sort(function (a, c) { return a.date < c.date ? -1 : a.date > c.date ? 1 : 0; });
-      delete b.prices; delete b.depts;
+      b.guests = Object.keys(b.groups).sort().map(function (g) { return { group: g, served: b.groups[g] }; });
+      delete b.prices; delete b.depts; delete b.groups;
       return b;
     }).sort(function (a, c) {
       var x = a.dates[a.dates.length - 1], y = c.dates[c.dates.length - 1];
@@ -658,6 +670,7 @@
     computeServiceEligibility: computeServiceEligibility,
     amountByProvider: amountByProvider,
     isSpecialService: isSpecialService,
+    guestOf: guestOf,
     splitSpecial: splitSpecial,
     specialReport: specialReport,
     mergeCatchupRows: mergeCatchupRows,

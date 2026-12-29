@@ -12,6 +12,38 @@
 <meta name="apple-mobile-web-app-title" content="Canteen Access">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+/* Start-up guard. On some connections the page arrives, then its small files never do: the connection is dead but
+   the browser keeps waiting on it. Reloading would wait on the same one. A new request sent after 10 silent seconds
+   makes Chrome test the connection, drop it and ask for the missing files again on a new one: nothing already
+   received is lost, and a download that is only slow is not disturbed. Meanwhile a message says what is happening. */
+(function(){
+  var t0=Date.now(), last=t0, seen=0, poked=0, box=null, fr=true;
+  try{ fr=(localStorage.getItem('ntbc_lang')||'fr')!=='en'; }catch(e){}
+  function show(button){
+    if(!box){
+      box=document.createElement('div'); box.setAttribute('role','alert'); box.id='boot-msg';
+      box.style.cssText='position:fixed;left:16px;right:16px;bottom:24px;z-index:400;max-width:380px;margin:0 auto;padding:18px;border-radius:14px;background:#fff;color:#1c2a20;box-shadow:0 8px 30px rgba(31,74,42,.25);font:15px/1.4 "Segoe UI",Roboto,Arial,sans-serif;text-align:center;';
+      box.innerHTML='<b style="display:block;margin-bottom:4px;">'+(fr?'Connexion lente':'Slow connection')+'</b><span>'+(fr?'Nouvel essai en cours, patientez…':'Trying again, please wait…')+'</span>';
+      (document.body||document.documentElement).appendChild(box);
+    }
+    if(button && !box.querySelector('button')){
+      box.querySelector('span').textContent=fr?'Si rien ne change, fermez l’application et rouvrez-la.':'If nothing changes, close the app and open it again.';
+      var b=document.createElement('button'); b.type='button'; b.textContent=fr?'Réessayer':'Try again';
+      b.style.cssText='display:block;width:100%;margin-top:14px;padding:12px;border:0;border-radius:12px;background:#2f8f3e;color:#fff;font:600 15px "Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;';
+      b.onclick=function(){ b.disabled=true; b.textContent='…'; location.reload(); };
+      box.appendChild(b);
+    }
+  }
+  var timer=setInterval(function(){
+    var n=performance.getEntriesByType('resource').length, now=Date.now();
+    if(n!==seen){ seen=n; last=now; }
+    if(now-last>10500 && now-poked>15000){ poked=now; fetch('manifest.json?r='+now,{cache:'no-store'}).catch(function(){}); }
+    if(now-last>8000 || now-t0>15000) show(now-t0>35000);
+  },500);
+  window.appStarted=function(){ clearInterval(timer); if(box) box.remove(); };
+})();
+</script>
 <script src="assets/supabase-config.js"></script>
 <script src="assets/core.js"></script>
 <script src="assets/tests.js"></script>
@@ -937,6 +969,7 @@ async function audit(action, entity, entityId, oldV, newV){
    =================================================================== */
 window.addEventListener('DOMContentLoaded', boot);
 async function boot(){
+  if(window.appStarted) window.appStarted();
   loadLocal();
   setTimeout(()=>{ if(!SESSION) showLogin(); }, 6000);   // safety: never stay stuck on splash
   if(CLOUD && window.supabase){ SB = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY); }
@@ -1277,6 +1310,14 @@ function currentPrice(dateISO){
   return applicable[0] ? Number(applicable[0].amount) : (state.settings.mealPrice||1000);
 }
 function empById(id){ return state.employees.find(e=>String(e.employeeId)===String(id)); }
+// who ate, for display only: an employee, or someone without a badge (cleaner, security guard) added by HR
+const guestGroup=k=>k==='ENTRETIEN'?T('Cleaners','Agents d’entretien'):T('Security guards','Agents de sécurité');
+function personById(id){
+  const g=CC.guestOf(id); if(!g) return empById(id);
+  return {employeeId:id,fullName:(g.group==='ENTRETIEN'?T('Cleaner','Agent d’entretien'):T('Security guard','Agent de sécurité'))+' '+g.n+' ('+T('no badge','sans badge')+')',department:guestGroup(g.group)};
+}
+const noBadgeText=b=>T(`Including ${b.noBadge} meal(s) without badge: `,`Dont ${b.noBadge} repas sans badge : `)+guestText(b)+'.';
+const guestText=b=>b.guests.map(g=>g.served+' '+guestGroup(g.group).toLowerCase()).join(', ');
 function badgeByToken(tok){ return state.badges.find(b=>b.token===tok); }
 function activeBadgeOf(id){ return state.badges.find(b=>String(b.employeeId)===String(id)&&b.status==='ACTIVE'); }
 function recomputeEligibility(e){ const el=CC.computeEligibility(e); e.isEligible=el.eligible; e.eligibilityReason=el.reasonCode; return el; }
@@ -1367,7 +1408,7 @@ function drawScanSide(live){
     box.innerHTML=`<div class="card"><div class="dx-kh">${kic('meals')}<span class="dx-kl">${esc(T('Served today','Servis aujourd’hui'))}</span></div>
       <div class="dx-kv">${liveNum('scan|'+t+svc.id,list.length)}</div><div class="dx-ks">${esc(svc.label)}</div>
       <h3 style="margin:16px 0 4px;">${esc(T('Latest passages','Derniers passages'))}</h3>
-      ${list.length?`<ul class="feed">${list.slice(0,6).map(m=>{ const e=empById(m.employeeId)||{}; return `<li><span class="who">${avatar(m.employeeId,e)}<span><b>${esc(e.fullName||m.employeeId)}</b><span class="dx-sub">${esc(m.employeeId)}${e.department?' · '+esc(e.department):''}</span></span></span><time>${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></li>`; }).join('')}</ul>`:emptyBox(esc(T('Nobody served yet.','Personne n’a encore été servi.')),'meals')}</div>`;
+      ${list.length?`<ul class="feed">${list.slice(0,6).map(m=>{ const e=personById(m.employeeId)||{}; return `<li><span class="who">${avatar(m.employeeId,e)}<span><b>${esc(e.fullName||m.employeeId)}</b><span class="dx-sub">${esc(m.employeeId)}${e.department?' · '+esc(e.department):''}</span></span></span><time>${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></li>`; }).join('')}</ul>`:emptyBox(esc(T('Nobody served yet.','Personne n’a encore été servi.')),'meals')}</div>`;
     showAvatars(box); playLive(box,live);
   }catch(e){ box.innerHTML=''; }
 }
@@ -1561,7 +1602,7 @@ function renderLogList(){
   const list=LOG_ALL.filter(m=>{
     if(LOG_SVC&&evId(m.mealServiceId)!==LOG_SVC) return false;
     if(!tokens.length) return true;
-    const e=empById(m.employeeId)||{};
+    const e=personById(m.employeeId)||{};
     const hay=logNorm([e.fullName,m.employeeId,e.department,evLabel(m.mealServiceId)].join(' '));
     return tokens.every(t=>hay.includes(t));
   });
@@ -1570,7 +1611,7 @@ function renderLogList(){
   if(info) info.textContent=(LOG_SVC||tokens.length)?`${list.length} / ${LOG_ALL.length} ${trl('shown')}`:'';
   box.innerHTML=`<div class="card">${list.length?`<div class="tablewrap"><table>
      <thead><tr><th>Time</th><th>Employee</th><th class="dx-hd">Department</th>${LOG_SPLIT?'<th class="dx-hd">Service</th>':''}<th>Method</th></tr></thead>
-     <tbody>${list.map(m=>{const e=empById(m.employeeId);return `<tr>
+     <tbody>${list.map(m=>{const e=personById(m.employeeId);return `<tr>
        <td style="white-space:nowrap;">${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</td>
        <td><div class="who">${avatar(m.employeeId,e)}<span><b>${esc(e?.fullName||'')}</b><span class="dx-sub">${esc(m.employeeId)}</span><span class="dx-sub dp">${esc(e?.department||'')}</span>${LOG_SPLIT?`<span class="dx-sub dp">${esc(evLabel(m.mealServiceId))}</span>`:''}</span></div></td>
        <td class="dx-hd dx-nm">${esc(e?.department||'—')}</td>${LOG_SPLIT?`<td class="dx-hd dx-nm">${esc(evLabel(m.mealServiceId))}</td>`:''}
@@ -1602,7 +1643,7 @@ async function refreshJournal(live){
   const waiting=meals.filter(m=>m.status==='PENDING');
   const typing=document.activeElement&&document.activeElement.id==='jl-q', caret=typing?document.activeElement.selectionStart:0;
   box.innerHTML=`
-   ${waiting.length?`<div class="card" style="border-left:4px solid #e0a800;"><p style="margin:0 0 6px;font-weight:700;"><span>Awaiting HR confirmation</span> (${waiting.length})</p>${waiting.map(m=>`<div class="small" style="overflow-wrap:anywhere;">${esc(empById(m.employeeId)?.fullName||'')} — ${esc(m.employeeId)}</div>`).join('')}</div>`:''}
+   ${waiting.length?`<div class="card" style="border-left:4px solid #e0a800;"><p style="margin:0 0 6px;font-weight:700;"><span>Awaiting HR confirmation</span> (${waiting.length})</p>${waiting.map(m=>`<div class="small" style="overflow-wrap:anywhere;">${esc(personById(m.employeeId)?.fullName||'')} — ${esc(m.employeeId)}</div>`).join('')}</div>`:''}
    ${offline?'<p class="small" style="color:var(--warn);font-weight:700;">No connection — only the meals known to this device are shown.</p>':''}
    <div class="card"><div class="kgrid">
      ${kpi(liveNum('log|'+day,served.length),'Meals served by badge')}
@@ -2035,7 +2076,7 @@ async function loadSpecial(){
     const rows=await fetchAllRows(()=>SB.from('meal_records').select('*').in('meal_service_id',ids));
     meals=withPendingMeals(rows.map(mapMealFromDb));
   } else meals=getMeals();
-  return CC.specialReport(meals.filter(m=>ids.includes(m.mealServiceId)),state.services,state.providers,id=>empById(id)?.department)
+  return CC.specialReport(meals.filter(m=>ids.includes(m.mealServiceId)),state.services,state.providers,id=>personById(id)?.department)
     .filter(b=>b.served||b.pending||b.cancelled);
 }
 function renderSpecial(){
@@ -2065,9 +2106,9 @@ async function refreshSpecial(){
       <div class="amt"><span class="small">Amount due to the provider</span><b>${fmtMoney(b.amount)}</b>
         ${b.served?`<span class="small muted">${esc(trl('Calculation'))} : ${rateText(b)}</span>`:''}</div>
       <div class="kgrid" style="margin-top:10px;">
-        ${kpi(b.served,'Meals served by badge')}${kpi(b.manual,'Manual entries')}${kpi(f.days.length,'Days with meals')}${kpi(dxNum(f.average),'Average per day')}
+        ${kpi(b.served,b.noBadge?'Meals served':'Meals served by badge')}${kpi(b.manual,'Manual entries')}${b.noBadge?kpi(b.noBadge,T('Without badge','Sans badge'),'person'):''}${kpi(f.days.length,'Days with meals')}${kpi(dxNum(f.average),'Average per day')}
         ${b.pending?kpi(b.pending,'Awaiting HR confirmation'):''}${b.cancelled?kpi(b.cancelled,'Cancelled'):''}
-      </div>
+      </div>${b.noBadge?`<p class="small muted" style="margin:10px 0 0;">${esc(noBadgeText(b))}</p>`:''}
       ${f.days.length?`<h3 style="margin-top:14px;">By day</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
         <tbody>${f.days.map(d=>`<tr><td>${frDate(d.date)}${f.days.length>1?miniBar(d.served,b.served,'special'):''}</td><td style="${num}">${d.served}</td><td style="${num}"><b>${d.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
         ${f.days.length>1?`<tr class="tot"><td><b>Special meals total</b></td><td style="${num}"><b>${b.served}</b></td><td style="${num}"><b>${b.amount.toLocaleString('fr-FR')}</b></td></tr>`:''}</tbody></table></div>`:''}
@@ -2099,11 +2140,11 @@ async function exportSpecial(id){
   let check=null;
   if(CLOUD){ reportBusy=true; check=await registerSpecial(b,'excel'); reportBusy=false; if(!check) return; }
   const f=specialFigures(b), wb=await reportBook();
-  const ws=reportSheet(wb,trl('By day'),trl('Special meals report')+' — '+trl('Canteen'),b.label+' — '+specialDates(b),['Date','Service','Meals served by badge','Manual entries','Amount (FCFA)'],[24,34,26,22,20]);
+  const ws=reportSheet(wb,trl('By day'),trl('Special meals report')+' — '+trl('Canteen'),b.label+' — '+specialDates(b),['Date','Service',b.noBadge?'Meals served':'Meals served by badge','Manual entries','Amount (FCFA)'],[24,34,26,22,20]);
   f.days.forEach(d=>xlRow(ws,[frDate(d.date),d.label,d.served,d.manual,d.amount]));
   xlTotal(ws,[trl('Special meals total'),'',b.served,b.manual,b.amount]); ws.addRow([]);
   xlAmount(ws,trl('Amount due to the provider'),b.amount,5,'special');
-  [[trl('Provider'),b.provider||trl('Provider not set')],[trl('Calculation'),rateText(b)],[trl('Awaiting HR confirmation'),String(b.pending)],[trl('Cancelled'),String(b.cancelled)]].forEach(r=>xlRow(ws,r).getCell(2).alignment={horizontal:'left',wrapText:true});
+  [[trl('Provider'),b.provider||trl('Provider not set')],[trl('Calculation'),rateText(b)],[trl('Awaiting HR confirmation'),String(b.pending)],[trl('Cancelled'),String(b.cancelled)]].concat(b.noBadge?[[T('Without badge','Sans badge'),b.noBadge+' : '+guestText(b)]]:[]).forEach(r=>xlRow(ws,r).getCell(2).alignment={horizontal:'left',wrapText:true});
   xlMoney(ws,5); xlGenerated(ws); xlSign(wb,ws,check);
   await xlsxDownload(wb,`NTB_Cantine_repas_special_${b.date}_${b.serviceId}.xlsx`);
 }
@@ -2117,13 +2158,15 @@ async function printSpecial(id){
     if(!qr){ toast('Control code unavailable — check the connection.'); return; }
   }
   const f=specialFigures(b), money=n=>n.toLocaleString('fr-FR');
-  const kpis=[[dxNum(b.served),trl('Meals served by badge'),'special'],[dxNum(b.manual),trl('Manual entries'),'slate'],[f.days.length,trl('Days with meals'),'slate'],[dxNum(f.average),trl('Average per day'),'people']];
+  const kpis=[[dxNum(b.served),trl(b.noBadge?'Meals served':'Meals served by badge'),'special'],[dxNum(b.manual),trl('Manual entries'),'slate'],[f.days.length,trl('Days with meals'),'slate'],[dxNum(f.average),trl('Average per day'),'people']];
   if(b.pending) kpis.push([b.pending,trl('Awaiting HR confirmation'),'warn']);
   if(b.cancelled) kpis.push([b.cancelled,trl('Cancelled'),'slate']);
+  if(b.noBadge) kpis.push([b.noBadge,T('Without badge','Sans badge'),'slate']);
   printSheet(docHead('special',trl('Special meals report')+' — '+trl('Canteen'),b.label+' — '+specialDates(b))+
     `<div class="d-top">${docHero(trl('Amount due to the provider'),b.amount,[b.provider||trl('Provider not set'),trl('Calculation')+' : '+rateText(b)],'special')}${docKpis(kpis)}</div>`+
     (f.days.length>1?docChart(T('Meals per day','Repas par jour'),f.days.map(d=>({date:d.date,n:d.served})),'special'):'')+
-    docTable(['Date','Service','Meals served by badge','Manual entries','Amount (FCFA)'],
+    (b.noBadge?`<p class="d-note">${esc(noBadgeText(b))}</p>`:'')+
+    docTable(['Date','Service',b.noBadge?'Meals served':'Meals served by badge','Manual entries','Amount (FCFA)'],
       f.days.map(d=>[frDate(d.date),d.label,d.served,d.manual,money(d.amount)]).concat([[trl('Special meals total'),'',b.served,b.manual,money(b.amount)]]),[2,3,4],true)+
     docFoot(check,qr)+docSign());
   audit('EXPORT_REPORT','report','print-special-'+b.date);
@@ -2269,9 +2312,10 @@ async function loadFinanceJournal(from,to){
   if(CLOUD){
     const {data,error}=await SB.rpc('viewer_journal',{p_from:from,p_to:to});
     if(error) throw error;
+    data.forEach(r=>{ if(CC.guestOf(r.employeeId)){ const p=personById(r.employeeId); r.name=p.fullName; r.department=p.department; } });
     return data;
   }
-  return getMeals().filter(m=>m.mealDate>=from&&m.mealDate<=to).map(m=>{const e=empById(m.employeeId)||{};
+  return getMeals().filter(m=>m.mealDate>=from&&m.mealDate<=to).map(m=>{const e=personById(m.employeeId)||{};
     return {date:m.mealDate,time:new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),employeeId:m.employeeId,name:e.fullName||'',department:e.department||'',
       service:svcLabel(m.mealServiceId),provider:providerName(m.mealServiceId),price:m.unitPrice,method:m.scanMethod,status:m.status,reason:m.cancelReason||'',confirmedBy:m.confirmedBy||'',confirmedAt:(m.confirmedAt||'').slice(0,10)};});
 }
@@ -2391,7 +2435,7 @@ let LOG_ROWS={day:null,list:[]};
 function printJournal(){
   const {day,list,svc,q}=LOG_ROWS; if(!list.length) return;
   const filt=[svc?`${trl('Service')} : ${svcLabel(svc)}`:'',q?`${trl('Search')} : ${q}`:''].filter(Boolean).join(' · ');
-  const rows=list.slice().reverse().map(m=>{const e=empById(m.employeeId)||{};
+  const rows=list.slice().reverse().map(m=>{const e=personById(m.employeeId)||{};
     return [new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),m.employeeId,e.fullName||'',e.department||'',evLabel(m.mealServiceId),m.scanMethod==='MANUAL_ID'?trl('Manual'):'QR'];});
   const ids=[...new Set(list.map(m=>evId(m.mealServiceId)))];
   const body=(filt?`<p class="d-flag">${esc(filt)}</p>`:'')+`<div class="d-top">${docKpis([[dxNum(rows.length),trl('Meals served by badge')]].concat(ids.length>1?ids.map(x=>[dxNum(list.filter(m=>evId(m.mealServiceId)===x).length),svcLabel(x),isSpecialSvc(x)?'special':'']):[],[[dxNum(list.filter(m=>m.scanMethod==='MANUAL_ID').length),trl('Manual entries'),'slate']]),true)}</div>`+
@@ -2707,7 +2751,7 @@ function dashHtml(){
   const cancel=hr&&(todays.length||specialToday.length)?`<button class="secondary small" onclick="openCancelMeals()">${esc(T('Cancel test meals','Annuler des repas de test'))}</button>`:'';
 
   /* by department: horizontal bars */
-  const byDept={}; todays.forEach(m=>{ const d=empById(m.employeeId)?.department||T('Not set','Non renseigné'); byDept[d]=(byDept[d]||0)+1; });
+  const byDept={}; todays.forEach(m=>{ const d=personById(m.employeeId)?.department||T('Not set','Non renseigné'); byDept[d]=(byDept[d]||0)+1; });
   const deptRows=Object.entries(byDept).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   const maxDept=Math.max(1,...deptRows.map(r=>r[1]));
   const empty=t=>emptyBox(esc(t));
@@ -2739,7 +2783,7 @@ function dashHtml(){
   const recent=allValid.filter(m=>m.mealDate===day).sort((a,b)=>new Date(b.scannedAt)-new Date(a.scannedAt));
   const hm=m=>new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   const passages=recent.length?`<div class="tablewrap" style="max-height:none;"><table class="dx-table"><thead><tr><th>${esc(T('Time','Heure'))}</th><th>${esc(T('Employee','Employé'))}</th><th class="dx-hd">${esc(T('Department','Département'))}</th><th>${esc(T('Mode','Mode'))}</th></tr></thead><tbody>${recent.slice(0,8).map(m=>{
-      const e=empById(m.employeeId)||{}, sp=isSpecialSvc(m.mealServiceId);
+      const e=personById(m.employeeId)||{}, sp=isSpecialSvc(m.mealServiceId);
       return `<tr><td style="white-space:nowrap;">${hm(m)}</td><td class="dx-nm"><div class="who">${avatar(m.employeeId,e)}<span><b>${esc(e.fullName||m.employeeId)}</b><span class="dx-sub dp">${esc(e.department||'—')}</span>${sp?`<span class="dx-sub">${esc(evLabel(m.mealServiceId))}</span>`:''}</span></div></td><td class="dx-hd dx-nm">${esc(e.department||'—')}</td>
         <td>${m.scanMethod==='MANUAL_ID'?`<span class="badge warn">${esc(T('Manual','Manuel'))}</span>`:`<span class="badge neutral">${esc(T('Badge','Badge'))}</span>`}</td></tr>`; }).join('')}</tbody></table></div>
      ${recent.length>8?`<p class="small muted" style="margin:8px 0 0;">${esc(T(`Latest 8 of ${dxNum(recent.length)}.`,`8 derniers sur ${dxNum(recent.length)}.`))}</p>`:''}`
@@ -2805,7 +2849,7 @@ async function refreshApprovals(){
   if(!list){ box.innerHTML='<div class="card"><p class="small" style="margin:0;color:var(--warn);font-weight:700;">Manual entries to confirm cannot be read — check the connection.</p></div>'; translateDOM(box); return; }
   APPROVALS=list;
   box.innerHTML=list.length?`<div class="card" style="border-left:4px solid #e0a800;"><h3><span>Manual entries to confirm</span> (${list.length})</h3>
-    ${list.map((m,i)=>{const e=empById(m.employeeId)||{};return `<div style="padding:10px 0;border-top:1px solid var(--border-2);">
+    ${list.map((m,i)=>{const e=personById(m.employeeId)||{};return `<div style="padding:10px 0;border-top:1px solid var(--border-2);">
       <div style="overflow-wrap:anywhere;"><b>${esc(e.fullName||'')}</b> — ${esc(m.employeeId)}</div>
       <div class="small muted" style="overflow-wrap:anywhere;">${frDate(m.mealDate)} ${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${esc(svcLabel(m.mealServiceId))} · ${esc(providerName(m.mealServiceId))}</div>
       <div class="row" style="margin-top:8px;"><button class="small" onclick="decideMeal(${i},true)">Confirm</button><button class="small danger" onclick="decideMeal(${i},false)">Refuse</button></div></div>`;}).join('')}
@@ -2842,7 +2886,7 @@ async function openCancelMeals(){
   openModal(`<h3>Meals of ${frDate(day)}</h3>
     <p class="small muted">Cancelled meals stay in the history and are no longer billed. The person can be served again.</p>
     <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="checkbox" id="cm-all" style="width:20px;height:20px;flex:none;" onchange="cancelSelectAll(this.checked)"><span>Select all</span><span class="muted">(${cancelList.length})</span></label>
-    <div style="max-height:40vh;overflow:auto;border:1px solid var(--border-2);border-radius:9px;padding:2px 10px;">${cancelList.map((m,i)=>{const e=empById(m.employeeId);return `
+    <div style="max-height:40vh;overflow:auto;border:1px solid var(--border-2);border-radius:9px;padding:2px 10px;">${cancelList.map((m,i)=>{const e=personById(m.employeeId);return `
       <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:8px 0;font-weight:500;"><input type="checkbox" class="cm-one" value="${i}" style="width:20px;height:20px;flex:none;" onchange="cancelCount()">
       <span style="min-width:0;overflow-wrap:anywhere;"><b>${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</b> — ${esc(e?.fullName||'')} — ${esc(m.employeeId)}</span></label>`;}).join('')}</div>
     <label for="cm-reason">Reason for cancellation</label><input id="cm-reason" value="Test" maxlength="200">
@@ -3264,7 +3308,7 @@ async function renderReports(){
   if(CURRENT!=='reports') return;
   const split=CC.splitSpecial(meals,state.services), usual=split.regular;
   const valid=usual.filter(m=>m.status==='VALID');
-  const specials=CC.specialReport(split.special,state.services,state.providers,id=>empById(id)?.department).filter(b=>b.served||b.pending||b.cancelled);
+  const specials=CC.specialReport(split.special,state.services,state.providers,id=>personById(id)?.department).filter(b=>b.served||b.pending||b.cancelled);
   $('#s-reports').innerHTML=`
    ${pageHead('reports','Reports',`<span class="nw"><span class="small">From</span>${dateBtn('date','rp-from',from,trl('From'),'renderReports()',todayISO())}</span><span class="nw"><span class="small">To</span>${dateBtn('date','rp-to',to,trl('To'),'renderReports()',todayISO())}</span>`)}
    <div class="dx-filters">${[[todayISO(),T('Today','Aujourd’hui')],[dxAdd(todayISO(),-6),T('Last 7 days','7 derniers jours')],[todayISO().slice(0,8)+'01',T('This month','Mois en cours')]].map(([a,label],i)=>{ const on=to===todayISO()&&from===a&&!(i===2&&a===todayISO()); return `<button class="dx-seg${on?' on':''}" aria-pressed="${on}" onclick="setReportRange('${a}')">${esc(label)}</button>`; }).join('')}</div>
@@ -3296,7 +3340,7 @@ const stateText=x=>({VALID:T('Valid','Valide'),CANCELLED:T('Cancelled','Annulé'
 async function exportDaily(from,to){
   const wb=await reportBook(), title=T('Daily report','Rapport journalier');
   const ws=reportSheet(wb,title,title,rangeText(from,to),['Date','Service','Employee ID','Full Name','Department','Category','Time','Method','Scanner','Unit Price','Status','Cancel reason'],[13,24,14,32,24,12,11,12,18,13,14,26]);
-  (await mealsInRange(from,to)).forEach(m=>{const e=empById(m.employeeId)||{};
+  (await mealsInRange(from,to)).forEach(m=>{const e=personById(m.employeeId)||{};
     xlRow(ws,[frDate(m.mealDate),svcLabel(m.mealServiceId),m.employeeId,e.fullName||'',e.department||'',m.sourceCategoryAtScan||e.sourceCategory||'',new Date(m.scannedAt).toLocaleTimeString('fr-FR'),m.scanMethod==='MANUAL_ID'?trl('Manual'):'QR',m.scannerUserId||'',Number(m.unitPrice)||0,stateText(m.status),m.cancelReason||'']);});
   xlFilter(ws,12); xlMoney(ws,10); xlGenerated(ws); await xlsxDownload(wb,`NTB_Canteen_Daily_${from}_${to}.xlsx`);
 }

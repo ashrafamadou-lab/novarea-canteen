@@ -256,6 +256,18 @@
     eq('Catch-up: manual entries per day', rep2[0].parts.map(function (x) { return x.manual; }).join(), '1,0');
     eq('Catch-up: both dates listed', rep2[0].dates.join(), '2026-12-23,2026-12-24');
 
+    // people without a badge, added by HR
+    eq('No badge: code read', JSON.stringify(C.guestOf('SB-ENTRETIEN-09')), '{"group":"ENTRETIEN","n":9}');
+    ok('No badge: an employee is not a guest', C.guestOf('260195') === null && C.guestOf('SB-AUTRE-01') === null && C.guestOf(null) === null);
+    var rep3 = C.specialReport(mix2.concat([
+      { employeeId: 'SB-ENTRETIEN-01', mealDate: '2026-12-23', mealServiceId: 'night', unitPrice: 300, status: 'VALID', scanMethod: 'MANUAL_ID' },
+      { employeeId: 'SB-ENTRETIEN-02', mealDate: '2026-12-23', mealServiceId: 'night', unitPrice: 300, status: 'VALID', scanMethod: 'MANUAL_ID' },
+      { employeeId: 'SB-SECURITE-01', mealDate: '2026-12-23', mealServiceId: 'night', unitPrice: 300, status: 'VALID', scanMethod: 'MANUAL_ID' }
+    ]), svc2, [{ id: 4, name: 'Lolita' }], function () { return 'Weaving'; });
+    eq('No badge: counted and billed', rep3[0].served + '/' + rep3[0].amount, '7/2100');
+    eq('No badge: apart from manual entries', rep3[0].noBadge + '/' + rep3[0].manual, '3/1');
+    eq('No badge: one figure per group', rep3[0].guests.map(function (g) { return g.group + '=' + g.served; }).join(), 'ENTRETIEN=2,SECURITE=1');
+
     // statement: the catch-up day joins the original event
     var srows = [
       { date: '2026-12-22', service: 'Lunch', provider: 'Lolita', price: 300, served: 5, special: false },
