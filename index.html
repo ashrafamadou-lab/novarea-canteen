@@ -119,6 +119,8 @@ th{color:var(--ink-2);font-size:.78rem;text-transform:uppercase;letter-spacing:.
 .kpi.kpi.warn .kic{background:var(--warn-bg);color:var(--warn);} .kpi.warn .v{color:var(--warn);}
 .kpi.kpi.no .kic{background:var(--danger-bg);color:var(--danger);} .kpi.no .v{color:var(--danger);}
 .kpi .v{font-size:1.3rem;font-weight:800;color:var(--ink);line-height:1.1;word-break:break-word;}
+.live{white-space:nowrap;} .live .rl{display:inline-grid;overflow:hidden;vertical-align:bottom;} .live .rl>i{grid-area:1/1;font-style:normal;text-align:center;}
+.live-chip{position:absolute;margin:.1em 0 0 .45em;padding:.15em .55em;border-radius:99px;background:var(--green);color:#fff;font-size:.8rem;font-weight:800;line-height:1.35;pointer-events:none;opacity:0;} .live-chip.sp{background:var(--special);} .live-chip.dn{background:var(--slate);}
 .kpi .l{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere;}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:10px;}
 @media(max-width:520px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;} .kpi{flex-direction:column;align-items:flex-start;gap:6px;padding:10px;} .kpi .v{font-size:1.15rem;}}
@@ -1215,7 +1217,7 @@ function renderScanner(){
   $('#s-scanner').innerHTML=`
    ${pageHead('scanner','Scanner',`<span class="pill"><span class="conn-dot" id="scan-conn"></span><span id="scan-conn-t"></span></span>
        <span class="pill">Service: <b>&nbsp;<span id="scan-svc">${esc(svc.label)}</span></b></span>
-       <span class="pill">Served today: <b id="scan-count">&nbsp;${scanTodayCount()}</b></span>`)}
+       <span class="pill">Served today: <b id="scan-count"></b></span>`)}
    <div id="scan-services"></div>
    <div class="split scan"><div class="card">
      <div id="scan-view"><div id="scan-reader"></div></div>
@@ -1226,25 +1228,62 @@ function renderScanner(){
      </div>
      <div id="scan-result" class="scan-result idle"><div>Point the camera at a badge QR code.</div></div>
    </div><div id="scan-side"></div></div>`;
-  updateScanConn(); drawServiceBar(); drawScanSide();
+  updateScanConn(); drawServiceBar(); refreshScanCount();
   if(!SCAN_SESSION_ID) SCAN_SESSION_ID=uid();
 }
 function updateScanConn(){ const el=$('#scan-conn'); if(!el)return; const online=navigator.onLine;
   el.className='conn-dot '+(CLOUD?(online?'conn-online':'conn-offline'):'conn-local');
   $('#scan-conn-t').textContent=CLOUD?(online?'Online':'Offline — queueing'):'Local'; }
 function setScanButton(on){ const b=$('#scan-start'); if(b) b.disabled=on; }
-function refreshScanCount(){ const c=$('#scan-count'); if(c) c.textContent=' '+scanTodayCount(); drawScanSide(); }
+/* ---------- meals served: a short animation when the number changes by itself ----------
+   liveNum(key,n) writes the number; playLive(box,true) is called only after an automatic update, never when
+   a page is opened or another day is chosen. A second redraw during the animation picks it up where it was. */
+const LIVE=new Map(), LIVE_MS=1200;
+const liveNum=(key,n)=>`<span class="live" data-live="${esc(key)}" data-n="${Number(n)}">${dxNum(n)}</span>`;
+function playLive(box,live){
+  if(!box) return;
+  const now=performance.now(), calm=document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  box.querySelectorAll('[data-live]').forEach(el=>{
+    const n=Number(el.dataset.n), was=LIVE.get(el.dataset.live);
+    let e=was;
+    if(!was||was.n!==n){ e={n,from:was?was.n:n,t:live&&was&&!calm?now:-1e9}; LIVE.set(el.dataset.live,e); }
+    if(now-e.t<LIVE_MS&&el.animate) rollNumber(el,e.from,n,now-e.t);
+  });
+}
+function rollNumber(el,from,to,at){
+  const up=to>from, a=dxNum(from), b=dxNum(to), ease='cubic-bezier(.2,.8,.2,1)';
+  const go=(x,frames,o)=>{ const an=x.animate(frames,{easing:ease,fill:'backwards',...o}); an.currentTime=at; return an; };
+  // only the digits that change turn, like a counter
+  el.innerHTML=[...b].map((c,i)=>{ const old=a[a.length-b.length+i]||''; return old===c?c:`<span class="rl"><i aria-hidden="true">${old}</i><i>${c}</i></span>`; }).join('');
+  let last=null;
+  el.querySelectorAll('.rl').forEach(r=>{ const [o,n]=r.children, y=up?100:-100;
+    go(o,[{transform:'none',opacity:1},{transform:`translateY(${-y}%)`,opacity:0}],{duration:520,fill:'both'});
+    last=go(n,[{transform:`translateY(${y}%)`,opacity:0},{transform:'none',opacity:1}],{duration:520}); });
+  if(last) last.finished.then(()=>{ if(el.isConnected) el.textContent=b; }).catch(()=>{});
+  if(el.dataset.quiet!==undefined) return;
+  const host=el.closest('.dx-kpi,.kpi,.card'), icon=host&&host.querySelector('.kic');
+  if(icon) go(icon,[{transform:'none'},{transform:'scale(1.16)',offset:.35},{transform:'none'}],{duration:620});
+  const chip=document.createElement('span');
+  chip.className='live-chip'+(up?(el.closest('.t-special')?' sp':''):' dn'); chip.setAttribute('aria-hidden','true');
+  chip.textContent=(up?'+':'−')+dxNum(Math.abs(to-from)); el.parentElement.append(chip);
+  go(chip,[{opacity:0,transform:'translateY(8px) scale(.8)'},{opacity:1,transform:'none',offset:.22},{opacity:1,transform:'none',offset:.68},{opacity:0,transform:'translateY(-8px)'}],{duration:LIVE_MS,easing:'linear'}).finished.then(()=>chip.remove()).catch(()=>{});
+}
+function refreshScanCount(live){
+  const c=$('#scan-count'), n=scanTodayCount();
+  if(c){ c.innerHTML='&nbsp;'+liveNum('pill|'+todayISO()+activeService().id,n); c.lastElementChild.dataset.quiet=''; playLive(c,live); }
+  drawScanSide(live);
+}
 // beside the camera: the counter and the last people served. Display only, it must never disturb a scan
-function drawScanSide(){
+function drawScanSide(live){
   const box=$('#scan-side'); if(!box) return;
   try{
     const t=todayISO(), svc=activeService();
     const list=getMeals().filter(m=>m.mealDate===t&&m.mealServiceId===svc.id&&m.status==='VALID').sort((a,b)=>new Date(b.scannedAt)-new Date(a.scannedAt));
     box.innerHTML=`<div class="card"><div class="dx-kh">${kic('meals')}<span class="dx-kl">${esc(T('Served today','Servis aujourd’hui'))}</span></div>
-      <div class="dx-kv">${dxNum(list.length)}</div><div class="dx-ks">${esc(svc.label)}</div>
+      <div class="dx-kv">${liveNum('scan|'+t+svc.id,list.length)}</div><div class="dx-ks">${esc(svc.label)}</div>
       <h3 style="margin:16px 0 4px;">${esc(T('Latest passages','Derniers passages'))}</h3>
       ${list.length?`<ul class="feed">${list.slice(0,6).map(m=>{ const e=empById(m.employeeId)||{}; return `<li><span class="who">${avatar(m.employeeId,e)}<span><b>${esc(e.fullName||m.employeeId)}</b><span class="dx-sub">${esc(m.employeeId)}${e.department?' · '+esc(e.department):''}</span></span></span><time>${new Date(m.scannedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></li>`; }).join('')}</ul>`:emptyBox(esc(T('Nobody served yet.','Personne n’a encore été servi.')),'meals')}</div>`;
-    showAvatars(box);
+    showAvatars(box); playLive(box,live);
   }catch(e){ box.innerHTML=''; }
 }
 // Camera starts and stops run one after the other, so a double tap or a quick screen change cannot leave one behind.
@@ -1332,7 +1371,7 @@ async function validateAndRecord(employeeId, method){
     if(error){ queued=true; rec.syncStatus='PENDING'; setPendingMeals(pendingMeals().concat(rec)); }
     state.meals.push(rec);
   } else { state.meals.push(rec); saveLocal('meals'); }
-  sessionCount++; refreshScanCount();
+  sessionCount++; refreshScanCount(true);
   const time=new Date().toLocaleTimeString('fr-FR');
   if(dayServices().length>1 || svc.onlyDate) name+=`<br>${esc(svc.label)}`;
   if(rec.status==='PENDING'){
@@ -1454,7 +1493,7 @@ function renderLogList(){
    </table></div>`:LOG_ALL.length?emptyBox('No meal matches this search.'):emptyBox('No meals served on this date.','meals')}</div>`;
   showAvatars(box);
 }
-async function refreshJournal(){
+async function refreshJournal(live){
   const day=LOG_DAY||todayISO(), mine=++logRequest;
   const local=()=>getMeals().filter(m=>m.mealDate===day);
   let offline=false;
@@ -1481,7 +1520,7 @@ async function refreshJournal(){
    ${waiting.length?`<div class="card" style="border-left:4px solid #e0a800;"><p style="margin:0 0 6px;font-weight:700;"><span>Awaiting HR confirmation</span> (${waiting.length})</p>${waiting.map(m=>`<div class="small" style="overflow-wrap:anywhere;">${esc(empById(m.employeeId)?.fullName||'')} — ${esc(m.employeeId)}</div>`).join('')}</div>`:''}
    ${offline?'<p class="small" style="color:var(--warn);font-weight:700;">No connection — only the meals known to this device are shown.</p>':''}
    <div class="card"><div class="kgrid">
-     ${kpi(served.length,'Meals served by badge')}
+     ${kpi(liveNum('log|'+day,served.length),'Meals served by badge')}
      ${split?perService.map(id=>kpi(served.filter(m=>evId(m.mealServiceId)===id).length,svcLabel(id),state.services.find(x=>x.id===id)?.onlyDate?'star':'meals')).join(''):''}
      ${kpi(served.filter(m=>m.scanMethod==='MANUAL_ID').length,'Manual entries')}
      ${kpi(coupons==null?'—':coupons,'Coupons accepted')}
@@ -1494,7 +1533,7 @@ async function refreshJournal(){
    </div><p id="jl-count" class="small muted" style="margin:8px 0 0;"></p></div>`:''}
    <div id="jl-list"></div>`;
   renderLogList();
-  translateDOM(box);
+  translateDOM(box); playLive(box,live);
   if(typing){ const q=$('#jl-q'); if(q){ q.focus(); try{q.setSelectionRange(caret,caret);}catch(e){} } }
 }
 
@@ -2513,7 +2552,7 @@ function dxCard(icon,label,value,sub,extra){
   return `<div class="card dx-kpi${tone(TONE[icon])}"><div class="dx-kh">${kic(icon)}<span class="dx-kl">${esc(label)}</span></div>
     <div class="dx-kv">${value}</div>${sub?`<div class="dx-ks">${sub}</div>`:''}${extra||''}</div>`;
 }
-function renderDashboard(){
+function renderDashboard(live){
   const box=$('#s-dashboard'); if(!box) return;
   try{ box.innerHTML=dashHtml(); }
   catch(e){
@@ -2521,7 +2560,7 @@ function renderDashboard(){
     box.innerHTML=`<div class="card" role="alert"><h2>${esc(T('Dashboard','Tableau de bord'))}</h2><p style="color:var(--danger);font-weight:700;">${esc(T('The dashboard could not be displayed.','Le tableau de bord n’a pas pu être affiché.'))}</p><button onclick="renderDashboard()">${esc(T('Try again','Réessayer'))}</button></div>`;
     return;
   }
-  translateDOM(box); showAvatars(box);
+  translateDOM(box); showAvatars(box); playLive(box,live);
   if(SESSION.role==='HR_ADMIN') refreshApprovals();
 }
 function dashHtml(){
@@ -2564,7 +2603,7 @@ function dashHtml(){
     specialToday.length?T(`Special meals are counted apart (${dxNum(specialToday.length)})`,`Repas spéciaux comptés à part (${dxNum(specialToday.length)})`):''
   ].filter(Boolean).map(esc).join('<br>');
   const cards=`<div class="dx-cards">
-    ${dxCard('meals',T('Meals served','Repas servis'),dxNum(todays.length),subMeals)}
+    ${dxCard('meals',T('Meals served','Repas servis'),liveNum('dash|'+day,todays.length),subMeals)}
     ${dxCard('people',T('Left to serve','Restant à servir'),noEligible?'—':dxNum(left),esc(noEligible?T('No eligible employee','Aucun employé éligible'):T('eligible employees not served yet','employés éligibles pas encore servis')))}
     ${dxCard('rate',T('Participation rate','Taux de participation'),noEligible?'—':dxPct(rate),
        esc(noEligible?T('No eligible employee','Aucun employé éligible'):T(`${dxNum(eligServed)} of ${nElig} eligible employees`,`${dxNum(eligServed)} sur ${nElig} employés éligibles`)),
@@ -2576,7 +2615,7 @@ function dashHtml(){
   const special=specialToday.length?`<div class="card"><h3>${esc(T('Special meals','Repas spéciaux'))}</h3><p class="small muted" style="margin:0 0 8px;">${esc(T('Reported apart from the usual meals above.','Comptés à part des repas habituels ci-dessus.'))}</p><div class="kgrid">${[...new Set(specialToday.map(m=>evId(m.mealServiceId)))].map(id=>{
        // the whole event: a catch-up day counts with the day it replaces
        const l=allValid.filter(m=>evId(m.mealServiceId)===id), days=[...new Set(l.map(m=>m.mealDate))].sort();
-       return `<div>${kpi(l.length+' · '+fmtMoney(CC.billableSum(l)),svcLabel(id)+(days.length>1?' ('+days.map(shortDate).join(' + ')+')':''),'star')}${days.length>1?`<div class="small muted" style="margin-top:4px;">${days.map(d=>shortDate(d)+' : '+l.filter(m=>m.mealDate===d).length).join(' · ')}</div>`:''}</div>`; }).join('')}</div></div>`:'';
+       return `<div>${kpi(liveNum('dash|'+id,l.length)+' · '+fmtMoney(CC.billableSum(l)),svcLabel(id)+(days.length>1?' ('+days.map(shortDate).join(' + ')+')':''),'star')}${days.length>1?`<div class="small muted" style="margin-top:4px;">${days.map(d=>shortDate(d)+' : '+l.filter(m=>m.mealDate===d).length).join(' · ')}</div>`:''}</div>`; }).join('')}</div></div>`:'';
   const cancel=hr&&(todays.length||specialToday.length)?`<div class="row" style="justify-content:flex-end;margin-bottom:12px;"><button class="secondary small" onclick="openCancelMeals()">${esc(T('Cancel test meals','Annuler des repas de test'))}</button></div>`:'';
 
   /* by department: horizontal bars */
@@ -3459,7 +3498,7 @@ async function cloudLoadAll(){
       _mealChannel = SB.channel('meals')
         .on('postgres_changes',{event:'*',schema:'public',table:'meal_records'}, ()=>{
           SB.from('meal_records').select('*').gte('meal_date',todayISO()).then(({data})=>{
-            if(data){ const others=state.meals.filter(m=>m.mealDate<todayISO()); state.meals=withPendingMeals(others.concat(data.map(mapMealFromDb))); refreshScanCount(); if(CURRENT==='dashboard')renderDashboard(); if(CURRENT==='journal')refreshJournal(); }
+            if(data){ const others=state.meals.filter(m=>m.mealDate<todayISO()); state.meals=withPendingMeals(others.concat(data.map(mapMealFromDb))); refreshScanCount(true); if(CURRENT==='dashboard')renderDashboard(true); if(CURRENT==='journal')refreshJournal(true); }
           });
         })
         .subscribe();
