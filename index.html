@@ -49,7 +49,6 @@
 :root[data-theme="dark"] .nav a{color:var(--ink-2);}
 :root[data-theme="dark"] .nav a:hover{background:rgba(255,255,255,.06);}
 :root[data-theme="dark"] .nav a.active{background:#0f5a34;color:#fff;box-shadow:none;}
-:root[data-theme="dark"] .sb-foot{border-color:rgba(255,255,255,.1);}
 :root[data-theme="dark"] .sb-out{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);} :root[data-theme="dark"] .sb-out:hover{background:rgba(255,255,255,.12);}
 :root[data-theme="dark"] th{background:rgba(20,32,25,.94);}
 :root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:rgba(255,255,255,.07);color:var(--ink);}
@@ -184,7 +183,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--green);}
 .dx-fin strong{font-size:1.15rem;color:var(--money-ink);white-space:nowrap;}
 .dx-sep{margin:14px 0 0;font-size:.9rem;color:var(--ink);}
 /* page header: same block on every screen */
-.pg-head{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-bottom:16px;}
+.pg-head{min-width:min(100%,19rem);display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-bottom:16px;}
 .pg-ic{width:44px;height:44px;flex:none;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a7d38,#1a5c25);color:#fff;box-shadow:var(--shadow-sm);} .pg-ic svg{width:22px;height:22px;}
 .pg-t{flex:1 1 14rem;min-width:0;} .pg-t h2{overflow-wrap:anywhere;} .pg-t p{margin:3px 0 0;color:var(--ink-2);font-size:.92rem;}
 .pg-r{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:100%;}
@@ -242,25 +241,29 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
 /* ---------- App shell ---------- */
 #app{display:none;min-height:100vh;min-height:100dvh;}
 #app.on{display:flex;}
-/* floating panel: detached from the edges, list in one block, account at the bottom */
+/* floating panel: detached from the edges, the whole height goes to the list */
 .sidebar{--gap:10px;width:15.5rem;flex-shrink:0;position:sticky;top:var(--gap);margin:var(--gap) 0 var(--gap) var(--gap);height:calc(100vh - 2*var(--gap));height:calc(100dvh - 2*var(--gap));display:flex;flex-direction:column;gap:6px;padding:14px 12px 12px;background:#fff;border:1px solid #e3e9e5;border-radius:22px;box-shadow:0 6px 24px rgba(20,45,30,.07);}
 .brand{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:4px 8px 14px;}
 .brand img{height:1.875rem;width:auto;max-width:100%;}
 .brand-sub{color:var(--green-dark);font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.82;}
-.nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex:1;min-height:0;margin:0 -4px;padding:0 4px 4px;scrollbar-width:thin;}
+.nav{--o:15.4rem;display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex:1;min-height:0;margin:0 -4px;padding:0 4px 4px;scrollbar-width:thin;}
 /* the 15 lines and 3 headings share the height of the screen, so the list scrolls only when it is really too low */
-.nav a{flex:none;min-height:clamp(28px,calc((100dvh - 19.2rem)/15),40px);display:flex;align-items:center;gap:11px;padding:3px 13px;border-radius:13px;color:#4c5d53;text-decoration:none;font-weight:600;font-size:.92rem;line-height:1.45;cursor:pointer;}
+.nav a{flex:none;min-height:clamp(28px,calc((100dvh - var(--o))/15),40px);display:flex;align-items:center;gap:11px;padding:3px 13px;border-radius:13px;color:#4c5d53;text-decoration:none;font-weight:600;font-size:.92rem;line-height:1.45;cursor:pointer;}
 .nav a:hover{background:#f1f5f2;color:var(--ink);}
 .nav a.active{background:#073d23;color:#fff;box-shadow:0 5px 14px rgba(7,61,35,.26);}
 .nav a .ic{width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .nav a .ic svg{width:18px;height:18px;display:block;stroke-width:1.6;}
 .nav a.active .ic{color:#c3d82e;}
 .nav-h{flex:none;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);line-height:1.2;padding:10px 13px 4px;overflow-wrap:anywhere;}
-@media(max-height:850px){.nav{gap:1px;} .nav-h{padding-top:7px;padding-bottom:2px;} .sidebar .brand{padding-bottom:8px;}}
-@media(max-height:740px){.nav{gap:0;} .nav-h{padding-top:4px;padding-bottom:1px;}}
-.sb-foot{border-top:1px solid #e3e9e5;padding-top:12px;display:flex;flex-direction:column;gap:10px;}
-.userchip{display:flex;align-items:center;gap:10px;font-size:.85rem;padding:0 4px;} .userchip>div{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35;}
-.userchip .av{width:36px;height:36px;flex:none;border-radius:50%;background:#0b6b38;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;}
+@media(max-height:850px){.nav{--o:12.9rem;gap:1px;} .nav-h{padding-top:7px;padding-bottom:2px;} .sidebar .brand{padding-bottom:8px;}}
+@media(max-height:740px){.nav{--o:11.3rem;gap:0;} .nav-h{padding-top:4px;padding-bottom:1px;}}
+.av{width:36px;height:36px;padding:0;flex:none;border:0;border-radius:50%;background:#0b6b38;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;box-shadow:none;}
+.me{display:flex;align-items:center;gap:10px;min-width:0;} .me>div{min-width:0;overflow-wrap:anywhere;line-height:1.3;} .me b,.me small{display:block;} .me b{font-size:.9rem;} .me small{font-size:.78rem;color:var(--muted);}
+.acct{float:right;position:relative;z-index:5;display:flex;align-items:center;gap:12px;max-width:min(26rem,60%);margin-left:20px;padding:5px 6px 5px 14px;background:var(--dash-card);border:1px solid var(--dash-line);border-radius:16px;box-shadow:var(--dash-shadow);}
+.acct .st{display:flex;align-items:center;gap:7px;font-size:.8rem;font-weight:600;white-space:nowrap;padding-right:12px;border-right:1px solid var(--dash-line);}
+[hidden]{display:none!important;}
+.pg-head+*,.section>.card:first-child{clear:right;}
+#acct-menu{position:absolute;top:calc(100% + 8px);right:calc(12px + env(safe-area-inset-right));width:min(19rem,calc(100% - 24px));padding:16px;background:var(--dash-card);border:1px solid var(--dash-line);border-radius:18px;box-shadow:0 14px 40px rgba(20,45,30,.22);} #acct-menu button{width:100%;margin-top:14px;}
 .sb-out{flex:none;width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#fff;color:var(--ink);border:1px solid #dfe6e1;box-shadow:none;} .sb-out:hover{background:#f1f5f2;} .sb-out svg{width:18px;height:18px;}
 .main-col{flex:1;min-width:0;display:flex;flex-direction:column;}
 .mtopbar{display:none;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right));background:rgba(255,255,255,.6);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;}
@@ -280,9 +283,9 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
   .sidebar .brand-app img{width:38px;height:38px;flex:none;padding:4px;border-radius:10px;background:#fff;border:1px solid #dfe6e1;}
   .nav{overscroll-behavior:contain;gap:1px;} .nav-h{padding:8px 16px 3px;}
   /* lines share the height available: comfortable for the finger, and the list scrolls only on short screens */
-  .nav a{min-height:clamp(40px,calc((100dvh - 15.4rem)/15),49px);padding:4px 16px;gap:17px;border-radius:16px;font-size:1.06rem;font-weight:500;color:#17251c;} .nav a.active{font-weight:600;}
+  .nav a{min-height:clamp(40px,calc((100dvh - 11.8rem)/15),49px);padding:4px 16px;gap:17px;border-radius:16px;font-size:1.06rem;font-weight:500;color:#17251c;} .nav a.active{font-weight:600;}
   .nav a .ic{color:#55655b;} .nav a .ic svg{width:20px;height:20px;}
-  .sb-out{width:42px;height:42px;border-radius:14px;}
+  .acct{display:none;}
   body.nav-open .sidebar{transform:none;visibility:visible;}
   body.nav-open .sb-backdrop{opacity:1;visibility:visible;}
   body.nav-open{overflow:hidden;}
@@ -292,10 +295,10 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
   .nav a.active,:root[data-theme="dark"] .nav a.active{color:#fff;box-shadow:none;} .nav a.active .ic,:root[data-theme="dark"] .nav a.active .ic{color:#c3d82e;}
   .mtopbar{display:flex;}
 }
+@media(max-width:480px){.mtopbar .brand-logo{display:none;}}
 /* wide screens: stacks of independent cards (Settings) flow in two columns instead of stretching across the page */
 @media(min-width:1500px){
-  #s-settings{column-count:2;column-gap:16px;}
-  #s-settings>.pg-head{column-span:all;}
+  .set-cols{column-count:2;column-gap:16px;}
   #s-settings .card{break-inside:avoid;}
 }
 /* ---------- Login ---------- */
@@ -447,21 +450,26 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
   <aside class="sidebar" id="sidebar" tabindex="-1">
     <div class="brand"><div class="brand-app"><img src="assets/emblem.png" alt=""><span>Novarea Canteen</span></div><img class="brand-logo" src="assets/logo-novarea.png" alt="Novarea"><div class="brand-sub">Canteen Access</div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="sb-foot">
-      <button class="secondary small" id="installBtn" style="display:none;" onclick="doInstall()">⬇ Install app</button>
-      <div class="userchip"><span class="av" id="uc-av" aria-hidden="true">?</span><div><div id="uc-name" style="font-weight:700;"></div><div class="small muted" id="uc-role"></div></div>
-        <button type="button" class="sb-out" title="Sign out" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></div>
-    </div>
+    <button class="secondary small" id="installBtn" style="display:none;" onclick="doInstall()">⬇ Install app</button>
   </aside>
   <div class="main-col">
     <div class="mtopbar">
       <button class="ghost" id="nav-btn" onclick="toggleNav()" title="Menu" aria-controls="sidebar" aria-expanded="false" style="font-size:1.3rem;padding:4px 10px;">☰</button>
       <b id="mtitle" style="color:var(--green-dark);">Dashboard</b>
       <span class="grow"></span>
-      <span class="pill"><span class="conn-dot" id="conn-dot2"></span><span id="conn-txt2">Local</span></span>
+      <span class="pill"><span class="conn-dot"></span><span data-conn>Local</span></span>
       <img class="brand-logo" src="assets/logo-novarea.png" alt="Novarea" style="height:22px;">
+      <button type="button" class="av" id="acct-btn" data-me="av" title="My account" aria-haspopup="true" aria-expanded="false" aria-controls="acct-menu" onclick="setAcct()">?</button>
+      <div id="acct-menu" hidden>
+        <div class="me"><span class="av" data-me="av" aria-hidden="true">?</span><div><b data-me="name"></b><small data-me="role"></small><small data-me="email"></small></div></div>
+        <button type="button" class="secondary has-ic" onclick="logout()"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></button>
+      </div>
     </div>
     <div class="content">
+      <!-- account, top right on computers (phones: round button in the top bar); floated, so the page title shares its line -->
+      <div class="acct"><span class="st"><span class="conn-dot"></span><span data-conn>Local</span></span>
+        <div class="me" data-me="tip"><span class="av" data-me="av" aria-hidden="true">?</span><div><b data-me="name"></b><small data-me="role"></small></div></div>
+        <button type="button" class="sb-out" title="Sign out" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></div>
       <!-- sections injected/toggled -->
       <section class="section" id="s-dashboard"></section>
       <section class="section" id="s-scanner"></section>
@@ -533,7 +541,7 @@ const I18N = { fr: {
   'This reset link is invalid or has expired — request a new one.':'Ce lien de réinitialisation est invalide ou expiré — demandez-en un nouveau.',
   'Local mode — data stays in this browser. Demo: admin / admin123':'Mode local — les données restent dans ce navigateur. Démo : admin / admin123',
   'Cloud mode (multi-device, server-enforced).':'Mode cloud (multi-postes, contrôlé par le serveur).',
-  '⬇ Install app':"⬇ Installer l'app",'Sign out':'Se déconnecter','☰':'☰',
+  '⬇ Install app':"⬇ Installer l'app",'Sign out':'Se déconnecter','My account':'Mon compte','☰':'☰',
   // nav + roles
   'Dashboard':'Tableau de bord','Scanner':'Scanner','Employees':'Employés','Badges':'Badges',
   'Import':'Import','Reports':'Rapports','Settings':'Paramètres','Users':'Utilisateurs',
@@ -796,7 +804,7 @@ function applyLang(){
   document.documentElement.lang=LANG;
   $$('.lang-btn[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===LANG));
   if(SESSION && CURRENT){ try{ ({dashboard:renderDashboard,statement:renderStatement,payments:renderPayments,scanner:renderScanner,journal:renderJournal,monthly:renderMonthly,special:renderSpecial,coupons:renderCoupons,employees:renderEmployees,badges:renderBadges,imports:renderImports,reports:renderReports,settings:renderSettings,users:renderUsers,audit:renderAudit,tests:renderTests}[CURRENT]||(()=>{}))(); }catch(e){} }
-  translateDOM(document.body);
+  showAccount(); updateConn(); translateDOM(document.body);
 }
 
 /* ---------- UI text scale (accessibility / density) ---------- */
@@ -923,7 +931,7 @@ async function boot(){
         let prof=null;
         try{ const r=await SB.from('profiles').select('*').eq('id',session.user.id).single(); prof=r.data; }catch(e){}
         let cached=null; try{ cached=JSON.parse(localStorage.getItem('ntbc_session')||'null'); }catch(e){}
-        SESSION={ userId:session.user.id,
+        SESSION={ userId:session.user.id, email:session.user.email,
           providerId:prof?prof.provider_id:(cached&&cached.providerId),
           name:(prof&&prof.full_name)||(cached&&cached.name)||session.user.email,
           role:(prof&&prof.role)||(cached&&cached.role)||'SCANNER', sessionId:uid() };
@@ -947,8 +955,8 @@ function updateConn(){
   const online=navigator.onLine;
   const cls = CLOUD ? (online?'conn-online':'conn-offline') : 'conn-local';
   const txt = CLOUD ? (online?'Online':'Offline') : 'Local';
-  $$('#conn-dot2,.conn-dot').forEach(d=>d.className='conn-dot '+cls);
-  $('#conn-txt2') && ($('#conn-txt2').textContent=txt);
+  $$('.conn-dot').forEach(d=>d.className='conn-dot '+cls);
+  $$('[data-conn]').forEach(e=>e.textContent=trl(txt));
 }
 
 /* ---------- demo seed (local mode) ---------- */
@@ -1059,7 +1067,7 @@ async function doLogin(){
       const {data,error}=await SB.auth.signInWithPassword({email:u,password:p});
       if(error) throw error;
       const {data:prof}=await SB.from('profiles').select('*').eq('id',data.user.id).single();
-      SESSION={ userId:data.user.id, providerId:prof?.provider_id, name:prof?.full_name||u, role:prof?.role||'SCANNER', sessionId:uid() };
+      SESSION={ userId:data.user.id, email:data.user.email, providerId:prof?.provider_id, name:prof?.full_name||u, role:prof?.role||'SCANNER', sessionId:uid() };
       localStorage.setItem('ntbc_session',JSON.stringify({userId:SESSION.userId,name:SESSION.name,role:SESSION.role,providerId:SESSION.providerId}));
       await audit('LOGIN','session',SESSION.userId);
       enterApp();
@@ -1076,7 +1084,7 @@ async function doLogin(){
   enterApp();
 }
 async function logout(){
-  closeNav();
+  closeNav(); setAcct(false);
   await audit('LOGOUT','session',SESSION?.userId);
   if(CLOUD && SB){ try{ if(_mealChannel){ SB.removeChannel(_mealChannel); _mealChannel=null; } }catch(e){} try{ await SB.auth.signOut(); }catch(e){} }
   stopScanner();
@@ -1085,15 +1093,25 @@ async function logout(){
   $('#app').classList.remove('on'); $('#login').style.display='flex';
   $('#li-pass').value='';
 }
+/* an account saved without a name carries its e-mail as name: show the part before the @, the full address stays one step away */
+function showAccount(){
+  if(!SESSION) return;
+  const name=String(SESSION.name||'?').split('@')[0], email=SESSION.email||(String(SESSION.name).includes('@')?SESSION.name:'');
+  const v={ name, email, role:trl(ROLES[SESSION.role]||SESSION.role), av:initialsOf({fullName:name}) };
+  $$('[data-me]').forEach(e=>{ if(e.dataset.me==='tip') e.title=email; else e.textContent=v[e.dataset.me]; });
+}
+function setAcct(open){
+  const m=$('#acct-menu'), b=$('#acct-btn'); if(open===undefined) open=m.hidden;
+  m.hidden=!open; b.setAttribute('aria-expanded',open);
+}
+document.addEventListener('click',e=>{ if(!e.target.closest('#acct-menu,#acct-btn')) setAcct(false); });
 function hideSplash(){ const s=$('#splash'); if(s) s.style.display='none'; }
 function showLogin(){ hideSplash(); closeNav(); const l=$('#login'); if(l) l.style.display='flex'; }
 function enterApp(){
   hideSplash();
   $('#login').style.display='none';
   $('#app').classList.add('on');
-  $('#uc-name').textContent=SESSION.name;
-  $('#uc-role').textContent=ROLES[SESSION.role]||SESSION.role;
-  $('#uc-av').textContent=initialsOf({fullName:SESSION.name});
+  showAccount();
   buildNav();
   const first = NAV.find(n=>can(SESSION.role,n.id));
   let last=null; try{ last=localStorage.getItem('ntbc_section'); }catch(e){}
@@ -1143,7 +1161,7 @@ function setNav(open){
 }
 const toggleNav=()=>setNav(!document.body.classList.contains('nav-open'));
 const closeNav=()=>setNav(false);
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeNav(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeNav(); setAcct(false); } });
 matchMedia('(min-width:901px)').addEventListener('change',e=>{ if(e.matches) closeNav(); });
 let CURRENT=null;
 function showSection(id){
@@ -1220,7 +1238,7 @@ function renderScanner(){
   }
   const svc=activeService();
   $('#s-scanner').innerHTML=`
-   ${pageHead('scanner','Scanner',`<span class="pill"><span class="conn-dot" id="scan-conn"></span><span id="scan-conn-t"></span></span>
+   ${pageHead('scanner','Scanner',`<span class="pill" hidden><span class="conn-dot" id="scan-conn"></span><span id="scan-conn-t"></span></span>
        <span class="pill">Service: <b>&nbsp;<span id="scan-svc">${esc(svc.label)}</span></b></span>
        <span class="pill">Served today: <b id="scan-count"></b></span>`)}
    <div id="scan-services"></div>
@@ -1238,7 +1256,8 @@ function renderScanner(){
 }
 function updateScanConn(){ const el=$('#scan-conn'); if(!el)return; const online=navigator.onLine;
   el.className='conn-dot '+(CLOUD?(online?'conn-online':'conn-offline'):'conn-local');
-  $('#scan-conn-t').textContent=CLOUD?(online?'Online':'Offline — queueing'):'Local'; }
+  el.parentElement.hidden=!CLOUD||online;
+  $('#scan-conn-t').textContent=trl(CLOUD?(online?'Online':'Offline — queueing'):'Local'); }
 function setScanButton(on){ const b=$('#scan-start'); if(b) b.disabled=on; }
 /* ---------- meals served: a short animation when the number changes by itself ----------
    liveNum(key,n) writes the number; playLive(box,true) is called only after an automatic update, never when
@@ -3333,7 +3352,7 @@ function renderSettings(){
      <div class="tablewrap" style="margin-top:10px;"><table><thead><tr><th>Name</th><th>Contact</th><th>Status</th></tr></thead>
        <tbody>${state.providers.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.contact||'')}</td><td>${esc(p.status)}</td></tr>`).join('')||'<tr><td colspan=3 class="muted">None</td></tr>'}</tbody></table></div>
    </div>`;
-  $('#s-settings').innerHTML=`${pageHead('settings','Settings')}${prefCard}${dataCard}${backupCard}${adminCards}`;
+  $('#s-settings').innerHTML=`${pageHead('settings','Settings')}<div class="set-cols">${prefCard}${dataCard}${backupCard}${adminCards}</div>`;
   $$('#s-settings .lang-btn[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
   $$('#s-settings .lang-btn[data-theme]').forEach(b=>b.classList.toggle('on',b.dataset.theme===THEME));
   translateDOM($('#s-settings'));
