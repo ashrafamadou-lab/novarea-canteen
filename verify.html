@@ -101,7 +101,7 @@ function draw(){
   const dl = el('dl');
   [[t.month, month.charAt(0).toUpperCase() + month.slice(1)], [t.meals, String(r.meals)], [t.coupons, String(r.coupons)],
    [t.generated, new Date(r.generated_at).toLocaleString(locale(), {timeZone:'Africa/Porto-Novo', dateStyle:'short', timeStyle:'short'})],
-   [t.by, (t[r.profile] || '—') + (r.provider ? ' — ' + r.provider : '')], [t.number, r.code]].forEach(([k, v]) => dl.append(el('dt', k), el('dd', v)));
+   [t.by, (t[r.profile] || r.profile || '—') + (r.provider ? ' — ' + r.provider : '')], [t.number, r.code]].forEach(([k, v]) => dl.append(el('dt', k), el('dd', v)));
   box.appendChild(dl);
   if (r.partial) box.appendChild(el('p', t.partial + ' : ' + r.daily.map(d => dmy(d.date)).join(', '), 'warn'));
 

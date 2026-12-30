@@ -257,6 +257,26 @@ input[type=checkbox],input[type=radio]{accent-color:var(--green);}
 /* people */
 .who{display:flex;align-items:center;gap:10px;min-width:0;} .who>span:last-child{min-width:0;overflow-wrap:anywhere;}
 .ava{width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:var(--slate-bg);color:var(--slate);font-size:max(10.5px,.75rem);font-weight:800;} .ava img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;}
+/* users: tabs, cards that filter, windows with several parts */
+.badge.dark{background:#4b5563;color:#fff;} .badge.blue{background:var(--money-bg);color:var(--money-ink);} .t-danger{color:var(--danger);} .t-ok{color:var(--ok);}
+button.warn{background:#c2701a;color:#fff;} .modal.mid{width:min(52rem,100%);} #modal p,#modal h3,#modal summary,#modal .badge{overflow-wrap:anywhere;min-width:0;}
+.u-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.2rem),1fr));gap:12px;} @media(max-width:520px){.u-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;} .u-kpis>:last-child:nth-child(odd){grid-column:1/-1;}} @media(min-width:1180px){.u-kpis{grid-template-columns:repeat(5,minmax(0,1fr));}}
+#app button.u-kpi{padding:0;background:none;color:inherit;font-weight:inherit;text-align:left;border-radius:12px;box-shadow:none;border:1px solid transparent;min-width:0;} #app button.u-kpi .kpi{height:100%;} #app button.u-kpi:hover{border-color:var(--dash-line);} #app button.u-kpi.on{border-color:var(--green);}
+.u-tabs{display:flex;gap:4px;margin:14px 0 var(--g);overflow-x:auto;border-bottom:1px solid var(--dash-line);scrollbar-width:none;} .u-tabs::-webkit-scrollbar{display:none;}
+#app .u-tabs button{flex:none;background:none;color:var(--ink-2);box-shadow:none;border-radius:10px 10px 0 0;padding:9px 14px;border-bottom:2px solid transparent;} #app .u-tabs button:hover{background:var(--dash-bg);} #app .u-tabs button.on{background:var(--green-bg);color:var(--green-dark);border-bottom-color:var(--green);}
+.u-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;} .u-tools>input.grow{flex:1 1 13rem;min-width:0;} .u-tools>select{width:auto;max-width:100%;flex:0 1 auto;min-width:0;} .u-tools>select.grow{flex:1 1 13rem;} .u-tools .nw{display:inline-flex;align-items:center;gap:6px;max-width:100%;} .u-tools .nw input{width:auto;min-width:0;}
+.u-ck{display:flex;align-items:flex-start;gap:9px;margin:0;font-weight:500;cursor:pointer;min-width:0;} .u-ck>span{min-width:0;overflow-wrap:anywhere;} .u-ck input,.u-pick,.u-mx input{width:17px;height:17px;flex:none;margin:1px 0 0;} .u-ck input:disabled,.u-mx input:disabled{opacity:.55;} .u-gap{width:17px;flex:none;} .ulist li.u-all{display:block;padding-top:0;}
+.u-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;} .u-names{max-height:32vh;overflow:auto;background:var(--dash-bg);border-radius:10px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere;}
+.u-foot{margin-top:16px;gap:10px;} .u-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:8px 14px;background:var(--dash-bg);border-radius:10px;padding:10px 12px;} .u-info>div{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;font-size:.92rem;align-items:flex-start;}
+.u-sec{border-top:1px solid var(--dash-line);margin-top:14px;padding-top:6px;} details.u-sec>summary{cursor:pointer;font-weight:600;padding:6px 0;} .u-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 14px;}
+button.u-link{background:none;border:0;box-shadow:none;padding:0;color:var(--green-dark);font-size:inherit;text-decoration:underline;} .u-perms{margin:6px 0;padding-left:18px;columns:2 14rem;} .u-perms li{break-inside:avoid;overflow-wrap:anywhere;}
+.u-cks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:8px 16px;max-height:38vh;overflow:auto;padding:2px;} .u-warn{background:var(--danger-bg);color:var(--danger);border-radius:10px;padding:10px 12px;font-size:.88rem;}
+.u-roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:var(--g);} .section .u-role{margin:0;display:flex;flex-direction:column;gap:8px;} .u-role p{margin:0;overflow-wrap:anywhere;} .u-role>button{margin-top:auto;} .u-role.off .u-role-h,.u-role.off p{opacity:.6;} .u-role-h{display:flex;align-items:center;gap:10px;} .u-role-h>b{flex:1;min-width:0;overflow-wrap:anywhere;} .u-role-h .dx-kic svg{width:18px;height:18px;}
+.u-menu{position:relative;flex:none;} .u-menu summary{list-style:none;cursor:pointer;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;} .u-menu summary::-webkit-details-marker{display:none;} .u-menu summary:hover{background:var(--dash-bg);} .u-menu>div{position:absolute;right:0;top:34px;z-index:20;width:15rem;max-width:70vw;background:var(--dash-card);border:1px solid var(--dash-line);border-radius:12px;box-shadow:0 14px 40px rgba(20,45,30,.22);padding:6px;} #app .u-menu button{display:block;width:100%;text-align:left;background:none;color:var(--ink);box-shadow:none;padding:9px 10px;font-weight:500;border-radius:8px;} #app .u-menu button:hover{background:var(--dash-bg);}
+.u-mx th:not(:first-child),.u-mx td:not(:first-child){text-align:center;} .section .u-mx{max-height:none;} .u-mx .u-g td,.section .u-mx tbody tr.u-g td{background:var(--slate-bg);font-size:.8rem;font-weight:700;color:var(--ink-2);text-align:left;text-transform:uppercase;letter-spacing:.04em;} .u-mod{display:inline-flex;align-items:center;gap:9px;} .u-mod svg{width:17px;height:17px;flex:none;color:var(--slate);}
+.u-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:14px 20px;margin-top:12px;} .u-more h4{margin:0 0 8px;font-size:.88rem;} .u-more .u-ck{margin-bottom:8px;}
+.section .u-mxfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;bottom:10px;z-index:6;padding:12px var(--pad);} @media(max-width:620px){.section .u-mxfoot{gap:8px;padding:10px 12px;} .u-mxfoot #mx-n{flex:1 0 100%;} .u-mxfoot .grow{display:none;} #app .u-mxfoot button{padding:9px 12px;}} .u-hist td{vertical-align:top;} .u-hist td.small{min-width:5.6rem;} .u-hist td:last-child{min-width:0;} .u-hist td:nth-child(5),.u-hist td:nth-child(6){min-width:9rem;}
+@media(min-width:901px){.ulist.u-sess li{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) 7.5rem;}}
 .feed{list-style:none;margin:0;padding:0;} .feed li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--dash-line);} .feed li:first-child{border-top:0;} .feed .who{flex:1;} .feed time{color:var(--muted);font-size:.85rem;white-space:nowrap;}
 /* accounts */
 .ulist{list-style:none;margin:0;padding:0;} .ulist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:13px 0;border-top:1px solid var(--dash-line);} .ulist li:first-child{border-top:0;}
@@ -941,24 +961,31 @@ const ROLES = {
   FINANCE_VIEWER:'Finance Viewer', PROVIDER_VIEWER:'Food Provider Viewer'
 };
 const NAV = [
-  {id:'dashboard', ic:'▦', label:'Dashboard', roles:['HR_ADMIN','FINANCE_VIEWER']},
-  {id:'scanner',   ic:'▣', label:'Scanner',   roles:['HR_ADMIN','SCANNER','PROVIDER_VIEWER']},
-  {id:'journal',   ic:'☰', label:'Meal log',  roles:['HR_ADMIN','SCANNER','FINANCE_VIEWER','PROVIDER_VIEWER']},
-  {id:'monthly',   ic:'▧', label:'Monthly report', roles:['HR_ADMIN','SCANNER','PROVIDER_VIEWER']},
-  {id:'special',   ic:'★', label:'Special meals', roles:['HR_ADMIN','SCANNER','FINANCE_VIEWER','PROVIDER_VIEWER']},
-  {id:'payments',  ic:'▨', label:'Payments', roles:['HR_ADMIN','FINANCE_VIEWER','PROVIDER_VIEWER']},
-  {id:'coupons',   ic:'▥', label:'Coupons',   roles:['HR_ADMIN','SCANNER','PROVIDER_VIEWER']},
-  {id:'employees', ic:'▤', label:'Employees', roles:['HR_ADMIN','FINANCE_VIEWER']},
-  {id:'badges',    ic:'❐', label:'Badges',    roles:['HR_ADMIN']},
-  {id:'imports',   ic:'⇪', label:'Import',    roles:['HR_ADMIN']},
-  {id:'reports',   ic:'⇩', label:'Reports',   roles:['HR_ADMIN']},
-  {id:'statement', ic:'▧', label:'Amounts due', roles:['FINANCE_VIEWER','PROVIDER_VIEWER']},
-  {id:'settings',  ic:'⚙', label:'Settings',  roles:['HR_ADMIN','SCANNER','FINANCE_VIEWER','PROVIDER_VIEWER']},
-  {id:'users',     ic:'☺', label:'Users',     roles:['HR_ADMIN']},
-  {id:'audit',     ic:'❏', label:'Audit log', roles:['HR_ADMIN']},
-  {id:'tests',     ic:'✓', label:'Tests',     roles:['HR_ADMIN']}
+  {id:'dashboard', ic:'▦', label:'Dashboard'},
+  {id:'scanner',   ic:'▣', label:'Scanner'},
+  {id:'journal',   ic:'☰', label:'Meal log'},
+  {id:'monthly',   ic:'▧', label:'Monthly report'},
+  {id:'special',   ic:'★', label:'Special meals'},
+  {id:'payments',  ic:'▨', label:'Payments'},
+  {id:'coupons',   ic:'▥', label:'Coupons'},
+  {id:'employees', ic:'▤', label:'Employees'},
+  {id:'badges',    ic:'❐', label:'Badges'},
+  {id:'imports',   ic:'⇪', label:'Import'},
+  {id:'reports',   ic:'⇩', label:'Reports'},
+  {id:'statement', ic:'▧', label:'Amounts due'},
+  {id:'settings',  ic:'⚙', label:'Settings'},
+  {id:'users',     ic:'☺', label:'Users'},
+  {id:'audit',     ic:'❏', label:'Audit log'},
+  {id:'tests',     ic:'✓', label:'Tests'}
 ];
-function can(role, section){ const n=NAV.find(x=>x.id===section); return n && n.roles.includes(role); }
+/* rights of the signed-in account: the list sent by the server, or the usual list of the role until it has been received */
+const myPerms=()=>SESSION?(SESSION.perms||CC.rolePerms(SESSION.role)):[];
+const has=(...any)=>{ const l=myPerms(); return any.some(p=>l.includes(p)); };
+const isScoped=()=>!!SESSION&&(SESSION.scoped==null?SESSION.role==='PROVIDER_VIEWER':!!SESSION.scoped);   // sees only its own provider
+const seesAmounts=()=>has('journal.amounts')&&!isScoped();
+const canManagePerms=['users.view','roles.view','users.sessions'];
+function can(section){ return NAV.some(n=>n.id===section)&&(section==='users'?has(...canManagePerms):has(section+'.view')); }
+const roleLabel=(key,name)=>ROLES[key]?trl(ROLES[key]):name||key||'';
 
 /* ---------- audit ---------- */
 async function audit(action, entity, entityId, oldV, newV){
@@ -991,7 +1018,7 @@ async function boot(){
   if(!CLOUD){ await seedIfEmpty(); }
   // password reset link: ask for the new password before opening the app
   if(CLOUD && SB){
-    if(AUTH_HASH.get('type')==='recovery') setRecovery(true);
+    if(['recovery','invite'].includes(AUTH_HASH.get('type'))) setRecovery(true);
     SB.auth.onAuthStateChange(ev=>{ if(ev==='PASSWORD_RECOVERY' && !SESSION){ setRecovery(true); showRecovery(); }
       if(ev==='SIGNED_OUT' && SESSION && !leaving) setTimeout(()=>endAccess('signedout'),0); });   // closed by HR, or in another tab
   }
@@ -1011,15 +1038,17 @@ async function boot(){
     try{
       const { data:{ session } } = await SB.auth.getSession();
       if(session && session.user){
-        let prof=null;
-        try{ const r=await SB.from('profiles').select('*').eq('id',session.user.id).single(); prof=r.data; }catch(e){}
-        if(prof && prof.is_active===false){ await endAccess('revoked'); return; }
+        const [prof,acc]=await Promise.all([readProfile(session.user.id),readAccess()]);
+        if(acc && !acc.active){ await endAccess(acc.status||'REVOKED'); return; }
+        if(acc && !acc.session){ await endAccess('signedout'); return; }
+        if(!acc && prof && prof.is_active===false){ await endAccess('REVOKED'); return; }
         let cached=null; try{ cached=JSON.parse(localStorage.getItem('ntbc_session')||'null'); }catch(e){}
         SESSION={ userId:session.user.id, email:session.user.email,
           providerId:prof?prof.provider_id:(cached&&cached.providerId),
           name:(prof&&prof.full_name)||(cached&&cached.name)||session.user.email,
           role:(prof&&prof.role)||(cached&&cached.role)||'SCANNER', sessionId:uid() };
-        localStorage.setItem('ntbc_session',JSON.stringify({userId:SESSION.userId,name:SESSION.name,role:SESSION.role,providerId:SESSION.providerId}));
+        if(cached&&cached.role===SESSION.role&&cached.userId===SESSION.userId) RIGHTS.forEach(k=>SESSION[k]=cached[k]);
+        takeRights(acc);
         enterApp();
       }
     }catch(e){}
@@ -1104,7 +1133,7 @@ function togglePass(inputId='li-pass', btnId='li-eye'){ const i=$('#'+inputId), 
 /* ---------- password recovery (after the e-mail link) ---------- */
 // The flag survives reloads: the recovery link opens a session, which must not
 // lead into the app until a new password has been saved (or the user cancels).
-function inRecovery(){ try{ return localStorage.getItem('ntbc_recovery')==='1'; }catch(e){ return AUTH_HASH.get('type')==='recovery'; } }
+function inRecovery(){ try{ return localStorage.getItem('ntbc_recovery')==='1'; }catch(e){ return ['recovery','invite'].includes(AUTH_HASH.get('type')); } }
 function setRecovery(on){ try{ on ? localStorage.setItem('ntbc_recovery','1') : localStorage.removeItem('ntbc_recovery'); }catch(e){} }
 function showRecovery(){ $('#li-form').style.display='none'; $('#rp-form').style.display=''; showLogin(); }
 function showLoginForm(){
@@ -1152,10 +1181,11 @@ async function doLogin(){
     try{
       const {data,error}=await SB.auth.signInWithPassword({email:u,password:p});
       if(error) throw error;
-      const {data:prof}=await SB.from('profiles').select('*').eq('id',data.user.id).single();
-      if(prof && prof.is_active===false){ try{ await SB.auth.signOut({scope:'local'}); }catch(e){} loginMsg(endedText('revoked')); return; }
+      const [prof,acc]=await Promise.all([readProfile(data.user.id),readAccess()]);
+      const shut=acc?(!acc.active?acc.status||'REVOKED':''):(prof&&prof.is_active===false?'REVOKED':'');
+      if(shut){ try{ await SB.auth.signOut({scope:'local'}); }catch(e){} loginMsg(endedText(shut)); return; }
       SESSION={ userId:data.user.id, email:data.user.email, providerId:prof?.provider_id, name:prof?.full_name||u, role:prof?.role||'SCANNER', sessionId:uid() };
-      localStorage.setItem('ntbc_session',JSON.stringify({userId:SESSION.userId,name:SESSION.name,role:SESSION.role,providerId:SESSION.providerId}));
+      takeRights(acc);
       await audit('LOGIN','session',SESSION.userId);
       enterApp();
     }catch(e){ loginMsg('Sign-in failed: '+(e.message||e)); }
@@ -1173,7 +1203,24 @@ async function doLogin(){
 /* ---------- access withdrawn or changed by HR while the app is open ----------
    The server already refuses every request of a revoked account; this closes the screen and erases what the device holds. */
 let leaving=false, accessBusy=false;
-const endedText=why=>why==='revoked'?T('This account has no access. Ask HR.','Ce compte n’a pas d’accès. Adressez-vous aux RH.'):T('You have been signed out. Sign in again.','Vous avez été déconnecté. Connectez-vous à nouveau.');
+const endedText=why=>({
+  REVOKED:T('Your access to the application has been revoked. Please contact your administrator.','Votre accès à l’application a été révoqué. Veuillez contacter votre administrateur.'),
+  SUSPENDED:T('Your access to the application is suspended. Please contact your administrator.','Votre accès à l’application est suspendu. Veuillez contacter votre administrateur.'),
+  EXPIRED:T('Your access to the application has expired. Please contact your administrator.','Votre accès à l’application a expiré. Veuillez contacter votre administrateur.'),
+  SCHEDULED:T('Your access to the application has not started yet.','Votre accès à l’application n’a pas encore commencé.'),
+  NONE:T('This account does not have access yet. Please contact your administrator.','Ce compte n’a pas encore d’accès. Veuillez contacter votre administrateur.')
+})[why==='revoked'?'REVOKED':why==='OPEN'?'NONE':why]||T('You have been signed out. Sign in again.','Vous avez été déconnecté. Connectez-vous à nouveau.');
+const readProfile=async id=>{ try{ return (await SB.from('profiles').select('*').eq('id',id).single()).data; }catch(e){ return null; } };
+const readAccess=async()=>{ try{ const r=await SB.rpc('my_access'); return r.error?null:r.data; }catch(e){ return null; } };
+const RIGHTS=['perms','scoped','roleName','closedDays'];
+// writes what the server says of this account; true when the rights have changed
+function takeRights(a){
+  const seen=()=>JSON.stringify([SESSION.role,String(SESSION.providerId??''),myPerms().slice().sort(),isScoped()]), before=seen();
+  if(a&&a.role){ SESSION.role=a.role; SESSION.providerId=a.providerId; RIGHTS.forEach(k=>SESSION[k]=a[k]); }
+  const keep={userId:SESSION.userId,name:SESSION.name,role:SESSION.role,providerId:SESSION.providerId}; RIGHTS.forEach(k=>keep[k]=SESSION[k]);
+  localStorage.setItem('ntbc_session',JSON.stringify(keep));
+  return seen()!==before;
+}
 async function endAccess(why){
   if(leaving) return; leaving=true;
   try{ sessionStorage.setItem('ntbc_ended',why); }catch(e){}
@@ -1187,13 +1234,9 @@ async function checkAccess(){
   try{
     const me=SESSION.userId, {data,error}=await SB.rpc('my_access');
     if(error||!data||!SESSION||SESSION.userId!==me) return;      // no clear answer: change nothing
-    if(!data.active) await endAccess('revoked');
+    if(!data.active) await endAccess(data.status||'REVOKED');
     else if(!data.session) await endAccess('signedout');
-    else if(data.role!==SESSION.role||String(data.providerId??'')!==String(SESSION.providerId??'')){
-      SESSION.role=data.role; SESSION.providerId=data.providerId;
-      localStorage.setItem('ntbc_session',JSON.stringify({userId:SESSION.userId,name:SESSION.name,role:SESSION.role,providerId:SESSION.providerId}));
-      stopScanner(); closeModal(); toast(T('Your role has been changed by HR.','Votre rôle a été modifié par les RH.')); enterApp();
-    }
+    else if(takeRights(data)){ stopScanner(); closeModal(); toast(T('Your rights have been changed by your administrator.','Vos droits ont été modifiés par votre administrateur.')); enterApp(); }
   }catch(e){} finally{ accessBusy=false; }
 }
 setInterval(checkAccess,60000);
@@ -1213,7 +1256,7 @@ async function logout(){
 function showAccount(){
   if(!SESSION) return;
   const name=String(SESSION.name||'?').split('@')[0], email=SESSION.email||(String(SESSION.name).includes('@')?SESSION.name:'');
-  const v={ name, email, role:trl(ROLES[SESSION.role]||SESSION.role), av:initialsOf({fullName:name}) };
+  const v={ name, email, role:roleLabel(SESSION.role,SESSION.roleName), av:initialsOf({fullName:name}) };
   $$('[data-me]').forEach(e=>{ if(e.dataset.me==='tip') e.title=email; else e.textContent=v[e.dataset.me]; });
 }
 function setAcct(open){
@@ -1229,10 +1272,10 @@ function enterApp(){
   $('#app').classList.add('on');
   showAccount();
   buildNav();
-  const first = NAV.find(n=>can(SESSION.role,n.id));
+  const first = NAV.find(n=>can(n.id));
   let last=null; try{ last=localStorage.getItem('ntbc_section'); }catch(e){}
-  const target = (last && can(SESSION.role,last)) ? last : (first?first.id:'dashboard');
-  showSection(target);
+  const target = (last && can(last)) ? last : (first&&first.id);
+  if(target) showSection(target); else { CURRENT=null; $$('.section').forEach(x=>x.classList.remove('on')); toast(T('No permission has been given to this account yet.','Aucune permission n’a encore été donnée à ce compte.')); }
   updateConn();
   if(CLOUD){ cloudLoadAll(); checkAccess(); }
 }
@@ -1261,7 +1304,7 @@ let NAV_OPEN='';
 function buildNav(){
   const link=n=>`<a href="#" data-sec="${n.id}" onclick="showSection('${n.id}');return false;"><span class="ic">${navSvg(n.id)}</span> ${n.label}</a>`;
   $('#nav').innerHTML = NAV_GROUPS.map(([title,ids])=>{
-    const items=ids.map(id=>NAV.find(n=>n.id===id)).filter(n=>n&&can(SESSION.role,n.id));
+    const items=ids.map(id=>NAV.find(n=>n.id===id)).filter(n=>n&&can(n.id));
     return items.length?(title?`<button type="button" class="nav-h" data-g="${title}" onclick="openGroup('${title}',true)">${title}</button>`:'')+`<div class="nav-g" data-g="${title}">${items.map(link).join('')}</div>`:'';
   }).join('');
   openGroup(NAV_OPEN||'Service'); fitNav();
@@ -1296,7 +1339,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeNav(); setAc
 matchMedia('(min-width:901px)').addEventListener('change',e=>{ if(e.matches) closeNav(); });
 let CURRENT=null;
 function showSection(id){
-  if(!can(SESSION.role,id)){ toast('Not permitted for your role.'); return; }
+  if(!can(id)){ toast('Not permitted for your role.'); return; }
   if(CURRENT==='scanner' && id!=='scanner') stopScanner();
   CURRENT=id;
   try{ localStorage.setItem('ntbc_section',id); }catch(e){}
@@ -1318,7 +1361,9 @@ function getMeals(){ return state.meals; }
 let PICKED_SERVICE=null;   // {day,id}: meal chosen on this device when a day has more than one
 const dayServices=()=>{
   const list=CC.servicesForDay(state.services,todayISO());
-  return SESSION&&SESSION.role==='PROVIDER_VIEWER' ? list.filter(s=>String(s.providerId)===String(SESSION.providerId)) : list;
+  if(!isScoped()) return list;
+  const closed=(SESSION.closedDays||[]).includes(todayISO());   // the special meal of another provider replaces the usual one today
+  return list.filter(s=>String(s.providerId)===String(SESSION.providerId)&&(s.onlyDate||!closed));
 };
 function activeService(){
   const list=dayServices(), day=todayISO();
@@ -1385,9 +1430,9 @@ function renderScanner(){
    <div class="split scan"><div class="card">
      <div id="scan-view"><div id="scan-reader"></div></div>
      <div class="row" style="margin-top:12px;justify-content:center;">
-       <button id="scan-start" onclick="startScanner()">▶ Start camera</button>
-       <button class="secondary" onclick="stopScanner()">⏸ Stop</button>
-       <button class="secondary" onclick="manualEntry()">⌨ Manual ID</button>
+       ${has('meals.scan')?`<button id="scan-start" onclick="startScanner()">▶ Start camera</button>
+       <button class="secondary" onclick="stopScanner()">⏸ Stop</button>`:''}
+       ${has('meals.manual')?'<button class="secondary" onclick="manualEntry()">⌨ Manual ID</button>':''}
      </div>
      <div id="scan-result" class="scan-result idle"><div>Point the camera at a badge QR code.</div></div>
    </div><div id="scan-side"></div></div>`;
@@ -1499,6 +1544,7 @@ async function processToken(token,method){
   showScanResult('no', b?'INVALID OR REVOKED BADGE':'BADGE NOT RECOGNIZED', b?'':esc(text.slice(0,24))); beep(false);
 }
 async function validateAndRecord(employeeId, method){
+  if(!has(method==='MANUAL_ID'?'meals.manual':'meals.scan')){ showScanResult('no','MEAL NOT RECORDED','',trl('Not permitted for your role.')); beep(false); return; }
   const e=empById(employeeId);
   if(!e){ showScanResult('no','EMPLOYEE NOT FOUND',employeeId); beep(false); return; }
   const svc=activeService();
@@ -1526,7 +1572,7 @@ async function validateAndRecord(employeeId, method){
   const rec={ id:uid(), employeeId, mealDate:todayISO(), mealServiceId:svc.id, scannedAt:nowISO(),
     scannerUserId:SESSION.userId, scannerSessionId:SCAN_SESSION_ID, scanMethod:method,
     eligibilityStatusAtScan:el.reasonCode, sourceCategoryAtScan:e.sourceCategory, unitPrice:price, currency:'XOF',
-    status:SESSION.role==='PROVIDER_VIEWER'&&method==='MANUAL_ID'?'PENDING':'VALID', syncStatus:'SYNCED', createdAt:nowISO() };
+    status:isScoped()&&method==='MANUAL_ID'?'PENDING':'VALID', syncStatus:'SYNCED', createdAt:nowISO() };
   let queued=false;
   if(CLOUD){
     const error=await insertMeal(rec);
@@ -1620,7 +1666,7 @@ async function manualConfirm(){
    =================================================================== */
 let LOG_DAY=null, logRequest=0;          // LOG_DAY: past day chosen; null = today
 function renderJournal(){
-  if(SESSION.role==='FINANCE_VIEWER'){ renderFinanceJournal(); return; }
+  if(seesAmounts()){ renderFinanceJournal(); return; }
   const day=LOG_DAY||todayISO();
   $('#s-journal').innerHTML=pageHead('journal','Meal log',dateBtn('date','jl-day',day,T('Choose a date','Choisir une date'),'setLogDay(this.value)',todayISO()))+`
    <div id="jl-body"><p class="loading muted small">Loading…</p></div>`;
@@ -1693,7 +1739,7 @@ async function refreshJournal(live){
    ${served.length?`<div class="card"><div class="row">
      <input id="jl-q" type="search" placeholder="Search name / ID / department" value="${esc(LOG_Q)}" oninput="setLogFilter()" autocomplete="off" class="grow" style="min-width:0;">
      ${perService.length>1?`<select id="jl-svc" onchange="setLogFilter()" style="width:auto;max-width:100%;"><option value="">All meals</option>${perService.map(id=>`<option value="${esc(id)}" ${id===LOG_SVC?'selected':''}>${esc(svcLabel(id))}</option>`).join('')}</select>`:''}
-     <button onclick="printJournal()">⬇ Download PDF</button>
+     ${has('journal.export')?'<button onclick="printJournal()">⬇ Download PDF</button>':''}
    </div><p id="jl-count" class="small muted" style="margin:8px 0 0;"></p></div>`:''}
    <div id="jl-list"></div>`;
   renderLogList();
@@ -1835,8 +1881,8 @@ function drawFigures(){
        <tr class="tot"><td><b>${totalLabel}</b></td><td style="text-align:right;"><b>${t.served}</b></td><td style="text-align:right;white-space:nowrap;"><b>${t.amount.toLocaleString('fr-FR')}</b></td></tr></tbody>
    </table></div>`}</div></div></div>
    <div class="row" style="justify-content:center;margin-top:6px;">
-     <button onclick="exportMonthly()" ${none?'disabled':''}>⬇ Download Excel</button>
-     <button class="secondary" onclick="printMonthly()" ${none?'disabled':''}>Print / PDF</button>
+     ${has('monthly.export')?`<button onclick="exportMonthly()" ${none?'disabled':''}>⬇ Download Excel</button>
+     <button class="secondary" onclick="printMonthly()" ${none?'disabled':''}>Print / PDF</button>`:''}
    </div>`;
   translateDOM(box);
 }
@@ -2077,7 +2123,7 @@ async function refreshStatement(){
        (special.lines.length?`<div class="card"><h3>Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="tablewrap"><table><thead><tr><th>Date</th><th style="${num}">Meals</th><th style="${num}">Amount (FCFA)</th></tr></thead>
          <tbody>${special.lines.map(l=>`<tr><td>${lineDates(l)}<div class="small muted" style="overflow-wrap:anywhere;">${esc(l.service)}${s.providers.length>1&&l.provider?' · '+esc(l.provider):''} · ${fmtMoney(l.price)}</div></td><td style="${num}">${l.served}</td><td style="${num}"><b>${l.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
          <tr class="tot"><td><b>Special meals total</b></td><td style="${num}"><b>${special.total.served}</b></td><td style="${num}"><b>${special.total.amount.toLocaleString('fr-FR')}</b></td></tr></tbody></table></div></div>`:'')+'</div>'; })()}
-   <div class="row" style="justify-content:center;margin-top:6px;"><button onclick="printStatement()" ${s.lines.length?'':'disabled'}>⬇ Download PDF</button><button class="secondary" onclick="exportStatement()" ${s.lines.length?'':'disabled'}>⬇ Download Excel</button></div>`;
+   <div class="row" style="justify-content:center;margin-top:6px;">${has('statement.export')?`<button onclick="printStatement()" ${s.lines.length?'':'disabled'}>⬇ Download PDF</button><button class="secondary" onclick="exportStatement()" ${s.lines.length?'':'disabled'}>⬇ Download Excel</button>`:''}</div>`;
   translateDOM(box);
 }
 async function exportStatement(){
@@ -2151,8 +2197,8 @@ async function refreshSpecial(){
         <tbody>${f.days.map(d=>`<tr><td>${frDate(d.date)}${f.days.length>1?miniBar(d.served,b.served,'special'):''}</td><td style="${num}">${d.served}</td><td style="${num}"><b>${d.amount.toLocaleString('fr-FR')}</b></td></tr>`).join('')}
         ${f.days.length>1?`<tr class="tot"><td><b>Special meals total</b></td><td style="${num}"><b>${b.served}</b></td><td style="${num}"><b>${b.amount.toLocaleString('fr-FR')}</b></td></tr>`:''}</tbody></table></div>`:''}
       <div class="row" style="justify-content:center;margin-top:12px;">
-        <button onclick="exportSpecial('${jsa(b.serviceId)}')" ${b.served?'':'disabled'}>⬇ Download Excel</button>
-        <button class="secondary" onclick="printSpecial('${jsa(b.serviceId)}')" ${b.served?'':'disabled'}>Print / PDF</button>
+        ${has('special.export')?`<button onclick="exportSpecial('${jsa(b.serviceId)}')" ${b.served?'':'disabled'}>⬇ Download Excel</button>
+        <button class="secondary" onclick="printSpecial('${jsa(b.serviceId)}')" ${b.served?'':'disabled'}>Print / PDF</button>`:''}
       </div></div>`; }).join('')+'</div>';
   translateDOM(box);
 }
@@ -2216,7 +2262,7 @@ async function printSpecial(id){
    =================================================================== */
 const PAY_METHODS={TRANSFER:'Bank transfer',CHEQUE:'Cheque',CASH:'Cash',MOBILE_MONEY:'Mobile money'};
 let PAYMENTS=null, payRequest=0, payBusy=false;
-const canRecordPayments=()=>SESSION.role==='FINANCE_VIEWER';
+const canRecordPayments=()=>has('payments.create')&&!isScoped(), canCancelPayments=()=>has('payments.cancel')&&!isScoped();
 async function loadPayments(){
   if(CLOUD){
     const {data,error}=await SB.rpc('payments_overview'); if(error) throw error;
@@ -2262,13 +2308,13 @@ async function refreshPayments(){
        </tbody></table></div>`; })()}</div>`).join('')}</div>
    <div class="row" style="justify-content:center;margin:6px 0 12px;">
      ${canRecordPayments()?'<button onclick="paymentForm()">➕ Record a payment</button>':''}
-     <button class="secondary" onclick="printPayments()" ${data.payments.length?'':'disabled'}>⬇ Download PDF</button>
-     <button class="secondary" onclick="exportPayments()" ${data.payments.length?'':'disabled'}>⬇ Download Excel</button>
+     ${has('payments.export')?`<button class="secondary" onclick="printPayments()" ${data.payments.length?'':'disabled'}>⬇ Download PDF</button>
+     <button class="secondary" onclick="exportPayments()" ${data.payments.length?'':'disabled'}>⬇ Download Excel</button>`:''}
    </div>
    <div class="card"><h3>Payments made</h3>${data.payments.length?`<div class="tablewrap"><table><thead><tr><th>Payment</th><th style="${num}">FCFA</th></tr></thead>
      <tbody>${data.payments.map(y=>`<tr><td style="overflow-wrap:anywhere;"><b>${frDate(y.paidOn)}</b> · ${esc(nameOf(y.providerId))}
          <div class="small muted"><span>Period</span> : ${frDate(y.from)} – ${frDate(y.to)}<br><span>${PAY_METHODS[y.method]||esc(y.method)}</span>${y.reference?' · '+esc(y.reference):''}${y.note?'<br>'+esc(y.note):''}${y.by?'<br>'+esc(y.by):''}</div>
-         ${y.cancelled?`<span class="badge no">Cancelled</span> <span class="small">${esc(y.cancelReason)}</span>`:(canRecordPayments()?`<button class="small secondary" onclick="cancelPayment(${Number(y.id)})">Cancel this entry</button>`:'')}</td>
+         ${y.cancelled?`<span class="badge no">Cancelled</span> <span class="small">${esc(y.cancelReason)}</span>`:(canCancelPayments()?`<button class="small secondary" onclick="cancelPayment(${Number(y.id)})">Cancel this entry</button>`:'')}</td>
        <td style="${num}${y.cancelled?'text-decoration:line-through;':''}"><b>${Number(y.amount).toLocaleString('fr-FR')}</b></td></tr>`).join('')}</tbody></table></div>`:emptyBox('No payment recorded yet.','money')}</div>`;
   translateDOM(box);
 }
@@ -2412,8 +2458,8 @@ function drawFinanceJournal(){
    ${(()=>{ const ok=rows.filter(r=>r.status==='VALID'), by={}; ok.forEach(r=>by[r.date]=(by[r.date]||0)+1); const d=Object.keys(by).sort();
      return !d.length?'':`<div class="card"><h3>${esc(d.length>1?T('Meals per day','Repas par jour'):T('Peak hours','Affluence par heure'))}</h3>${d.length>1?dayCols(d.map(x=>({date:x,n:by[x]}))):hourCols(ok.map(r=>Number(String(r.time).slice(0,2))))}</div>`; })()}
    <div class="row" style="justify-content:center;margin:6px 0 12px;">
-     <button onclick="printFinanceJournal()" ${rows.length?'':'disabled'}>⬇ Download PDF</button>
-     <button class="secondary" onclick="exportFinanceJournal()" ${rows.length?'':'disabled'}>⬇ Download Excel</button>
+     ${has('journal.export')?`<button onclick="printFinanceJournal()" ${rows.length?'':'disabled'}>⬇ Download PDF</button>
+     <button class="secondary" onclick="exportFinanceJournal()" ${rows.length?'':'disabled'}>⬇ Download Excel</button>`:''}
    </div>
    <div class="card">${rows.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Employee</th><th class="dx-hd">Department</th><th class="dx-hd">Service</th><th style="${num}">FCFA</th></tr></thead>
      <tbody>${shown.map(r=>`<tr><td style="white-space:nowrap;">${frDate(r.date)}<div class="small muted">${esc(r.time)}</div></td>
@@ -2495,26 +2541,26 @@ const COUPON_VERDICTS={
 const beninToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Porto-Novo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const frDate=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'';
 let COUPON_DAY=null, couponBusy=false;   // COUPON_DAY: past day chosen by HR; null = today
-function couponDay(){ return (SESSION.role==='HR_ADMIN'&&COUPON_DAY)||beninToday(); }
+function couponDay(){ return (has('coupons.create')&&COUPON_DAY)||beninToday(); }
 function setCouponDay(v){ COUPON_DAY=(v&&v<beninToday())?v:null; renderCoupons(); translateDOM($('#s-coupons')); }
 function renderCoupons(){
-  const day=couponDay(), hr=SESSION.role==='HR_ADMIN';
+  const day=couponDay(), hr=has('coupons.create'), check=has('coupons.check');
   $('#s-coupons').innerHTML=pageHead('coupons','Coupons',hr
        ? dateBtn('date','cp-day',day,trl('Service day'),'setCouponDay(this.value)',beninToday())
        : `<span class="pill">Service day: <b>&nbsp;${frDate(day)}</b></span>`)+`
-   <div class="split"><div class="card">
+   <div class="${check?'split':''}">${!check?'':`<div class="card">
      <h3 class="hi">${dxIcon('ticket')}<span>${esc(T('Check a coupon','Contrôler un coupon'))}</span></h3>
      <label for="cp-input">Serial number</label>
      <input id="cp-input" placeholder="250015 AB23" autocomplete="off" autocapitalize="characters" spellcheck="false">
      <p class="small muted">Type the employee ID and the 4-character code printed on the coupon, or the full serial number, then press Enter.</p>
      <button style="width:100%;" onclick="checkCoupon()">Check coupon</button>
      <div id="cp-result" class="scan-result idle"><div>Each coupon is accepted once, on its own day.</div></div>
-   </div>
+   </div>`}
    <div id="cp-summary"></div></div>
    ${hr?`<div class="card"><h3>Load issued coupons</h3>
      <p class="small muted">Once a month: choose the coupon register (.xlsx) or the list of issued series (.csv) produced by the coupon generator. Loading a file again never resets coupons already presented.</p>
      <input type="file" id="cp-file" accept=".xlsx,.csv" onchange="importCoupons(event)"><div id="cp-import" class="small" style="margin-top:8px;"></div></div>`:''}`;
-  $('#cp-input').addEventListener('keydown',e=>{ if(e.key==='Enter') checkCoupon(); });
+  if(check) $('#cp-input').addEventListener('keydown',e=>{ if(e.key==='Enter') checkCoupon(); });
   refreshCouponSummary();
 }
 async function redeemCoupon(serial,day){
@@ -2635,7 +2681,7 @@ const dashCover=()=>CLOUD?dxAdd(todayISO(),-59):'2000-01-01';   // the device ke
 function dashDay(){ const t=todayISO(), lo=dashCover(); const d=DB_DAY&&DB_DAY<t?DB_DAY:t; return d<lo?lo:d; }
 function setDashDay(v,focusId){ DB_DAY=(v&&v<todayISO())?v:null; renderDashboard(); if(focusId) $('#'+focusId)?.focus(); }
 function dashOpenLog(day){
-  if(SESSION.role==='FINANCE_VIEWER'){ FJ.from=day; FJ.to=day; } else LOG_DAY=day<todayISO()?day:null;
+  if(seesAmounts()){ FJ.from=day; FJ.to=day; } else LOG_DAY=day<todayISO()?day:null;
   showSection('journal');
 }
 function dashExport(day){
@@ -2674,7 +2720,7 @@ const PAGE_SUB={
   imports:['Update the staff list from the Excel file.','Mettez à jour la liste du personnel à partir du fichier Excel.'],
   reports:['Excel files for the period of your choice.','Fichiers Excel pour la période de votre choix.'],
   settings:['Preferences and data of the application.','Préférences et données de l’application.'],
-  users:['Who can use the application, and with which role.','Qui peut utiliser l’application, et avec quel rôle.'],
+  users:['Manage the users, their roles, their permissions and their access to the application.','Gérez les utilisateurs, leurs rôles, leurs permissions et leurs accès à l’application.'],
   audit:['Who did what, and when.','Qui a fait quoi, et quand.'],
   tests:['Checks the calculation rules in this browser.','Vérifie les règles de calcul dans ce navigateur.']
 };
@@ -2729,14 +2775,14 @@ function renderDashboard(live){
     return;
   }
   translateDOM(box); showAvatars(box); playLive(box,live);
-  if(SESSION.role==='HR_ADMIN') refreshApprovals();
+  if(has('meals.confirm')) refreshApprovals();
 }
 function dashHtml(){
-  const day=dashDay(), today=todayISO(), cover=dashCover(), hr=SESSION.role==='HR_ADMIN';
-  const canScan=can(SESSION.role,'scanner');
+  const day=dashDay(), today=todayISO(), cover=dashCover();
+  const canScan=can('scanner');
   const head=pageHead('dashboard',esc(T('Dashboard','Tableau de bord')),
       (canScan?`<button class="has-ic" onclick="showSection('scanner')">${dxIcon('scan','bic')}<span>${esc(T('Open the scanner','Ouvrir le scanner'))}</span></button>`:'')+
-      (hr?`<button class="secondary has-ic" onclick="dashExport('${jsa(day)}')" title="${esc(T('Download the Excel report of the chosen day','Télécharger le rapport Excel du jour choisi'))}">${dxIcon('down','bic')}<span>${esc(T('Export','Exporter'))}</span></button>`:''));
+      (has('dashboard.export')?`<button class="secondary has-ic" onclick="dashExport('${jsa(day)}')" title="${esc(T('Download the Excel report of the chosen day','Télécharger le rapport Excel du jour choisi'))}">${dxIcon('down','bic')}<span>${esc(T('Export','Exporter'))}</span></button>`:''));
   const filters=ctx=>`
    <div class="dx-filters" role="group" aria-label="${esc(T('Day shown','Jour affiché'))}">
      <button id="dx-today" class="dx-seg${day===today?' on':''}" aria-pressed="${day===today}" onclick="setDashDay(null,'dx-today')">${esc(T('Today','Aujourd’hui'))}</button>
@@ -2786,7 +2832,7 @@ function dashHtml(){
        // the whole event: a catch-up day counts with the day it replaces
        const l=allValid.filter(m=>evId(m.mealServiceId)===id), days=[...new Set(l.map(m=>m.mealDate))].sort();
        return `<div>${kpi(liveNum('dash|'+id,l.length)+' · '+fmtMoney(CC.billableSum(l)),svcLabel(id)+(days.length>1?' ('+days.map(shortDate).join(' + ')+')':''),'star')}${days.length>1?`<div class="small muted" style="margin-top:4px;">${days.map(d=>shortDate(d)+' : '+l.filter(m=>m.mealDate===d).length).join(' · ')}</div>`:''}</div>`; }).join('')}</div></div>`:'';
-  const cancel=hr&&(todays.length||specialToday.length)?`<button class="secondary small" onclick="openCancelMeals()">${esc(T('Cancel test meals','Annuler des repas de test'))}</button>`:'';
+  const cancel=has('meals.cancel')&&(todays.length||specialToday.length)?`<button class="secondary small" onclick="openCancelMeals()">${esc(T('Cancel test meals','Annuler des repas de test'))}</button>`:'';
 
   /* by department: horizontal bars */
   const byDept={}; todays.forEach(m=>{ const d=personById(m.employeeId)?.department||T('Not set','Non renseigné'); byDept[d]=(byDept[d]||0)+1; });
@@ -2895,7 +2941,7 @@ async function refreshApprovals(){
   translateDOM(box);
 }
 async function decideMeal(i,accept){
-  const m=APPROVALS[i]; if(SESSION.role!=='HR_ADMIN'||!m||approvalBusy) return;
+  const m=APPROVALS[i]; if(!has('meals.confirm')||!m||approvalBusy) return;
   if(!accept && !confirm(trl('Refuse this entry? The meal will not be paid.'))) return;
   approvalBusy=true;
   try{
@@ -2912,7 +2958,7 @@ async function decideMeal(i,accept){
    A cancelled meal is never erased: it leaves the counters and the bill, and stays in the history. */
 let cancelList=[], cancelBusy=false;
 async function openCancelMeals(){
-  if(SESSION.role!=='HR_ADMIN') return;
+  if(!has('meals.cancel')) return;
   const day=dashDay();
   if(CLOUD){ // read the server, so meals scanned on other devices are listed with their real ids
     await flushPendingMeals();
@@ -2971,9 +3017,9 @@ async function confirmCancelMeals(){
    =================================================================== */
 let EMP={q:'',cat:'',show:''};
 function renderEmployees(){
-  const cats=['','Agent','ANPE','Staff','PSIE'], hr=SESSION.role==='HR_ADMIN';   // others only read: no photo import, no badge column
+  const cats=['','Agent','ANPE','Staff','PSIE'], hr=has('employees.edit'), bd=has('badges.view');   // others only read: no photo import, no badge column
   const all=getEmployees(), ok=all.filter(e=>CC.computeEligibility(e).eligible).length, noPhoto=all.filter(e=>!e.photo&&CC.computeEligibility(e).eligible).length;
-  const shows=[['','Everybody','Tout le monde'],['yes','Eligible','Éligibles'],['no','Not eligible','Non éligibles']].concat(hr?[['photo','Eligible without photo','Éligibles sans photo'],['badge','Eligible without badge','Éligibles sans badge']]:[]);
+  const shows=[['','Everybody','Tout le monde'],['yes','Eligible','Éligibles'],['no','Not eligible','Non éligibles']].concat(hr?[['photo','Eligible without photo','Éligibles sans photo']]:[],bd?[['badge','Eligible without badge','Éligibles sans badge']]:[]);
   $('#s-employees').innerHTML=pageHead('employees','Employees',hr?'<label class="btn secondary" style="cursor:pointer;margin:0;">📷 Import photos<input type="file" accept="image/*" multiple style="display:none" onchange="bulkImportPhotos(this.files)"></label>':'')+`
    <div class="card"><div class="kgrid">${kpi(dxNum(all.length),'Employees')}${kpi(dxNum(ok),'Eligible')}${kpi(dxNum(all.length-ok),'Not eligible')}${hr?kpi(dxNum(noPhoto),T('Eligible without photo','Éligibles sans photo'),'camera'):''}</div></div>
    <div class="card"><div class="row">
@@ -2987,7 +3033,7 @@ function renderEmployees(){
 }
 function drawEmployees(){
   const box=$('#emp-list'); if(!box) return;
-  const hr=SESSION.role==='HR_ADMIN', all=getEmployees(), tokens=EMP.q.split(/\s+/).map(logNorm).filter(Boolean);
+  const hr=has('badges.view'), all=getEmployees(), tokens=EMP.q.split(/\s+/).map(logNorm).filter(Boolean);
   const list=all.filter(e=>{
     if(EMP.cat&&e.sourceCategory!==EMP.cat) return false;
     if(EMP.show){ const ok=CC.computeEligibility(e).eligible;
@@ -3014,7 +3060,8 @@ function drawEmployees(){
 }
 function empDetail(id){
   const e=empById(id); if(!e)return; const el=CC.computeEligibility(e); const b=activeBadgeOf(id);
-  if(SESSION.role!=='HR_ADMIN'){
+  const photo=has('employees.edit'), rights=has('employees.eligibility'), bView=has('badges.view'), make=has('badges.create'), print=has('badges.print'), stop=has('badges.revoke');
+  if(!photo&&!rights&&!bView&&!make&&!print&&!stop){
     openModal(`<div class="flex-between"><h3 style="margin:0;">${esc(e.fullName)}</h3><span class="badge ${el.eligible?'ok':'no'}">${el.eligible?esc(T('Eligible','Éligible')):'Not eligible'}</span></div>
       <p class="small muted" style="margin:4px 0 12px;">${esc(el.reason)}</p>
       ${e.photo?`<div class="emp-photo" style="margin-bottom:10px;"><img src="${esc(e.photo)}" alt=""></div>`:''}
@@ -3035,21 +3082,21 @@ function empDetail(id){
     </div>
     <div class="row" style="align-items:center;gap:14px;margin:8px 0 4px;">
       <div class="emp-photo">${e.photo?`<img src="${esc(e.photo)}" alt="">`:esc(((e.fullName||'?').trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('')||'?').toUpperCase())}</div>
-      <div><label style="margin-top:0;">Photo</label>
+      ${!photo?'':`<div><label style="margin-top:0;">Photo</label>
         <div class="row" style="gap:8px;">
           <label class="btn secondary small" style="cursor:pointer;margin:0;">📷 Upload photo<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto('${jsa(id)}',this.files[0])"></label>
           ${e.photo?`<button class="small danger" onclick="removePhoto('${jsa(id)}')">Remove</button>`:''}
         </div>
         <div class="small muted" style="margin-top:4px;">Appears on the printed badge.</div>
-      </div>
+      </div>`}
     </div>
-    <label>Access override</label>
-    <select id="ed-override">${['AUTO','ALLOWED','BLOCKED'].map(o=>`<option ${e.accessOverride===o?'selected':''}>${o}</option>`).join('')}</select>
+    ${!rights?'':`<label>Access override</label>
+    <select id="ed-override">${['AUTO','ALLOWED','BLOCKED'].map(o=>`<option ${e.accessOverride===o?'selected':''}>${o}</option>`).join('')}</select>`}
     <div class="row" style="margin-top:14px;">
-      <button onclick="saveOverride('${jsa(id)}')">Save access</button>
-      ${b?`<button class="secondary" onclick="printBadges(['${jsa(id)}'])">Print badge</button>
-           <button class="danger" onclick="revokeBadge('${jsa(id)}')">Revoke badge</button>`
-         :`<button class="secondary" onclick="issueBadge('${jsa(id)}')">Generate badge</button>`}
+      ${rights?`<button onclick="saveOverride('${jsa(id)}')">Save access</button>`:''}
+      ${b?(print?`<button class="secondary" onclick="printBadges(['${jsa(id)}'])">Print badge</button>`:'')+
+           (stop?`<button class="danger" onclick="revokeBadge('${jsa(id)}')">Revoke badge</button>`:'')
+         :(make?`<button class="secondary" onclick="issueBadge('${jsa(id)}')">Generate badge</button>`:'')}
       <span class="grow"></span><button class="ghost" onclick="closeModal()">Close</button>
     </div>
     <p class="small muted" style="margin-top:10px;">${b?esc('Badge '+b.displayTokenReference+T(' · issued ',' · émis le ')+new Date(b.issuedAt).toLocaleDateString(dxLoc())):esc(T('No active badge','Aucun badge actif'))}</p>`,'wide');
@@ -3144,8 +3191,8 @@ function renderBadges(){
   const withBadge=eligible.filter(e=>activeBadgeOf(e.employeeId));
   const without=eligible.filter(e=>!activeBadgeOf(e.employeeId));
   $('#s-badges').innerHTML=`
-   ${pageHead('badges','Badges',`<button onclick="generateMissingBadges()" ${without.length?'':'disabled'}>Generate ${without.length} missing</button>
-     <button class="secondary" onclick="printBadges(getEmployees().filter(e=>window.CanteenCore.computeEligibility(e).eligible&&activeBadgeOf(e.employeeId)).map(e=>e.employeeId))" ${withBadge.length?'':'disabled'}>🖨 Print all eligible</button>`)}
+   ${pageHead('badges','Badges',(has('badges.create')?`<button onclick="generateMissingBadges()" ${without.length?'':'disabled'}>Generate ${without.length} missing</button>`:'')+(!has('badges.print')?'':`
+     <button class="secondary" onclick="printBadges(getEmployees().filter(e=>window.CanteenCore.computeEligibility(e).eligible&&activeBadgeOf(e.employeeId)).map(e=>e.employeeId))" ${withBadge.length?'':'disabled'}>🖨 Print all eligible</button>`))}
    <div class="card"><div class="kgrid">${kpi(eligible.length,'Eligible')}${kpi(withBadge.length,'With active badge')}${kpi(without.length,'Missing badge')}</div>
      ${eligible.length?(()=>{ const share=Math.round(withBadge.length/eligible.length*1000)/10, text=T(`${dxPct(share)} of eligible employees have a badge`,`${dxPct(share)} des employés éligibles ont un badge`); return progress(share,text,'people')+`<p class="small muted" style="margin:6px 0 0;">${esc(text)}</p>`; })():''}</div>
    <div class="card"><div class="row"><input id="bd-q" type="search" placeholder="Search name / ID / department" value="${esc(BD.q)}" oninput="BD.q=this.value.trim();drawBadgeList()" autocomplete="off" class="grow" style="min-width:0;">
@@ -3167,7 +3214,7 @@ function drawBadgeList(){
      <thead><tr><th>Name</th><th class="dx-hd">Dept</th><th class="dx-hd">Badge ref</th><th>Status</th><th></th></tr></thead>
      <tbody>${eligible.map(e=>{const b=activeBadgeOf(e.employeeId);return `<tr><td><div class="who">${avatar(e.employeeId,e)}<span><b>${esc(e.fullName)}</b><span class="dx-sub">${esc(e.employeeId)}</span><span class="dx-sub dp">${esc(e.department||'—')}</span></span></div></td><td class="dx-hd dx-nm">${esc(e.department||'—')}</td>
        <td class="small dx-hd">${b?esc(b.displayTokenReference):'—'}</td><td>${b?'<span class="badge ok">active</span>':'<span class="badge neutral">none</span>'}</td>
-       <td>${b?`<button class="small secondary" onclick="printBadges(['${jsa(e.employeeId)}'])">Print</button>`:`<button class="small" onclick="issueBadge('${jsa(e.employeeId)}');renderBadges();">Generate</button>`}</td></tr>`;}).join('')||`<tr><td colspan="5">${emptyBox(all.length?'No employee matches this search.':'No eligible employee.','people')}</td></tr>`}</tbody>
+       <td>${b?(has('badges.print')?`<button class="small secondary" onclick="printBadges(['${jsa(e.employeeId)}'])">Print</button>`:''):(has('badges.create')?`<button class="small" onclick="issueBadge('${jsa(e.employeeId)}');renderBadges();">Generate</button>`:'')}</td></tr>`;}).join('')||`<tr><td colspan="5">${emptyBox(all.length?'No employee matches this search.':'No eligible employee.','people')}</td></tr>`}</tbody>
    </table></div></div>`;
   translateDOM(box); showAvatars(box);
 }
@@ -3218,7 +3265,7 @@ let importPreview=null;
 function renderImports(){
   $('#s-imports').innerHTML=`
    ${pageHead('imports','Import staff list (Excel)')}
-   <div class="card">
+   <div class="card" ${has('imports.create')?'':'hidden'}>
      <p class="small muted" style="margin-top:0;">Upload the current <b>NTB Staff list</b> workbook. The app auto-detects the employee sheet by its headers (Employee ID + Staff/ANPE/PSIE), previews the changes, then imports on your confirmation.</p>
      <input type="file" id="imp-file" accept=".xlsx,.xls" onchange="handleImportFile(event)">
      <div id="imp-status" class="small" style="margin-top:8px;"></div>
@@ -3358,10 +3405,10 @@ async function renderReports(){
    ${specials.length?`<h3 style="margin-top:14px;">Special meals</h3><p class="small muted" style="margin:0 0 8px;">Reported apart from the usual meals above.</p><div class="kgrid">${specials.map(b=>kpi(b.served+' · '+fmtMoney(b.amount),b.label,'star')).join('')}</div>`:''}
    </div>
    <div class="acts">${[
-     ['cal',`exportDaily('${jsa(from)}','${jsa(to)}')`,T('Daily report','Rapport journalier'),T('Every meal of the period, person by person.','Chaque repas de la période, personne par personne.')],
-     ['money',`exportProvider('${jsa(from)}','${jsa(to)}')`,T('Provider summary','Synthèse prestataire'),T('Meals and amounts by day and by provider.','Repas et montants par jour et par prestataire.')],
-     ['people','exportEligible()',T('Eligible list','Liste des éligibles'),T('Everybody entitled to a meal, with their badge.','Toutes les personnes ayant droit au repas, avec leur badge.')],
-     ['cross',`exportExceptions('${jsa(from)}','${jsa(to)}')`,T('Exceptions','Exceptions'),T('Refused scans, manual entries and cancelled meals.','Scans refusés, saisies manuelles et repas annulés.')]
+     ...(!has('reports.export')?[]:[['cal',`exportDaily('${jsa(from)}','${jsa(to)}')`,T('Daily report','Rapport journalier'),T('Every meal of the period, person by person.','Chaque repas de la période, personne par personne.')],
+     ['money',`exportProvider('${jsa(from)}','${jsa(to)}')`,T('Provider summary','Synthèse prestataire'),T('Meals and amounts by day and by provider.','Repas et montants par jour et par prestataire.')]]),
+     ...(!has('employees.export')?[]:[['people','exportEligible()',T('Eligible list','Liste des éligibles'),T('Everybody entitled to a meal, with their badge.','Toutes les personnes ayant droit au repas, avec leur badge.')]]),
+     ...(!has('reports.export')?[]:[['cross',`exportExceptions('${jsa(from)}','${jsa(to)}')`,T('Exceptions','Exceptions'),T('Refused scans, manual entries and cancelled meals.','Scans refusés, saisies manuelles et repas annulés.')]])
     ].map(([ic,go,title,text])=>`<button class="act" onclick="${go}">${kic(ic)}<span><b>${esc(title)}</b><small>${esc(text)}</small></span></button>`).join('')}</div>`;
   translateDOM($('#s-reports'));
 }
@@ -3422,15 +3469,15 @@ async function resetLocalData(){
   try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
   location.reload();
 }
-const BACKUP_TABLES=[['employees','id'],['badges','id'],['meal_records','id'],['meal_services','id'],['meal_prices','id'],['providers','id'],['employee_imports','id'],['coupons','serial'],['coupon_checks','id'],['report_checks','code'],['payments','id'],['audit_log','id'],['profiles','id']];
+const BACKUP_TABLES=[['employees','id'],['badges','id'],['meal_records','id'],['meal_services','id'],['meal_prices','id'],['providers','id'],['employee_imports','id'],['coupons','serial'],['coupon_checks','id'],['report_checks','code'],['payments','id'],['audit_log','id'],['profiles','id'],['app_roles','key'],['app_permissions','key'],['role_permissions','role_key'],['user_permissions','user_id']];
 function lastBackupDate(){ try{ const v=localStorage.getItem('ntbc_last_backup'); return v?new Date(v):null; }catch(e){ return null; } }
 function backupBanner(){
-  if(!CLOUD||!SESSION||SESSION.role!=='HR_ADMIN') return '';
+  if(!CLOUD||!SESSION||!has('settings.backup')) return '';
   const d=lastBackupDate(); if(d&&Date.now()-d<7*864e5) return '';
   return `<div class="card" style="border-left:4px solid #e0a800;"><p class="small" style="margin:0;">No backup for over a week — download one in Settings.</p></div>`;
 }
 async function backupAll(){
-  if(!CLOUD||!SESSION||SESSION.role!=='HR_ADMIN') return;
+  if(!CLOUD||!SESSION||!has('settings.backup')) return;
   const btn=$('#bk-btn'); if(btn) btn.disabled=true;
   try{
     const dump={app:'novarea-canteen',savedAt:nowISO(),tables:{}};
@@ -3445,14 +3492,14 @@ async function backupAll(){
   finally{ if(btn) btn.disabled=false; }
 }
 function renderSettings(){
-  const isAdmin = SESSION.role==='HR_ADMIN';
+  const edit=has('settings.edit'), prices=has('prices.edit');
   const dataCard = `
    <div class="card"><h3 class="hi">${dxIcon('data')}<span>Data</span></h3>
      <p class="small muted">Clears the cache on this device and reloads the latest version. Cloud data is not affected.</p>
      <button class="secondary" onclick="resetLocalData()">↺ Reset local data</button>
    </div>`;
   const lb=lastBackupDate();
-  const backupCard=!(isAdmin&&CLOUD)?'':`
+  const backupCard=!(has('settings.backup')&&CLOUD)?'':`
    <div class="card"><h3 class="hi">${dxIcon('down')}<span>Backup</span></h3>
      <p class="small muted">Downloads every table (staff, badges, meals, reports, audit log) as one file. Do it every week and keep the file somewhere safe: it holds personal data, and the free Supabase plan has no automatic backup.</p>
      <p class="small"><span>Last backup</span> : <b>${lb?lb.toLocaleDateString('fr-FR'):'never'}</b></p>
@@ -3487,11 +3534,11 @@ function renderSettings(){
          <button class="secondary" onclick="doInstall()">⬇ Install app</button>
        </div>
      </div></div>`;
-  const adminCards = !isAdmin ? '' : `
+  const adminCards = (!edit?'':`
    <div class="card"><h3 class="hi">${dxIcon('meals')}<span>Meal service</span></h3><p class="small muted">Lunch is the only meal service served.</p>
      <table><thead><tr><th>Service</th><th>Active</th></tr></thead><tbody>
      ${state.services.filter(s=>!s.onlyDate).map(s=>`<tr><td>${esc(s.label)}</td><td><input type="checkbox" style="width:auto;" ${s.isActive?'checked':''} onchange="toggleService('${jsa(s.id)}',this.checked)"></td></tr>`).join('')}
-     </tbody></table></div>
+     </tbody></table></div>`)+(!prices?'':`
    <div class="card"><h3 class="hi">${dxIcon('money')}<span>Meal price (versioned)</span></h3>
      <p class="small muted">Adding a new price keeps the old one for historical reports. Current: <b>${fmtMoney(currentPrice())}</b></p>
      <div class="row">
@@ -3502,11 +3549,12 @@ function renderSettings(){
      <div class="tablewrap" style="margin-top:10px;max-height:200px;"><table><thead><tr><th>From</th><th>To</th><th>Amount</th></tr></thead>
        <tbody>${state.prices.slice().sort((a,b)=>b.effectiveFrom.localeCompare(a.effectiveFrom)).map(p=>`<tr><td>${p.effectiveFrom}</td><td>${p.effectiveTo||'—'}</td><td>${fmtMoney(p.amount)}</td></tr>`).join('')}</tbody></table></div>
    </div>
+`)+(!edit?'':`
    <div class="card"><h3 class="hi">${dxIcon('people')}<span>Food providers</span></h3>
      <div class="row"><input id="pv-name" placeholder="Provider name" class="grow"><input id="pv-contact" placeholder="Contact" class="grow"><button onclick="addProvider()">Add</button></div>
      <div class="tablewrap" style="margin-top:10px;"><table><thead><tr><th>Name</th><th>Contact</th><th>Status</th></tr></thead>
        <tbody>${state.providers.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.contact||'')}</td><td>${esc(p.status)}</td></tr>`).join('')||'<tr><td colspan=3 class="muted">None</td></tr>'}</tbody></table></div>
-   </div>`;
+   </div>`);
   $('#s-settings').innerHTML=`${pageHead('settings','Settings')}<div class="set-cols">${prefCard}${dataCard}${backupCard}${adminCards}</div>`;
   $$('#s-settings .lang-btn[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
   $$('#s-settings .lang-btn[data-theme]').forEach(b=>b.classList.toggle('on',b.dataset.theme===THEME));
@@ -3541,75 +3589,514 @@ function renderUsers(){
      <tbody>${state.users.map(u=>`<tr><td>${esc(u.username)}</td><td><div class="who"><span class="ava" aria-hidden="true">${esc(initialsOf({fullName:u.name}))}</span><span>${esc(u.name)}</span></div></td><td>${ROLES[u.role]}</td>
        <td><button class="small secondary" onclick="resetPass('${jsa(u.id)}')">Reset password</button> ${u.username!=='admin'?`<button class="small danger" onclick="delUser('${jsa(u.id)}')">Delete</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
-/* accounts of the online app: who has access, with which role, and the means to change or withdraw it */
-let ACCOUNTS=[], accBusy=false, accRequest=0;
+/* ---------- accounts of the online app: users, roles, permissions, devices, history ----------
+   Every rule is applied by the database (functions update_account, save_role_permissions…); the screen only shows what is possible. */
+let ACCOUNTS=null, UROLES=null, UPERMS=[], USESS=null, UHIST=null, accBusy=false, accRequest=0;
+let UT='list', UF={q:'',role:'',status:'',prov:'',page:0}, USEL=new Set(), RQ='', SF={user:'',state:''}, HF={q:'',action:'',from:'',to:''}, MX={role:'',base:[],list:[],q:'',only:false};
+const U_PAGE=25;
+const pl=s=>s.replace(/(\d+)([^\d]*)/g,(x,n,t)=>n+t.replace(/\(s\)/g,(LANG==='fr'?n>1:Number(n)!==1)?'s':''));   // « 1 rôle », « 2 rôles »
+const U_TABS=[['list','users.view','Users','Utilisateurs'],['roles','roles.view','Roles and permissions','Rôles et permissions'],['matrix','roles.view','Permission matrix','Matrice des permissions'],
+  ['sessions','users.sessions','Sessions and devices','Sessions et appareils'],['history','audit.view','Access history','Historique des accès']];
 const ROLE_HELP={HR_ADMIN:['Sees and changes everything, including user access.','Voit et modifie tout, y compris les accès des utilisateurs.'],
   SCANNER:['Scans badges and coupons, sees the meal log and reports.','Scanne les badges et les coupons, voit le journal des repas et les rapports.'],
   FINANCE_VIEWER:['Reads amounts and reports, records payments to providers.','Consulte les montants et les rapports, enregistre les paiements aux prestataires.'],
   PROVIDER_VIEWER:['Scans and sees only the meals of its own provider.','Scanne et voit seulement les repas de son propre prestataire.']};
-const roleHelp=r=>ROLE_HELP[r]?T(...ROLE_HELP[r]):'';
+const uRole=k=>(UROLES||[]).find(r=>r.key===k);
+const roleHelp=k=>ROLE_HELP[k]?T(...ROLE_HELP[k]):(uRole(k)||{}).description||'';
 const accWhen=t=>t?new Date(t).toLocaleString(LANG==='fr'?'fr-FR':'en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Porto-Novo'}):'';
 const accSeen=a=>a.lastSeen?T('Last activity: ','Dernière activité : ')+accWhen(a.lastSeen):T('Never signed in','Jamais connecté');
 const accDevices=a=>!a.devices?T('Not signed in on any device','Connecté sur aucun appareil'):a.devices===1?T('Signed in on 1 device','Connecté sur 1 appareil'):T(`Signed in on ${a.devices} devices`,`Connecté sur ${a.devices} appareils`);
-const accBadge=a=>a.active?`<span class="badge ok">${T('Access open','Accès ouvert')}</span>`:`<span class="badge no">${T('No access','Sans accès')}</span>`;
-async function renderAccounts(){
-  const mine=++accRequest, sec=$('#s-users');
-  sec.innerHTML=pageHead('users','Users')+'<div id="acc-body"><p class="loading muted small">Loading…</p></div>'; translateDOM(sec);
-  let data=null; try{ const r=await SB.rpc('list_accounts'); if(!r.error) data=r.data; }catch(e){}
-  const box=$('#acc-body'); if(!box||mine!==accRequest) return;
-  if(!data){ box.innerHTML=`<div class="card"><p class="flag" style="margin-top:0;">${T('The list could not be loaded — check the connection.','La liste n’a pas pu être chargée — vérifiez la connexion.')}</p><button class="secondary" onclick="renderAccounts()">Try again</button></div>`; translateDOM(box); return; }
-  ACCOUNTS=data;
-  const open=data.filter(a=>a.active).length;
-  box.innerHTML=`<div class="kgrid c3">${kpi(open,T('Accounts with access','Comptes avec accès'),'check')}${kpi(data.length-open,T('Accounts without access','Comptes sans accès'),'cross')}${kpi(data.reduce((n,a)=>n+a.devices,0),T('Signed-in devices','Appareils connectés'),'people')}</div>
-   <div class="card" style="margin-top:12px;"><ul class="ulist">${data.map(a=>{ const me=a.id===SESSION.userId, name=a.name||a.email;
-     return `<li class="${a.active?'':'off'}"><div class="who"><span class="ava" aria-hidden="true">${esc(initialsOf({fullName:name}))}</span><span><b>${esc(name)}</b><br><span class="small muted">${esc(a.email)}</span></span></div>
-       <div class="u-r">${esc(trl(ROLES[a.role]||a.role))}${a.provider?`<br><span class="small muted">${esc(a.provider)}</span>`:''}</div>
-       <div class="u-s">${accBadge(a)}<br><span class="small muted">${esc(accSeen(a))}<br>${esc(accDevices(a))}</span></div>
-       ${me?`<span class="badge neutral" style="justify-self:end;">${T('You','Vous')}</span>`:`<button class="small secondary" onclick="accountForm('${jsa(a.id)}')" aria-label="${esc(T('Manage ','Gérer ')+name)}">${T('Manage','Gérer')}</button>`}</li>`; }).join('')}</ul></div>
-   <p class="small muted">${T('A new account is created in Supabase (Authentication → Users). It then appears here without access until you open it.','Un nouveau compte se crée dans Supabase (Authentication → Users). Il apparaît ensuite ici, sans accès tant que vous ne l’ouvrez pas.')}</p>`;
-  translateDOM(box);
+const ACC_STATUS={OPEN:['ok','Access open','Accès ouvert'],NONE:['neutral','No access','Sans accès'],SUSPENDED:['warn','Access suspended','Accès suspendu'],REVOKED:['no','Access revoked','Accès révoqué'],
+  EXPIRED:['dark','Access expired','Accès expiré'],INVITED:['blue','Invitation pending','Invitation en attente'],SCHEDULED:['blue','Access scheduled','Accès programmé']};
+const accBadge=a=>{ const s=ACC_STATUS[a.status]||ACC_STATUS.NONE; return `<span class="badge ${s[0]}">${esc(T(s[1],s[2]))}</span>`; };
+const accName=a=>a.name||a.email;
+const accRoleText=a=>a.stored==='NONE'?T('No role','Aucun rôle'):roleLabel(a.role,a.roleName);
+// end of access: orange when it comes within 7 days
+function accExpiry(a){
+  if(a.status==='SCHEDULED') return `<span class="badge blue">${esc(T('From ','À partir du ')+accWhen(a.validFrom))}</span>`;
+  if(!a.validUntil) return '';
+  if(a.status==='EXPIRED') return `<span class="small muted">${esc(T('Expired on ','Expiré le ')+accWhen(a.validUntil))}</span>`;
+  const text=T('Expires on ','Expire le ')+accWhen(a.validUntil);
+  return CC.expiresSoon(a.validUntil,new Date())?`<span class="badge warn">${esc(text)}</span>`:`<span class="small muted">${esc(text)}</span>`;
 }
-function accountForm(id){
-  const a=ACCOUNTS.find(x=>x.id===id); if(!a||a.id===SESSION.userId) return;
-  const provs=state.providers.filter(p=>p.status==='ACTIVE'||String(p.id)===String(a.providerId));
-  openModal(`<h3 style="overflow-wrap:anywhere;">${esc(a.name||a.email)}</h3>
-    <p class="small muted" style="overflow-wrap:anywhere;">${esc(a.email)}</p><p>${accBadge(a)}</p>
-    <p class="small muted">${esc(accSeen(a))}<br>${esc(accDevices(a))}</p>
-    <label for="ac-role">Role</label><select id="ac-role" onchange="accountRole()">${Object.keys(ROLES).map(r=>`<option value="${r}" ${r===a.role?'selected':''}>${esc(trl(ROLES[r]))}</option>`).join('')}</select>
-    <p id="ac-help" class="small muted" style="margin:6px 0 0;"></p>
-    <div id="ac-pv"><label for="ac-prov">Provider</label><select id="ac-prov"><option value="">${T('Choose…','Choisir…')}</option>${provs.map(p=>`<option value="${esc(p.id)}" ${String(p.id)===String(a.providerId)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
-    <div class="row" style="margin-top:16px;">
-      ${a.active?`<button class="ac-b" onclick="saveAccount('${jsa(id)}',true)">${T('Save the role','Enregistrer le rôle')}</button>
-        ${a.devices?`<button class="secondary ac-b" onclick="signOutAccount('${jsa(id)}')">${T('Sign out everywhere','Déconnecter partout')}</button>`:''}
-        <button class="danger ac-b" onclick="saveAccount('${jsa(id)}',false)">${T('Revoke access','Révoquer l’accès')}</button>`
-      :`<button class="ac-b" onclick="saveAccount('${jsa(id)}',true)">${T('Open access','Ouvrir l’accès')}</button>`}
-      <button class="secondary" onclick="closeModal()">Close</button></div>`);
+const REASONS={DEPARTURE:['Left the company','Départ de l’entreprise'],POSITION:['Change of position','Changement de poste'],CONTRACT:['End of contract','Fin de contrat'],PROVIDER_END:['End of the work with the provider','Fin de collaboration avec le prestataire'],
+  SECURITY:['Security incident','Incident de sécurité'],MISTAKE:['Access given by mistake','Accès accordé par erreur'],MANAGEMENT:['Request of the management','Demande de la direction'],OTHER:['Other reason','Autre motif']};
+const reasonText=r=>REASONS[r]?T(...REASONS[r]):r||'';
+/* ---------- what each permission allows ---------- */
+const PT={'dashboard.view':['See the dashboard','Voir le tableau de bord'],'dashboard.export':['Export the day','Exporter la journée'],'scanner.view':['Open the scanner','Ouvrir le scanner'],'meals.scan':['Scan a badge and record a meal','Scanner un badge et enregistrer un repas'],
+  'meals.manual':['Record a meal by employee ID','Enregistrer un repas par matricule'],'meals.confirm':['Confirm or refuse the entries of providers','Confirmer ou refuser les saisies des prestataires'],'meals.cancel':['Cancel a recorded meal (never erased)','Annuler un repas enregistré (jamais effacé)'],
+  'journal.view':['See the meal log','Voir le journal des repas'],'journal.export':['Export the meal log','Exporter le journal des repas'],'journal.amounts':['See the price of each meal in the log','Voir le prix de chaque repas dans le journal'],
+  'special.view':['See the special meals','Voir les repas spéciaux'],'special.export':['Export the special meals','Exporter les repas spéciaux'],'coupons.view':['See the coupons of the day','Voir les coupons du jour'],'coupons.check':['Check and accept a coupon','Contrôler et accepter un coupon'],'coupons.create':['Load the issued coupons','Charger les coupons émis'],
+  'monthly.view':['See the monthly report','Voir le rapport du mois'],'monthly.export':['Export the monthly report','Exporter le rapport du mois'],'payments.view':['See the payments and balances','Voir les paiements et les soldes'],'payments.create':['Record a payment','Enregistrer un paiement'],'payments.cancel':['Cancel a payment','Annuler un paiement'],'payments.export':['Export the payments','Exporter les paiements'],
+  'statement.view':['See the amounts due','Voir les montants dus'],'statement.export':['Export the amounts due','Exporter les montants dus'],'employees.view':['See the employees','Voir les employés'],'employees.edit':['Change the photos','Modifier les photos'],'employees.eligibility':['Change the right to the canteen','Modifier l’éligibilité à la cantine'],'employees.export':['Export the eligible employees','Exporter les employés éligibles'],
+  'badges.view':['See the badges','Voir les badges'],'badges.create':['Assign a badge','Attribuer un badge'],'badges.revoke':['Deactivate a badge','Désactiver un badge'],'badges.print':['Print a badge','Imprimer un badge'],'imports.view':['See the imports','Voir les imports'],'imports.create':['Import the staff list','Importer la liste du personnel'],
+  'reports.view':['See the reports','Voir les rapports'],'reports.export':['Export the reports','Exporter les rapports'],'settings.view':['Open the settings','Ouvrir les réglages'],'settings.edit':['Change the services and providers','Modifier les services et les prestataires'],'prices.edit':['Change the meal price','Modifier le prix du repas'],'settings.backup':['Download the full backup','Télécharger la sauvegarde complète'],
+  'users.view':['See the users','Voir les utilisateurs'],'users.create':['Create a user','Créer un utilisateur'],'users.edit':['Change role, provider and duration','Modifier le rôle, le prestataire et la durée'],'users.open':['Open or reactivate an access','Ouvrir ou réactiver un accès'],'users.suspend':['Suspend an access','Suspendre un accès'],'users.revoke':['Revoke an access','Révoquer un accès'],'users.sessions':['See the devices and sign them out','Voir les appareils et les déconnecter'],'users.custom':['Personalise the permissions of a user','Personnaliser les permissions d’un utilisateur'],'users.export':['Export the users','Exporter les utilisateurs'],
+  'roles.view':['See the roles','Voir les rôles'],'roles.create':['Create a role','Créer un rôle'],'roles.edit':['Change a role and its permissions','Modifier un rôle et ses permissions'],'roles.delete':['Delete a role','Supprimer un rôle'],'audit.view':['See the audit log','Voir le journal d’audit'],'audit.export':['Export the access history','Exporter l’historique des accès'],'tests.view':['Run the tests','Lancer les tests']};
+const permText=k=>PT[k]?T(...PT[k]):k;
+const PM_COLS=[['view','View','Consulter'],['create','Create','Créer'],['edit','Change','Modifier'],['delete','Delete','Supprimer'],['export','Export','Exporter']];
+// screens in the order of the menu; a missing action does not exist in the application and shows a dash
+const PM=[['Service',[['dashboard',{export:1}],['scanner',{create:'meals.scan'}],['journal',{export:1}],['special',{export:1}],['coupons',{create:1}]]],
+  ['Management',[['monthly',{export:1}],['payments',{create:1,export:1}],['statement',{export:1}],['employees',{edit:1,export:1}],['badges',{create:1}],['imports',{create:1}],['reports',{export:1}]]],
+  ['Administration',[['settings',{edit:1}],['users',{create:1,edit:1,export:1}],['roles',{create:1,edit:1,delete:1}],['audit',{export:1}],['tests',{}]]]];
+const PM_MORE=[['Service','Service',['meals.manual','meals.confirm','meals.cancel','coupons.check']],['Finance','Finance',['journal.amounts','payments.cancel','prices.edit']],
+  ['Human resources','Ressources humaines',['employees.eligibility','badges.print','badges.revoke']],['Administration','Administration',['users.open','users.suspend','users.revoke','users.sessions','users.custom','settings.backup']]];
+const pmKey=(id,act,x)=>act==='view'?id+'.view':x[act]===1?id+'.'+act:x[act];
+const pmName=id=>id==='roles'?T('Roles and permissions','Rôles et permissions'):id==='dashboard'?T('Dashboard','Tableau de bord'):trl((NAV.find(n=>n.id===id)||{}).label||id);
+const pmIcon=id=>navSvg(id==='roles'?'users':id);
+/* ---------- calls to the server ---------- */
+const accError=m=>{ const e=[['OWN_ACCOUNT','You cannot change your own access.','Vous ne pouvez pas modifier votre propre accès.'],['OWN_SESSION','This is the device you are using: use “Sign out”.','C’est l’appareil que vous utilisez : utilisez « Se déconnecter ».'],
+  ['OWN_ROLE','You cannot change the permissions of your own role.','Vous ne pouvez pas modifier les permissions de votre propre rôle.'],['LAST_ADMIN','At least one HR administrator with a permanent access must remain.','Il doit rester au moins un administrateur RH avec un accès permanent.'],
+  ['ADMIN_PROTECTED','Only an HR administrator can change this; the administrator role itself is locked.','Seul un administrateur RH peut faire cela ; le rôle Administrateur RH lui-même est verrouillé.'],['ROLE_ABOVE','You cannot give rights that you do not have yourself.','Vous ne pouvez pas donner des droits que vous n’avez pas vous-même.'],
+  ['PROVIDER_REQUIRED','Choose the provider.','Choisissez le prestataire.'],['PROVIDER_LIMIT','This permission shows data of all providers: it cannot be given to a provider account.','Cette permission montre des données de tous les prestataires : elle ne peut pas être donnée à un compte prestataire.'],
+  ['ROLE_REQUIRED','Choose a role.','Choisissez un rôle.'],['ROLE_INACTIVE','This role is deactivated.','Ce rôle est désactivé.'],['ROLE_IN_USE','This role is still given to users.','Ce rôle est encore attribué à des utilisateurs.'],['SYSTEM_ROLE','This role is essential to the application.','Ce rôle est indispensable à l’application.'],
+  ['NAME_REQUIRED','Write a name of 2 to 60 characters.','Écrivez un nom de 2 à 60 caractères.'],['NAME_TAKEN','This name is already used.','Ce nom est déjà utilisé.'],['CONFLICT','Someone else has just changed this role. The list has been reloaded.','Quelqu’un d’autre vient de modifier ce rôle. La liste a été rechargée.'],
+  ['BAD_DATES','The end must come after the start, and in the future.','La fin doit être après le début, et dans le futur.'],['EXPIRED_NEEDS_DATE','This access has expired: choose a new end date first.','Cet accès a expiré : choisissez d’abord une nouvelle date de fin.'],['BAD_STATUS','The state of this account has changed in the meantime.','L’état de ce compte a changé entre-temps.'],
+  ['REASON_REQUIRED','Choose the reason.','Choisissez le motif.'],['NOT_ALLOWED','Not permitted for your role.','Votre rôle ne le permet pas.'],['EMAIL_EXISTS','An account already exists with this e-mail address.','Un compte existe déjà avec cette adresse e-mail.'],['BAD_EMAIL','This e-mail address is not valid.','Cette adresse e-mail n’est pas valide.'],['NOT_FOUND','Not found: the list has changed.','Introuvable : la liste a changé.']].find(x=>new RegExp('\\b'+x[0]+'\\b').test(m));
+  return e?T(e[1],e[2]):T('Nothing was changed: ','Rien n’a été modifié : ')+m; };
+async function uCall(fn,args,who){
+  if(accBusy) return null; accBusy=true; $$('.ac-b').forEach(b=>{ b.dataset.was=b.disabled?'1':''; b.disabled=true; });
+  let err=null, data=null; try{ const r=await SB.rpc(fn,args); if(r.error) err=r.error.message||'?'; else data=r.data; }catch(e){ err=String(e&&e.message||e); }
+  accBusy=false; $$('.ac-b').forEach(b=>b.disabled=b.dataset.was==='1');
+  if(err) audit('ACCESS_CHANGE_FAILED','user',who||'',null,{operation:args.p_action||fn,error:String(err).slice(0,120)});
+  return {err,data};
+}
+// one change: message, then the figures and the list are read again
+async function uDo(fn,args,done,who){
+  const r=await uCall(fn,args,who); if(!r) return false;
+  if(r.err){ toast('❌ '+accError(r.err)); if(/CONFLICT|BAD_STATUS|NOT_FOUND/.test(r.err)){ closeModal(); MX.role=''; renderAccounts(); } return false; }
+  closeModal(); toast(done); if(CURRENT==='users') await renderAccounts(); return true;
+}
+let uOk=null, uBack=null;
+function uAsk(title,html,label,cls,onOk,back){
+  uOk=onOk; uBack=back||null;
+  openModal(`<h3 class="${cls==='danger'?'t-danger':''}" style="overflow-wrap:anywhere;">${esc(title)}</h3>${html}
+    <div class="row u-foot"><button class="secondary" onclick="uCancel()">${T('Cancel','Annuler')}</button><button class="${cls||''} ac-b" id="u-go" onclick="uOk&&uOk()">${esc(label)}</button></div>`);
+}
+function uCancel(){ const b=uBack; uBack=null; if(b) b(); else closeModal(); }
+const uPerson=a=>`<div class="who" style="margin:4px 0 10px;"><span class="ava" aria-hidden="true">${esc(initialsOf({fullName:accName(a)}))}</span><span><b>${esc(accName(a))}</b><br><span class="small muted">${esc(a.email)}</span></span></div>`;
+/* ---------- the page ---------- */
+const uTabs=()=>U_TABS.filter(t=>has(t[1]));
+async function renderAccounts(){
+  const mine=++accRequest, sec=$('#s-users'), tabs=uTabs();
+  if(!tabs.some(t=>t[0]===UT)) UT=tabs.length?tabs[0][0]:'';
+  if(!$('#acc-body')||!ACCOUNTS&&!UROLES){ sec.innerHTML=pageHead('users','Users')+'<div id="acc-body"><p class="loading muted small">Loading…</p></div>'; translateDOM(sec); }
+  const read=async(ok,fn)=>{ if(!ok) return undefined; try{ const r=await SB.rpc(fn); return r.error?null:r.data; }catch(e){ return null; } };
+  const [acc,roles,sess]=await Promise.all([read(has('users.view'),'list_accounts'),read(has('users.view','roles.view'),'list_roles'),read(has('users.sessions')&&UT==='sessions','list_sessions')]);
+  const box=$('#acc-body'); if(!box||mine!==accRequest||!SESSION) return;
+  if(acc===null||roles===null||sess===null){ box.innerHTML=`<div class="card"><p class="flag" style="margin-top:0;">${T('The list could not be loaded — check the connection.','La liste n’a pas pu être chargée — vérifiez la connexion.')}</p><button class="secondary" onclick="renderAccounts()">Try again</button></div>`; ACCOUNTS=UROLES=null; translateDOM(box); return; }
+  ACCOUNTS=acc||null; UROLES=roles?roles.roles:null; UPERMS=roles?roles.permissions||[]:[]; if(sess) USESS=sess;
+  if(ACCOUNTS) USEL=new Set([...USEL].filter(id=>ACCOUNTS.some(a=>a.id===id&&a.id!==SESSION.userId)));
+  if(UT==='history') await loadHistory();
+  if(mine!==accRequest||!$('#acc-body')) return;
+  drawAccounts();
+}
+function drawAccounts(){
+  const box=$('#acc-body'); if(!box) return;
+  box.innerHTML=uCards()+`<div class="u-tabs" role="tablist">${uTabs().map(([id,,en,fr])=>`<button type="button" role="tab" aria-selected="${id===UT}" class="${id===UT?'on':''}" onclick="setUserTab('${id}')">${esc(T(en,fr))}</button>`).join('')}</div><div id="u-body" role="tabpanel"></div>`;
+  ({list:drawUserTab,roles:drawRoles,matrix:drawMatrix,sessions:drawSessions,history:drawHistory}[UT]||(()=>{}))();
+  translateDOM(box); const on=box.querySelector('.u-tabs .on'); if(on&&on.parentElement.scrollWidth>on.parentElement.clientWidth) on.parentElement.scrollLeft=on.offsetLeft-on.parentElement.offsetLeft-20;
+}
+const mxDirty=()=>MX.role&&MX.list.slice().sort().join()!==MX.base.slice().sort().join();
+function mxLeave(){ if(!mxDirty()) return true; if(!confirm(T('The permissions you changed are not saved. Leave them?','Les permissions modifiées ne sont pas enregistrées. Les abandonner ?'))) return false; MX.role=''; return true; }
+function setUserTab(id){ if(id===UT) return; if(UT==='matrix'&&!mxLeave()) return; UT=id; drawAccountsLoading(); renderAccounts(); }
+function drawAccountsLoading(){ $$('.u-tabs button').forEach((b,i)=>{ const on=uTabs()[i]&&uTabs()[i][0]===UT; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); }); const b=$('#u-body'); if(b&&['sessions','history'].includes(UT)) b.innerHTML=`<p class="loading muted small">${T('Loading…','Chargement…')}</p>`; }
+function uCards(){
+  const list=ACCOUNTS||[], n=g=>list.filter(a=>CC.accountGroup(a.status)===g).length, on=g=>UT==='list'&&UF.status==='@'+g;
+  const card=(v,label,icon,go,sel)=>`<button type="button" class="u-kpi${sel?' on':''}" aria-pressed="${!!sel}" onclick="${go}">${kpi(v,label,icon)}</button>`;
+  const cards=[];
+  if(ACCOUNTS) cards.push(card(n('with'),T('Accounts with access','Comptes avec accès'),'check',"cardFilter('@with')",on('with')),card(n('without'),T('Accounts without access','Comptes sans accès'),'cross',"cardFilter('@without')",on('without')),
+    card(list.reduce((s,a)=>s+a.devices,0),T('Signed-in devices','Appareils connectés'),'people',has('users.sessions')?"setUserTab('sessions')":"cardFilter('')",UT==='sessions'),
+    card(n('suspended'),T('Suspended accounts','Comptes suspendus'),'clock',"cardFilter('@suspended')",on('suspended')));
+  if(UROLES) cards.push(card(UROLES.filter(r=>r.active).length,T('Configured roles','Rôles configurés'),'badge',has('roles.view')?"setUserTab('roles')":"cardFilter('')",UT==='roles'));
+  return cards.length?`<div class="u-kpis">${cards.join('')}</div>`:'';
+}
+function cardFilter(v){ if(UT==='matrix'&&!mxLeave()) return; UF={q:'',role:'',prov:'',page:0,status:UT==='list'&&UF.status===v?'':v}; UT='list'; drawAccounts(); }
+/* ---------- 1. users ---------- */
+const provOptions=(sel,all)=>(all?state.providers:state.providers.filter(p=>p.status==='ACTIVE'||String(p.id)===String(sel))).map(p=>`<option value="${esc(p.id)}" ${String(p.id)===String(sel??'')?'selected':''}>${esc(p.name)}</option>`).join('');
+const uCanPick=()=>has('users.edit','users.open','users.suspend','users.revoke','users.sessions','users.export');
+function filteredAccounts(){
+  const tokens=UF.q.split(/\s+/).map(logNorm).filter(Boolean);
+  return (ACCOUNTS||[]).filter(a=>(!UF.role||(a.role===UF.role&&a.stored!=='NONE'))&&(!UF.prov||String(a.providerId)===UF.prov)
+    &&(!UF.status||(UF.status[0]==='@'?CC.accountGroup(a.status)===UF.status.slice(1):UF.status==='SOON'?a.status==='OPEN'&&CC.expiresSoon(a.validUntil,new Date()):a.status===UF.status))
+    &&tokens.every(t=>logNorm(a.name+' '+a.email).includes(t)));
+}
+function drawUserTab(){
+  if(!ACCOUNTS) return;
+  const groups=[['@with','Accounts with access','Comptes avec accès'],['@without','Accounts without access','Comptes sans accès']];
+  const sel=(id,key,first,opts)=>`<select id="${id}" aria-label="${esc(first)}" onchange="UF.${key}=this.value;UF.page=0;drawUserList(true)"><option value="">${esc(first)}</option>${opts}</select>`;
+  $('#u-body').innerHTML=`<div class="card"><div class="u-tools">
+     <input id="uf-q" type="search" class="grow" placeholder="${esc(T('Search name / e-mail','Rechercher nom / e-mail'))}" aria-label="${esc(T('Search name / e-mail','Rechercher nom / e-mail'))}" value="${esc(UF.q)}" oninput="UF.q=this.value.trim();UF.page=0;drawUserList(true)" autocomplete="off">
+     ${sel('uf-role','role',T('All roles','Tous les rôles'),(UROLES||[]).map(r=>`<option value="${esc(r.key)}" ${r.key===UF.role?'selected':''}>${esc(roleLabel(r.key,r.name))}</option>`).join(''))}
+     ${sel('uf-status','status',T('All statuses','Tous les statuts'),groups.map(([v,en,fr])=>`<option value="${v}" ${v===UF.status?'selected':''}>${esc(T(en,fr))}</option>`).join('')+Object.keys(ACC_STATUS).map(k=>`<option value="${k==='SUSPENDED'?'@suspended':k}" ${UF.status===(k==='SUSPENDED'?'@suspended':k)?'selected':''}>${esc(T(ACC_STATUS[k][1],ACC_STATUS[k][2]))}</option>`).join('')+`<option value="SOON" ${UF.status==='SOON'?'selected':''}>${esc(T('Expires within 7 days','Expire dans les 7 jours'))}</option>`)}
+     ${sel('uf-prov','prov',T('All providers','Tous les prestataires'),provOptions(UF.prov,true))}
+     <button class="secondary" id="uf-reset" onclick="UF={q:'',role:'',status:'',prov:'',page:0};drawAccounts()">${T('Reset','Réinitialiser')}</button>
+     ${has('users.export')?`<button class="secondary has-ic" onclick="exportAccounts()">${dxIcon('down','bic')}<span>${T('Export','Exporter')}</span></button>`:''}
+     ${has('users.create')?`<button onclick="userForm()">${T('+ Add a user','+ Ajouter un utilisateur')}</button>`:''}</div>
+     <p id="uf-count" class="small muted" style="margin:8px 0 0;"></p></div>
+   <div id="u-bulk"></div><div class="card"><ul class="ulist" id="u-list"></ul><div id="u-pager"></div></div>
+   <p class="small muted">${T('An account created directly in Supabase (Authentication → Users) also appears here, without access until you open it.','Un compte créé directement dans Supabase (Authentication → Users) apparaît aussi ici, sans accès tant que vous ne l’ouvrez pas.')}</p>`;
+  drawUserList();
+}
+function drawUserList(cards){
+  const ul=$('#u-list'); if(!ul) return;
+  const all=filteredAccounts(), pages=Math.max(1,Math.ceil(all.length/U_PAGE)), pick=uCanPick(); UF.page=Math.min(UF.page,pages-1);
+  const list=all.slice(UF.page*U_PAGE,(UF.page+1)*U_PAGE), filtered=UF.q||UF.role||UF.status||UF.prov;
+  $('#uf-count').textContent=filtered?`${all.length} / ${ACCOUNTS.length} ${T('shown','affichés')}`:''; $('#uf-reset').disabled=!filtered;
+  const some=list.filter(a=>a.id!==SESSION.userId);
+  ul.innerHTML=(pick&&some.length?`<li class="u-all"><label class="u-ck"><input type="checkbox" ${some.every(a=>USEL.has(a.id))?'checked':''} onchange="pickAll(this.checked)"><span class="small muted">${T('Select the accounts shown','Sélectionner les comptes affichés')}</span></label></li>`:'')+
+   (list.map(a=>{ const me=a.id===SESSION.userId, name=accName(a), exp=accExpiry(a);
+     return `<li class="${a.active?'':'off'}"><div class="who">${pick?(me?'<span class="u-gap"></span>':`<input type="checkbox" class="u-pick" value="${esc(a.id)}" ${USEL.has(a.id)?'checked':''} aria-label="${esc(T('Select ','Sélectionner ')+name)}" onchange="pickUser('${jsa(a.id)}',this.checked)">`):''}<span class="ava" aria-hidden="true">${esc(initialsOf({fullName:name}))}</span><span><b>${esc(name)}</b><br><span class="small muted">${esc(a.email)}</span></span></div>
+       <div class="u-r">${esc(accRoleText(a))}${a.provider?`<br><span class="small muted">${esc(a.provider)}</span>`:''}${a.added.length+a.removed.length?`<br><span class="small muted">${T('Personalised permissions','Permissions personnalisées')}</span>`:''}</div>
+       <div class="u-s">${accBadge(a)}<br><span class="small muted">${esc(accSeen(a))}<br>${esc(accDevices(a))}</span>${exp?'<br>'+exp:''}</div>
+       ${me?`<span class="badge neutral" style="justify-self:end;">${T('You','Vous')}</span>`:`<button class="small secondary" onclick="accountForm('${jsa(a.id)}')" aria-label="${esc(T('Manage ','Gérer ')+name)}">${T('Manage','Gérer')}</button>`}</li>`; }).join('')||`<li style="display:block;">${emptyBox(T('No user matches this search.','Aucun utilisateur ne correspond à cette recherche.'),'people')}</li>`);
+  $('#u-pager').innerHTML=pages<2?'':`<div class="row" style="justify-content:center;margin-top:12px;"><button class="small secondary" ${UF.page?'':'disabled'} onclick="UF.page--;drawUserList()">${T('Previous','Précédent')}</button><span class="small">${UF.page+1} / ${pages}</span><button class="small secondary" ${UF.page<pages-1?'':'disabled'} onclick="UF.page++;drawUserList()">${T('Next','Suivant')}</button></div>`;
+  if(cards){ const k=$('.u-kpis'); if(k) k.outerHTML=uCards(); }
+  drawBulk();
+}
+function pickUser(id,on){ on?USEL.add(id):USEL.delete(id); const c=$('.u-all input'); if(c) c.checked=$$('.u-pick').every(x=>x.checked); drawBulk(); }
+function pickAll(on){ $$('.u-pick').forEach(c=>{ c.checked=on; on?USEL.add(c.value):USEL.delete(c.value); }); drawBulk(); }
+/* ---------- grouped actions: each account is checked on its own by the server ---------- */
+const picked=()=>ACCOUNTS.filter(a=>USEL.has(a.id)&&a.id!==SESSION.userId);
+function drawBulk(){
+  const box=$('#u-bulk'); if(!box) return; const n=picked().length;
+  const b=(perm,go,label,cls)=>has(...[].concat(perm))?`<button class="small ${cls||'secondary'}" onclick="${go}">${esc(label)}</button>`:'';
+  box.innerHTML=!n?'':`<div class="card u-bar" role="region" aria-label="${esc(T('Grouped actions','Actions groupées'))}"><b>${n} ${n>1?T('selected','sélectionnés'):T('selected','sélectionné')}</b>
+    ${b(['users.edit','users.open'],'bulkRole()',T('Assign a role','Attribuer un rôle'))}${b('users.edit','bulkExpiry()',T('Set an expiry','Définir une expiration'))}${b('users.sessions',"bulkSimple('OUT')",T('Sign out','Déconnecter'))}${b('users.export','exportAccounts(true)',T('Export','Exporter'))}
+    ${b('users.suspend',"bulkSimple('SUSPEND')",T('Suspend','Suspendre'),'warn')}${b('users.revoke','bulkRevoke()',T('Revoke','Révoquer'),'danger')}<button class="small ghost" onclick="USEL.clear();drawUserList()">${T('Clear','Désélectionner')}</button></div>`;
+}
+const bulkList=l=>`<div class="u-names"><b class="small">${esc(pl(T(`${l.length} user(s) concerned`,`${l.length} utilisateur(s) concerné(s)`)))}</b>${l.map(a=>`<div class="small">${esc(accName(a))} <span class="muted">· ${esc(a.email)} · ${esc(accRoleText(a))}</span></div>`).join('')}</div>`;
+async function bulkRun(list,make){
+  const res=[]; const go=$('#u-go'); if(accBusy) return;
+  for(const [i,a] of list.entries()){ if(go) go.textContent=`${i+1} / ${list.length}…`; const c=make(a); if(typeof c==='string'){ res.push([a,c]); continue; } const r=await uCall(c[0],c[1],a.email); res.push([a,r?(r.err?accError(r.err):''):'?']); }
+  const ok=res.filter(r=>!r[1]).length;
+  uBack=null; await renderAccounts();
+  openModal(`<h3>${T('Result','Résultat')}</h3><p><span class="badge ok">${pl(ok+' '+T('succeeded','réussi(s)'))}</span> ${ok<res.length?`<span class="badge no">${pl(res.length-ok+' '+T('failed','échec(s)'))}</span>`:''}</p>
+    <div class="u-names">${res.map(([a,e])=>`<div class="small"><b>${esc(accName(a))}</b> — ${e?`<span class="t-danger">${esc(e)}</span>`:T('done','fait')}</div>`).join('')}</div><div class="row u-foot"><button onclick="closeModal()">${T('Close','Fermer')}</button></div>`);
+}
+function bulkSimple(kind){
+  const l=picked(); if(!l.length) return; const out=kind==='OUT';
+  uAsk(out?T('Sign these users out of all their devices?','Déconnecter ces utilisateurs de tous leurs appareils ?'):T('Suspend the access of these users?','Suspendre l’accès de ces utilisateurs ?'),
+    bulkList(l)+`<p class="small muted">${out?T('Their access stays open: they can sign in again.','Leur accès reste ouvert : ils pourront se reconnecter.'):T('They are signed out at once. Their role and permissions are kept for a later reactivation.','Ils sont déconnectés aussitôt. Leur rôle et leurs permissions sont conservés pour une réactivation.')}</p>`,
+    out?T('Sign out','Déconnecter'):T('Suspend','Suspendre'),out?'':'warn',()=>bulkRun(l,a=>out?['sign_out_account',{p_user:a.id}]:a.stored!=='OPEN'?T('Not open','Accès non ouvert'):['update_account',{p_user:a.id,p_action:'SUSPEND'}]));
+}
+function bulkRevoke(){ const l=picked(); if(l.length) revokeForm(l); }
+function bulkRole(){
+  const l=picked(); if(!l.length) return;
+  uAsk(T('Assign a role','Attribuer un rôle'),bulkList(l)+roleFields({})+`<p class="small muted">${T('An account without access is opened with this role. Personalised permissions are removed when the role changes.','Un compte sans accès est ouvert avec ce rôle. Les permissions personnalisées sont retirées quand le rôle change.')}</p>`,T('Assign','Attribuer'),'',()=>{
+    const role=$('#ac-role').value, prov=accProv(); if(!role){ toast(accError('ROLE_REQUIRED')); return; } if(roleScoped(role)&&!prov){ toast(accError('PROVIDER_REQUIRED')); return; }
+    bulkRun(l,a=>{ const shut=['NONE','REVOKED'].includes(a.stored); return ['update_account',{p_user:a.id,p_action:shut?'OPEN':'SAVE',p_role:role,p_provider:prov,p_valid_from:shut?null:a.validFrom,p_valid_until:shut?null:a.validUntil}]; }); });
   accountRole();
 }
-function accountRole(){ const r=$('#ac-role').value; $('#ac-help').textContent=roleHelp(r); $('#ac-pv').hidden=r!=='PROVIDER_VIEWER'; }
-const accError=m=>/OWN_ACCOUNT/.test(m)?T('You cannot change your own access.','Vous ne pouvez pas modifier votre propre accès.'):/NOT_ALLOWED/.test(m)?T('Not permitted for your role.','Votre rôle ne le permet pas.'):/PROVIDER_REQUIRED/.test(m)?T('Choose the provider.','Choisissez le prestataire.'):T('Nothing was changed: ','Rien n’a été modifié : ')+m;
-async function accountCall(fn,args,done){
-  if(accBusy) return; accBusy=true; $$('.ac-b').forEach(b=>b.disabled=true);
-  let err=null; try{ const r=await SB.rpc(fn,args); if(r.error) err=r.error.message||'?'; }catch(e){ err=String(e&&e.message||e); }
-  accBusy=false; $$('.ac-b').forEach(b=>b.disabled=false);
-  if(err){ toast('❌ '+accError(err)); return; }
-  closeModal(); toast(done); if(CURRENT==='users') renderAccounts();
+function bulkExpiry(){
+  const l=picked(); if(!l.length) return;
+  uAsk(T('Set an expiry','Définir une expiration'),bulkList(l)+validFields({}),T('Save','Enregistrer'),'',()=>{ const v=readValid(); if(v.err){ toast(accError(v.err)); return; }
+    bulkRun(l,a=>['OPEN','SUSPENDED'].includes(a.stored)?['update_account',{p_user:a.id,p_action:'SAVE',p_role:a.role,p_provider:a.providerId??null,p_valid_from:v.from,p_valid_until:v.until}]:T('No open access','Aucun accès ouvert')); });
 }
-function saveAccount(id,active){
-  const a=ACCOUNTS.find(x=>x.id===id); if(!a) return;
-  const name=a.name||a.email, role=active?$('#ac-role').value:a.role, prov=active?$('#ac-prov').value:(a.providerId==null?'':String(a.providerId));
-  if(active&&role==='PROVIDER_VIEWER'&&!prov){ toast(accError('PROVIDER_REQUIRED')); return; }
-  if(active&&a.active&&role===a.role&&(role!=='PROVIDER_VIEWER'||prov===String(a.providerId??''))){ closeModal(); return; }
-  const label=trl(ROLES[role]), ask=!active?T(`Revoke the access of ${name}?\n\nThis person is signed out of all devices and no longer sees any data. You can open the access again later.`,`Révoquer l’accès de ${name} ?\n\nCette personne est déconnectée de tous ses appareils et ne voit plus aucune donnée. Vous pourrez rouvrir l’accès plus tard.`)
-    :T(`Give ${name} this role: ${label}?`,`Donner à ${name} ce rôle : ${label} ?`)+'\n\n'+roleHelp(role);
-  if(!confirm(ask)) return;
-  accountCall('set_account_access',{p_user:id,p_active:active,p_role:role,p_provider:role==='PROVIDER_VIEWER'&&prov?Number(prov):null},
-    !active?T('Access revoked.','Accès révoqué.'):a.active?T('Role changed.','Rôle modifié.'):T('Access opened.','Accès ouvert.'));
+async function exportAccounts(selection){
+  if(!has('users.export')) return; if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
+  const list=selection?picked():filteredAccounts(), wb=await reportBook(), title=T('Users','Utilisateurs');
+  const ws=reportSheet(wb,title,title,frDate(todayISO())+' — '+pl(list.length+' '+T('account(s)','compte(s)')),[T('Name','Nom'),'E-mail',T('Role','Rôle'),T('Provider','Prestataire'),T('Status','Statut'),T('Last activity','Dernière activité'),T('Devices','Appareils'),T('Start','Début'),T('Expiry','Expiration'),T('Created on','Créé le')],[30,34,26,26,22,20,12,18,18,18]);
+  list.forEach(a=>xlRow(ws,[accName(a),a.email,accRoleText(a),a.provider||'',T(...ACC_STATUS[a.status].slice(1)),accWhen(a.lastSeen),a.devices,accWhen(a.validFrom),accWhen(a.validUntil),accWhen(a.createdAt)]));
+  xlFilter(ws,10); xlGenerated(ws); await xlsxDownload(wb,`NTB_Canteen_Users_${todayISO()}.xlsx`);
+}
+/* ---------- fields shared by the windows ---------- */
+const roleScoped=k=>!!(uRole(k)||{}).needsProvider;
+const canGive=k=>SESSION.role==='HR_ADMIN'||(k!=='HR_ADMIN'&&((uRole(k)||{}).perms||[]).every(p=>has(p)));   // never more than one has oneself
+function roleFields(a,lock){
+  const fresh=!a.role||['NONE','REVOKED'].includes(a.stored), list=(UROLES||[]).filter(r=>(r.active&&canGive(r.key))||(!fresh&&r.key===a.role));
+  return `<label for="ac-role">Role</label><select id="ac-role" onchange="accountRole()" ${lock?'disabled':''}>${fresh?`<option value="">${T('Choose a role…','Choisir un rôle…')}</option>`:''}${list.map(r=>`<option value="${esc(r.key)}" ${!fresh&&r.key===a.role?'selected':''}>${esc(roleLabel(r.key,r.name))}</option>`).join('')}</select>
+    <p class="small muted" style="margin:6px 0 0;"><span id="ac-help"></span> <button type="button" class="link-btn u-link" id="ac-see" onclick="seePerms()">${T('See the permissions','Voir les permissions')}</button></p><div id="ac-perms" hidden></div>
+    <div id="ac-pv"><label for="ac-prov">Provider</label><select id="ac-prov" onchange="accDirty()" ${lock?'disabled':''}><option value="">${T('Choose…','Choisir…')}</option>${provOptions(a.providerId)}</select></div>`;
+}
+const accProv=()=>roleScoped($('#ac-role').value)&&$('#ac-prov').value?Number($('#ac-prov').value):null;
+function accountRole(){ const r=$('#ac-role').value; $('#ac-help').textContent=roleHelp(r); $('#ac-see').hidden=!r; $('#ac-pv').hidden=!roleScoped(r); $('#ac-perms').hidden=true; const c=$('#ac-custom'); if(c) c.hidden=r!==c.dataset.role; accDirty(); }
+const permList=keys=>UPERMS.map(p=>p.key).filter(k=>keys.includes(k)).map(k=>`<li>${esc(permText(k))}</li>`).join('');
+function seePerms(){ const b=$('#ac-perms'), r=uRole($('#ac-role').value); if(!r) return; b.hidden=!b.hidden; b.innerHTML=`<ul class="u-perms small">${permList(r.perms)||`<li>${T('No permission','Aucune permission')}</li>`}</ul>`; }
+// dates are those of Benin (UTC+1 all year), whatever the clock of the device
+const toLocal=t=>t?new Date(new Date(t).getTime()+36e5).toISOString().slice(0,16):'', fromLocal=v=>v?new Date(v+':00+01:00').toISOString():null;
+const VALID=[['','Permanent access','Accès permanent'],['1','24 hours','24 heures'],['7','7 days','7 jours'],['30','30 days','30 jours'],['90','90 days','90 jours'],['custom','Chosen dates','Date personnalisée']];
+function validFields(a,lock){
+  const custom=!!(a.validUntil||a.validFrom);
+  return `<label for="vd-mode">${T('Duration of the access','Durée de l’accès')}</label><select id="vd-mode" onchange="validMode()" ${lock?'disabled':''}>${VALID.map(([v,en,fr])=>`<option value="${v}" ${(custom?'custom':'')===v?'selected':''}>${esc(T(en,fr))}</option>`).join('')}</select>
+    <div id="vd-dates" class="u-2" ${custom?'':'hidden'}><div><label for="vd-from">${T('Start (optional)','Début (facultatif)')}</label><input type="datetime-local" id="vd-from" value="${toLocal(a.validFrom)}" onchange="accDirty()" ${lock?'disabled':''}></div><div><label for="vd-until">${T('End','Fin')}</label><input type="datetime-local" id="vd-until" value="${toLocal(a.validUntil)}" onchange="accDirty()" ${lock?'disabled':''}></div></div>
+    <p id="vd-text" class="small muted" style="margin:6px 0 0;" hidden></p>`;
+}
+function validMode(){ const m=$('#vd-mode').value, t=$('#vd-text'); $('#vd-dates').hidden=m!=='custom'; t.hidden=!(m>0); if(m>0) t.textContent=T('Ends on ','Se termine le ')+accWhen(Date.now()+m*864e5)+T(' (Benin time), then the access closes by itself.',' (heure du Bénin), puis l’accès se ferme tout seul.'); accDirty(); }
+function readValid(){
+  const m=$('#vd-mode').value; if(!m) return {from:null,until:null};
+  if(m!=='custom') return {from:null,until:new Date(Date.now()+m*864e5).toISOString()};
+  const from=fromLocal($('#vd-from').value), until=fromLocal($('#vd-until').value);
+  return {from,until,err:!until&&!from||until&&new Date(until)<=Math.max(Date.now(),from?new Date(from):0)?'BAD_DATES':''};
+}
+/* ---------- manage one account ---------- */
+let accForm=null;   // {a, start}: the account shown and the fields as they were
+const accFields=()=>JSON.stringify([$('#ac-role')&&$('#ac-role').value,accProv(),$('#vd-mode')&&$('#vd-mode').value,$('#vd-mode')&&$('#vd-mode').value==='custom'?[$('#vd-from').value,$('#vd-until').value]:0]);
+function accDirty(){ const b=$('#ac-save'); if(!b||!accForm) return; const now=JSON.parse(accFields()), was=JSON.parse(accForm.start), time=JSON.stringify(now.slice(2))!==JSON.stringify(was.slice(2)); b.disabled=accFields()===accForm.start; b.textContent=time?T('Save the changes','Enregistrer les modifications'):T('Save the role','Enregistrer le rôle'); }
+function accountForm(id){
+  const a=(ACCOUNTS||[]).find(x=>x.id===id); if(!a||a.id===SESSION.userId) return;
+  const admin=a.role==='HR_ADMIN'&&a.stored!=='NONE', above=admin&&SESSION.role!=='HR_ADMIN', shut=['NONE','REVOKED'].includes(a.stored), p=k=>!above&&has(k);
+  const edit=shut?p('users.open'):p('users.edit'), J=jsa(id), b=(ok,go,label,cls)=>ok?`<button class="ac-b ${cls||'secondary'}" onclick="${go}">${esc(label)}</button>`:'';
+  const line=(l,v)=>`<div><span class="small muted">${esc(l)}</span><b>${v}</b></div>`;
+  const custom=!shut&&!admin&&!above&&(has('users.custom')||a.added.length+a.removed.length);
+  accForm=null;
+  openModal(`<div class="flex-between" style="gap:12px;">${uPerson(a)}${accBadge(a)}</div>
+    <div class="u-info">${line(T('Last activity','Dernière activité'),esc(a.lastSeen?accWhen(a.lastSeen):T('Never signed in','Jamais connecté')))}${line(T('Signed-in devices','Appareils connectés'),a.devices)}${line(T('Account created on','Compte créé le'),esc(accWhen(a.createdAt)))}${line(T('Expiry','Expiration'),a.validUntil?accExpiry(a):esc(shut?'—':T('None (permanent)','Aucune (permanent)')))}</div>
+    ${a.reason||a.note?`<p class="small muted" style="overflow-wrap:anywhere;">${esc(T('Reason: ','Motif : ')+[reasonText(a.reason),a.note].filter(Boolean).join(' — '))}${a.statusAt?' · '+esc(accWhen(a.statusAt)):''}</p>`:''}
+    ${above?`<p class="flag">${esc(accError('ADMIN_PROTECTED'))}</p>`:''}
+    <div class="u-sec">${roleFields(a,!edit)}</div><div class="u-sec">${validFields(a,!edit)}</div>
+    ${custom?`<details class="u-sec" id="ac-custom" data-role="${esc(a.role)}"><summary>${T('Personalised permissions','Permissions personnalisées')} <span class="small muted" id="cu-n"></span></summary><div id="cu-body"></div></details>`:''}
+    <div class="row u-foot">${shut?b(edit,`openAccess('${J}')`,T('Open access','Ouvrir l’accès'),' '):edit?`<button class="ac-b" id="ac-save" disabled onclick="saveAccount('${J}')"></button>`:''}
+      ${b(a.stored==='SUSPENDED'&&p('users.open'),`reactivate('${J}')`,T('Reactivate access','Réactiver l’accès'),' ')}
+      ${b(a.devices&&p('users.sessions'),`signOutAccount('${J}')`,T('Sign out everywhere','Déconnecter partout'))}
+      ${b(!shut&&p('users.revoke'),`removeRole('${J}')`,T('Remove the role','Retirer le rôle'))}
+      ${b(a.stored==='OPEN'&&p('users.suspend'),`suspend('${J}')`,T('Suspend access','Suspendre l’accès'),'warn')}
+      ${b(a.stored!=='REVOKED'&&p('users.revoke'),`revokeForm(['${J}'])`,T('Revoke access','Révoquer l’accès'),'danger')}
+      <span class="grow"></span><button class="secondary" onclick="closeModal()">${T('Close','Fermer')}</button></div>`,'mid');
+  accountRole(); if(custom){ CU={id,add:new Set(a.added),rem:new Set(a.removed)}; drawCustom(); }
+  accForm={a,start:accFields()}; accDirty();
+}
+let CU=null;
+function drawCustom(){
+  const a=ACCOUNTS.find(x=>x.id===CU.id), r=uRole(a.role)||{perms:[]}, edit=has('users.custom'), eff=CC.effectivePerms(r.perms,[...CU.add],[...CU.rem]), box=$('#cu-body'), top=$('#modal').scrollTop;
+  const changed=CU.add.size+CU.rem.size; $('#cu-n').textContent=changed?`(+${CU.add.size} / −${CU.rem.size})`:'';
+  const same=[...CU.add].sort().join()===a.added.slice().sort().join()&&[...CU.rem].sort().join()===a.removed.slice().sort().join();
+  box.innerHTML=`<p class="small muted">${T('Ticked = what this user can really do. The rest of the role is not changed.','Coché = ce que cet utilisateur peut réellement faire. Le rôle lui-même n’est pas modifié.')} <b>${pl(eff.length+' '+T('effective permission(s)','permission(s) effective(s)'))}</b></p>
+    <div class="u-cks">${UPERMS.filter(p=>p.providerOk||!r.needsProvider).map(p=>{ const k=p.key, on=eff.includes(k), can=edit&&(on||r.perms.includes(k)||SESSION.role==='HR_ADMIN'||has(k)); return `<label class="u-ck"><input type="checkbox" ${on?'checked':''} ${can?'':'disabled'} onchange="setCustom('${k}',this.checked)"><span class="small">${esc(permText(k))}${CU.add.has(k)?` <span class="badge ok">${T('added','ajoutée')}</span>`:CU.rem.has(k)?` <span class="badge no">${T('withdrawn','retirée')}</span>`:''}</span></label>`; }).join('')}</div>
+    ${edit?`<div class="row" style="margin-top:10px;"><button class="small ac-b" ${same?'disabled':''} onclick="saveCustom()">${T('Save these permissions','Enregistrer ces permissions')}</button><button class="small secondary" ${changed?'':'disabled'} onclick="CU.add.clear();CU.rem.clear();drawCustom()">${T('Back to the permissions of the role','Rétablir les permissions du rôle')}</button></div>`:''}`;
+  $('#modal').scrollTop=top;
+}
+function setCustom(k,on){
+  const base=(uRole(ACCOUNTS.find(x=>x.id===CU.id).role)||{perms:[]}).perms, now=CC.togglePerm(CC.effectivePerms(base,[...CU.add],[...CU.rem]),k,on);
+  CU.add=new Set(now.filter(p=>!base.includes(p))); CU.rem=new Set(base.filter(p=>!now.includes(p))); drawCustom();
+}
+function saveCustom(){
+  const a=ACCOUNTS.find(x=>x.id===CU.id), c={add:[...CU.add],rem:[...CU.rem]}, list=(t,l,cls)=>l.length?`<p class="small" style="margin:8px 0 2px;"><b class="${cls}">${esc(t)}</b></p><ul class="u-perms small">${permList(l)}</ul>`:'';
+  uAsk(T('Change the permissions of this user?','Modifier les permissions de cet utilisateur ?'),uPerson(a)+(c.add.length+c.rem.length?list(T('Added to the role','Ajoutées au rôle'),c.add,'t-ok')+list(T('Withdrawn from the role','Retirées du rôle'),c.rem,'t-danger'):`<p class="small">${T('The user returns to the exact permissions of the role.','L’utilisateur retrouve exactement les permissions de son rôle.')}</p>`)+`<p class="small muted">${T('Applied within a minute on the devices already signed in; the server applies it at once.','Appliqué en moins d’une minute sur les appareils déjà connectés ; le serveur l’applique aussitôt.')}</p>`,
+    T('Save','Enregistrer'),'',()=>uDo('set_user_permissions',{p_user:a.id,p_added:c.add,p_removed:c.rem},T('Permissions saved.','Permissions enregistrées.'),a.email),()=>accountForm(a.id));
+}
+function accArgs(a,action){
+  const role=$('#ac-role').value, v=readValid();
+  if(!role){ toast(accError('ROLE_REQUIRED')); return null; } if(roleScoped(role)&&!accProv()){ toast(accError('PROVIDER_REQUIRED')); return null; }
+  if(v.err&&!(action==='SAVE'&&a.validUntil&&toLocal(a.validUntil)===$('#vd-until').value&&toLocal(a.validFrom)===$('#vd-from').value)){ toast(accError(v.err)); return null; }
+  // dates left as they were keep their exact value (the field stops at the minute)
+  if($('#vd-mode').value==='custom'){ if(toLocal(a.validUntil)===$('#vd-until').value) v.until=a.validUntil; if(toLocal(a.validFrom)===$('#vd-from').value) v.from=a.validFrom; }
+  return {p_user:a.id,p_action:action,p_role:role,p_provider:accProv(),p_valid_from:v.from,p_valid_until:v.until};
+}
+const accSum=(g,extra)=>`<p style="overflow-wrap:anywhere;"><b>${esc(roleLabel(g.p_role,(uRole(g.p_role)||{}).name))}</b>${g.p_provider?' · '+esc((state.providers.find(p=>String(p.id)===String(g.p_provider))||{}).name||''):''}<br><span class="small muted">${esc(roleHelp(g.p_role))}</span></p><p class="small">${esc(g.p_valid_until||g.p_valid_from?(g.p_valid_from?T('From ','Du ')+accWhen(g.p_valid_from)+' ':'')+(g.p_valid_until?T('until ','jusqu’au ')+accWhen(g.p_valid_until):T('without end','sans date de fin')):T('Permanent access','Accès permanent'))}</p>${extra||''}`;
+function openAccess(id){
+  const a=ACCOUNTS.find(x=>x.id===id), g=accArgs(a,'OPEN'); if(!g) return;
+  uAsk(T('Open the access of this user?','Ouvrir l’accès de cet utilisateur ?'),uPerson(a)+accSum(g),T('Open access','Ouvrir l’accès'),'',()=>uDo('update_account',g,T('Access opened.','Accès ouvert.'),a.email),()=>accountForm(id));
+}
+function saveAccount(id){
+  const a=ACCOUNTS.find(x=>x.id===id), g=accArgs(a,'SAVE'); if(!g) return;
+  uAsk(T('Save these changes?','Enregistrer ces modifications ?'),uPerson(a)+accSum(g,g.p_role!==a.role&&a.added.length+a.removed.length?`<p class="flag">${T('The personalised permissions of this user are removed with the change of role.','Les permissions personnalisées de cet utilisateur sont retirées avec le changement de rôle.')}</p>`:''),
+    T('Save','Enregistrer'),'',()=>uDo('update_account',g,g.p_role!==a.role?T('Role changed.','Rôle modifié.'):T('Changes saved.','Modifications enregistrées.'),a.email),()=>accountForm(id));
 }
 function signOutAccount(id){
-  const a=ACCOUNTS.find(x=>x.id===id); if(!a) return; const name=a.name||a.email;
-  if(!confirm(T(`Sign ${name} out of all devices?\n\nThe access stays open: this person can sign in again with the password.`,`Déconnecter ${name} de tous ses appareils ?\n\nL’accès reste ouvert : cette personne pourra se reconnecter avec son mot de passe.`))) return;
-  accountCall('sign_out_account',{p_user:id},T('Signed out everywhere.','Déconnecté partout.'));
+  const a=ACCOUNTS.find(x=>x.id===id); if(!a) return;
+  uAsk(T('Sign this user out of all devices?','Déconnecter cet utilisateur de tous ses appareils ?'),uPerson(a)+`<p class="small muted">${T('The access stays open: this person can sign in again with the password.','L’accès reste ouvert : cette personne pourra se reconnecter avec son mot de passe.')}</p>`,T('Sign out everywhere','Déconnecter partout'),'',
+    ()=>uDo('sign_out_account',{p_user:id},T('Signed out everywhere.','Déconnecté partout.'),a.email),()=>accountForm(id));
+}
+const noteField=()=>`<label for="rv-note">${T('Comment (optional)','Commentaire (facultatif)')}</label><textarea id="rv-note" rows="2" maxlength="500"></textarea>`;
+function suspend(id){
+  const a=ACCOUNTS.find(x=>x.id===id);
+  uAsk(T('Suspend the access of this user?','Suspendre l’accès de cet utilisateur ?'),uPerson(a)+`<p class="small">${T('This person is signed out at once and can no longer enter the application. The role and permissions are kept: you can reactivate the access at any time.','Cette personne est déconnectée aussitôt et ne peut plus entrer dans l’application. Son rôle et ses permissions sont conservés : vous pourrez réactiver l’accès à tout moment.')}</p>`+noteField(),T('Suspend access','Suspendre l’accès'),'warn',
+    ()=>uDo('update_account',{p_user:id,p_action:'SUSPEND',p_note:$('#rv-note').value},T('Access suspended.','Accès suspendu.'),a.email),()=>accountForm(id));
+}
+function reactivate(id){
+  const a=ACCOUNTS.find(x=>x.id===id), late=a.validUntil&&new Date(a.validUntil)<=new Date();
+  uAsk(T('Reactivate the access of this user?','Réactiver l’accès de cet utilisateur ?'),uPerson(a)+`<p class="small">${esc(T('The previous rights come back: ','Les droits précédents reviennent : ')+accRoleText(a)+(a.provider?' · '+a.provider:''))}</p>`+(late?`<p class="flag">${esc(accError('EXPIRED_NEEDS_DATE'))}</p><label for="re-until">${T('New end','Nouvelle fin')}</label><input type="datetime-local" id="re-until">`:''),T('Reactivate access','Réactiver l’accès'),'',
+    ()=>uDo('update_account',{p_user:id,p_action:'REACTIVATE',p_valid_until:late?fromLocal($('#re-until').value):null},T('Access reactivated.','Accès réactivé.'),a.email),()=>accountForm(id));
+}
+function removeRole(id){
+  const a=ACCOUNTS.find(x=>x.id===id);
+  uAsk(T('Remove the role of this user?','Retirer le rôle de cet utilisateur ?'),uPerson(a)+`<p class="small">${esc(T('Role removed: ','Rôle retiré : ')+accRoleText(a))}. ${T('The account stays, without role and without access, until you give it a new role.','Le compte reste, sans rôle et sans accès, jusqu’à ce que vous lui donniez un nouveau rôle.')}</p>`+noteField(),T('Remove the role','Retirer le rôle'),'danger',
+    ()=>uDo('update_account',{p_user:id,p_action:'REMOVE_ROLE',p_note:$('#rv-note').value},T('Role removed.','Rôle retiré.'),a.email),()=>accountForm(id));
+}
+function revokeForm(list){
+  const l=list.map(x=>typeof x==='string'?ACCOUNTS.find(a=>a.id===x):x), a=l[0], one=l.length===1;
+  uAsk(one?T('Revoke the access of this user?','Révoquer l’accès de cet utilisateur ?'):T('Revoke the access of these users?','Révoquer l’accès de ces utilisateurs ?'),
+    (one?uPerson(a)+`<p class="small">${esc(T('Role: ','Rôle : ')+accRoleText(a))}<br>${esc(accDevices(a))}</p>`:bulkList(l))+
+    `<label for="rv-why">${T('Reason for the revocation','Motif de la révocation')} *</label><select id="rv-why" onchange="$('#u-go').disabled=!this.value"><option value="">${T('Choose…','Choisir…')}</option>${Object.keys(REASONS).map(k=>`<option value="${k}">${esc(reasonText(k))}</option>`).join('')}</select>`+noteField()+
+    `<p class="u-warn">${T('Immediate loss of access on all devices. To come back, the person will need a new role chosen by you. The right to eat at the canteen (employee record, badge, meals, coupons) does not change.','Perte immédiate de l’accès sur tous les appareils. Pour revenir, il faudra attribuer à nouveau un rôle à cette personne. Le droit de manger à la cantine (fiche employé, badge, repas, coupons) ne change pas.')}</p>`,
+    T('Confirm the revocation','Confirmer la révocation'),'danger',()=>{ const g=x=>({p_user:x.id,p_action:'REVOKE',p_reason:$('#rv-why').value,p_note:$('#rv-note').value}); if(!$('#rv-why').value) return;
+      if(one) uDo('update_account',g(a),T('Access revoked.','Accès révoqué.'),a.email); else{ const made=l.map(g); bulkRun(l,x=>x.stored==='REVOKED'?T('Already revoked','Déjà révoqué'):['update_account',made[l.indexOf(x)]]); } },one?()=>accountForm(a.id):null);
+  $('#u-go').disabled=true;
+}
+/* ---------- add a user: the invitation leaves from the server, which alone holds the administration key ---------- */
+function userForm(){
+  uAsk(T('Add a user','Ajouter un utilisateur'),`<label for="nu-name">${T('Full name','Nom complet')}</label><input id="nu-name" maxlength="80" autocomplete="off"><label for="nu-mail">E-mail</label><input id="nu-mail" type="email" maxlength="120" autocomplete="off">
+    <label for="nu-open">${T('Initial status','Statut initial')}</label><select id="nu-open" onchange="$('#nu-more').hidden=!this.value"><option value="">${T('No access (to be opened later)','Sans accès (à ouvrir plus tard)')}</option>${has('users.open')?`<option value="1">${T('Access open','Accès ouvert')}</option>`:''}</select>
+    <div id="nu-more" hidden>${roleFields({})}${validFields({})}</div>
+    <p class="small muted">${T('The person receives an e-mail to choose the password. You never see it.','La personne reçoit un e-mail pour choisir son mot de passe. Vous ne le voyez jamais.')}</p>`,T('Send the invitation','Envoyer l’invitation'),'',sendInvite);
+  $('#modal').classList.add('mid'); accountRole();
+}
+async function sendInvite(){
+  const name=$('#nu-name').value.trim(), email=$('#nu-mail').value.trim().toLowerCase(), open=!!$('#nu-open').value;
+  if(name.length<2){ toast(accError('NAME_REQUIRED')); return; } if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast(accError('BAD_EMAIL')); return; }
+  const g=open?accArgs({},'OPEN'):null; if(open&&!g) return; if(accBusy) return;
+  accBusy=true; $('#u-go').disabled=true; let r=null, err='';
+  try{ const x=await SB.functions.invoke('invite-user',{body:{name,email}}); r=x.data; if(x.error){ err='UNAVAILABLE'; try{ err=(await x.error.context.json()).error||err; }catch(e){} } }catch(e){ err='UNAVAILABLE'; }
+  accBusy=false; const go=$('#u-go'); if(go) go.disabled=false;
+  if(err||!r||!r.id){ audit('ACCESS_CHANGE_FAILED','user',email,null,{operation:'INVITE',error:err||'?'});
+    toast('❌ '+(err==='UNAVAILABLE'||!err?T('The invitation could not be sent. You can create the account in Supabase (Authentication → Users): it will appear here.','L’invitation n’a pas pu partir. Vous pouvez créer le compte dans Supabase (Authentication → Users) : il apparaîtra ici.'):accError(err))); return; }
+  let opened=''; if(g){ const o=await uCall('update_account',{...g,p_user:r.id},email); if(o&&o.err) opened=accError(o.err); }
+  await renderAccounts();
+  openModal(`<h3>${T('Account created','Compte créé')}</h3><p style="overflow-wrap:anywhere;"><b>${esc(name)}</b><br><span class="small muted">${esc(email)}</span></p>
+    <p>${r.link?T('The e-mail could not be sent. Copy this link and give it to this person only: it opens the choice of the password, once.','L’e-mail n’a pas pu être envoyé. Copiez ce lien et transmettez-le à cette personne seulement : il ouvre le choix du mot de passe, une seule fois.'):T('The invitation has been sent by e-mail.','L’invitation a été envoyée par e-mail.')}</p>
+    ${r.link?`<input id="nu-link" readonly value="${esc(r.link)}" onclick="this.select()"><button class="small secondary" style="margin-top:8px;" onclick="navigator.clipboard.writeText($('#nu-link').value).then(()=>toast(T('Link copied.','Lien copié.')))">${T('Copy the link','Copier le lien')}</button>`:''}
+    ${opened?`<p class="flag">${esc(T('The access is not open: ','L’accès n’est pas ouvert : ')+opened)}</p>`:''}<div class="row u-foot"><button onclick="closeModal()">${T('Close','Fermer')}</button></div>`);
+}
+/* ---------- 2. roles ---------- */
+const ROLE_LOOK={HR_ADMIN:['users','people'],SCANNER:['scanner',''],FINANCE_VIEWER:['payments','money'],PROVIDER_VIEWER:['employees','special']};
+// starting points only: nothing exists until the administrator creates the role and saves its permissions
+const ROLE_IDEAS=[['Super Administrateur','Tous les droits, sur un rôle modifiable.',()=>UPERMS.map(p=>p.key)],['Responsable Cantine','Suit le service, corrige les repas et exporte les rapports.',()=>['dashboard.view','dashboard.export','scanner.view','meals.scan','meals.manual','meals.confirm','meals.cancel','journal.view','journal.export','special.view','special.export','coupons.view','coupons.check','monthly.view','monthly.export','reports.view','reports.export','settings.view']],
+  ['Auditeur','Consulte tout sans rien modifier.',()=>UPERMS.map(p=>p.key).filter(k=>/\.view$/.test(k)&&!/^(scanner|tests)/.test(k))],['Direction','Consulte les chiffres et les montants.',()=>['dashboard.view','special.view','monthly.view','payments.view','reports.view','settings.view']],
+  ['Consultation RH','Consulte les employés, les badges et les repas.',()=>['dashboard.view','journal.view','special.view','monthly.view','employees.view','badges.view','settings.view']],['Administrateur technique','Gère les comptes, les rôles et les réglages.',()=>UPERMS.map(p=>p.key).filter(k=>/^(users|roles|settings|audit|tests)\./.test(k))]];
+function drawRoles(){
+  if(!UROLES) return;
+  $('#u-body').innerHTML=`<div class="card"><div class="u-tools"><input type="search" class="grow" placeholder="${esc(T('Search a role','Rechercher un rôle'))}" aria-label="${esc(T('Search a role','Rechercher un rôle'))}" value="${esc(RQ)}" oninput="RQ=this.value.trim();drawRoleCards()" autocomplete="off"><span class="small muted" id="ro-n"></span>${has('roles.create')?`<button onclick="roleForm()">${T('+ Create a role','+ Créer un rôle')}</button>`:''}</div></div><div class="u-roles" id="ro-list"></div>`;
+  drawRoleCards();
+}
+function drawRoleCards(){
+  const tokens=RQ.split(/\s+/).map(logNorm).filter(Boolean), list=UROLES.filter(r=>tokens.every(t=>logNorm(roleLabel(r.key,r.name)+' '+roleHelp(r.key)).includes(t)));
+  $('#ro-n').textContent=pl(T(`${list.length} role(s)`,`${list.length} rôle(s)`));
+  $('#ro-list').innerHTML=list.map(r=>{ const [ic,tn]=ROLE_LOOK[r.key]||['settings','slate'], k=jsa(r.key), m=(ok,go,label)=>ok?`<button type="button" onclick="${go}">${esc(label)}</button>`:'';
+    const menu=m(has('roles.edit')&&!r.system,`roleForm('${k}')`,T('Change name and description','Modifier le nom et la description'))+m(has('roles.create'),`roleForm(null,'${k}')`,T('Duplicate','Dupliquer'))+m(has('users.view'),`roleUsers('${k}')`,T('Show the users','Voir les utilisateurs'))
+      +m(has('roles.edit')&&!r.system,`roleSwitch('${k}')`,r.active?T('Deactivate','Désactiver'):T('Activate','Réactiver'))+m(has('roles.delete')&&!r.system,`roleDelete('${k}')`,T('Delete','Supprimer'));
+    return `<div class="card u-role${r.active?'':' off'}"><div class="u-role-h"><span class="dx-kic${tone(tn)}">${navSvg(ic)}</span><b>${esc(roleLabel(r.key,r.name))}</b>${menu?`<details class="u-menu"><summary aria-label="${esc(T('Other actions','Autres actions'))}">⋮</summary><div>${menu}</div></details>`:''}</div>
+      <p class="small muted">${esc(roleHelp(r.key))}</p>
+      <p class="small">${esc(pl(T(`${r.users} user(s)`,`${r.users} utilisateur(s)`)))} · ${esc(pl(T(`${r.perms.length} permission(s)`,`${r.perms.length} permission(s)`)))}</p>
+      <div class="row" style="gap:6px;"><span class="badge ${r.active?'ok':'neutral'}">${r.active?T('Active','Actif'):T('Deactivated','Désactivé')}</span>${r.system?`<span class="badge neutral">${T('Essential','Essentiel')}</span>`:''}${r.needsProvider?`<span class="badge info">${T('Own provider only','Son prestataire seulement')}</span>`:''}</div>
+      <button class="secondary small" onclick="openMatrix('${k}')">${has('roles.edit')&&r.key!=='HR_ADMIN'&&r.key!==SESSION.role?T('Manage permissions','Gérer les permissions'):T('See the permissions','Voir les permissions')}</button></div>`; }).join('')||`<div class="card" style="grid-column:1/-1;">${emptyBox(T('No role matches this search.','Aucun rôle ne correspond à cette recherche.'))}</div>`;
+}
+document.addEventListener('click',e=>{ $$('.u-menu[open]').forEach(d=>{ if(!d.contains(e.target)||e.target.closest('.u-menu div')) d.open=false; }); });
+function roleUsers(k){ UF={q:'',role:k,status:'',prov:'',page:0}; UT='list'; drawAccounts(); }
+function openMatrix(k){ UT='matrix'; MX.role=k; mxLoad(); drawAccounts(); }
+function roleForm(key,copy){
+  const r=key?uRole(key):null, c=copy?uRole(copy):null, idea=!r&&!c;
+  uAsk(r?T('Change the role','Modifier le rôle'):c?T('Duplicate the role','Dupliquer le rôle'):T('Create a role','Créer un rôle'),
+    `${idea?`<label for="ro-idea">${T('Starting point (optional)','Point de départ (facultatif)')}</label><select id="ro-idea" onchange="roleIdea()"><option value="">${T('Empty role','Rôle vide')}</option>${ROLE_IDEAS.map((x,i)=>`<option value="i${i}">${T('Suggestion: ','Suggestion : ')}${esc(x[0])}</option>`).join('')}${UROLES.map(x=>`<option value="c${esc(x.key)}">${T('Copy of: ','Copie de : ')}${esc(roleLabel(x.key,x.name))}</option>`).join('')}</select>`:''}
+    <label for="ro-name">${T('Name','Nom')}</label><input id="ro-name" maxlength="60" value="${esc(r?r.name:c?(roleLabel(c.key,c.name)+T(' (copy)',' (copie)')).slice(0,60):'')}">
+    <label for="ro-desc">${T('Short description','Description courte')}</label><textarea id="ro-desc" rows="2" maxlength="300">${esc(r?r.description:c?roleHelp(c.key):'')}</textarea>
+    ${r?'':`<label class="u-ck" style="margin-top:12px;"><input type="checkbox" id="ro-prov" ${c&&c.needsProvider?'checked':''}><span>${T('Limited to one provider: each user sees only the data of the provider chosen for the account. This cannot be changed later.','Limité à un prestataire : chaque utilisateur ne voit que les données du prestataire choisi pour son compte. Ce choix est définitif.')}</span></label>`}
+    ${idea?`<p class="small muted">${T('The permissions of a suggestion are only ticked in the matrix: nothing is given until you save them.','Les permissions d’une suggestion sont seulement cochées dans la matrice : rien n’est accordé tant que vous ne les enregistrez pas.')}</p>`:''}`,
+    r?T('Save','Enregistrer'):T('Create the role','Créer le rôle'),'',async()=>{
+      const from=$('#ro-idea')&&$('#ro-idea').value||(c?'c'+c.key:''), prov=r?r.needsProvider:$('#ro-prov').checked, name=$('#ro-name').value;
+      const x=await uCall('save_role',{p_key:key||null,p_name:name,p_description:$('#ro-desc').value,p_needs_provider:prov,p_active:r?r.active:true,p_copy_from:from[0]==='c'?from.slice(1):null},name); if(!x) return;
+      if(x.err){ toast('❌ '+accError(x.err)); return; }
+      closeModal(); toast(r?T('Role saved.','Rôle enregistré.'):T('Role created. Check its permissions.','Rôle créé. Vérifiez ses permissions.'));
+      if(!r){ UT='matrix'; MX.role=''; } await renderAccounts();
+      if(!r&&uRole(x.data)){ MX.role=x.data; mxLoad(); if(from[0]==='i') MX.list=ROLE_IDEAS[from.slice(1)][2]().filter(k=>mxCan(k)); drawAccounts(); } });
+}
+function roleIdea(){ const v=$('#ro-idea').value, x=v[0]==='i'?ROLE_IDEAS[v.slice(1)]:null, c=v[0]==='c'?uRole(v.slice(1)):null; $('#ro-name').value=x?x[0]:c?(roleLabel(c.key,c.name)+T(' (copy)',' (copie)')).slice(0,60):''; $('#ro-desc').value=x?x[1]:c?roleHelp(c.key):''; $('#ro-prov').checked=!!(c&&c.needsProvider); }
+function roleSwitch(k){
+  const r=uRole(k); uAsk(r.active?T('Deactivate this role?','Désactiver ce rôle ?'):T('Activate this role?','Réactiver ce rôle ?'),`<p><b>${esc(r.name)}</b></p><p class="small muted">${r.active?T('It can no longer be given. A role still given to users cannot be deactivated.','Il ne pourra plus être attribué. Un rôle encore attribué à des utilisateurs ne peut pas être désactivé.'):T('It can be given again.','Il pourra de nouveau être attribué.')}</p>`,
+    r.active?T('Deactivate','Désactiver'):T('Activate','Réactiver'),r.active?'warn':'',()=>uDo('save_role',{p_key:k,p_name:r.name,p_description:r.description,p_needs_provider:r.needsProvider,p_active:!r.active},T('Role saved.','Rôle enregistré.'),r.name));
+}
+function roleDelete(k){
+  const r=uRole(k), others=UROLES.filter(x=>x.key!==k&&x.active&&x.needsProvider===r.needsProvider&&canGive(x.key));
+  uAsk(T('Delete this role?','Supprimer ce rôle ?'),`<p><b>${esc(r.name)}</b></p>${r.attached?`<p class="small">${esc(pl(T(`${r.attached} account(s) hold this role: choose the role that replaces it.`,`${r.attached} compte(s) portent ce rôle : choisissez le rôle qui le remplace.`)))}</p><label for="ro-new">${T('New role','Nouveau rôle')}</label><select id="ro-new" onchange="$('#u-go').disabled=!this.value"><option value="">${T('Choose…','Choisir…')}</option>${others.map(x=>`<option value="${esc(x.key)}">${esc(roleLabel(x.key,x.name))}</option>`).join('')}</select>`:''}<p class="small muted">${T('Its permissions stay readable in the history.','Ses permissions restent lisibles dans l’historique.')}</p>`,
+    T('Delete the role','Supprimer le rôle'),'danger',()=>uDo('delete_role',{p_key:k,p_replace_by:$('#ro-new')?$('#ro-new').value:null},T('Role deleted.','Rôle supprimé.'),r.name));
+  if(r.attached) $('#u-go').disabled=true;
+}
+/* ---------- 3. permission matrix ---------- */
+function mxLoad(){ const r=uRole(MX.role)||UROLES[0]; MX.role=r.key; MX.base=r.perms.slice(); MX.list=r.perms.slice(); }
+const mxLock=r=>r.key==='HR_ADMIN'?T('The administrator role is locked, so that nobody can be shut out.','Le rôle Administrateur RH est verrouillé, pour que personne ne puisse se retrouver bloqué dehors.'):r.key===SESSION.role?accError('OWN_ROLE'):!has('roles.edit')?T('You can read this matrix but not change it.','Vous pouvez consulter cette matrice, pas la modifier.'):'';
+const mxCan=k=>{ const r=uRole(MX.role), p=UPERMS.find(x=>x.key===k); return !!p&&(p.providerOk||!r.needsProvider)&&(MX.base.includes(k)||SESSION.role==='HR_ADMIN'||has(k)); };
+function drawMatrix(){
+  if(!UROLES) return; if(!uRole(MX.role)) MX.role=''; if(!MX.role) mxLoad(); else if(!mxDirty()) mxLoad();
+  const r=uRole(MX.role), lock=mxLock(r);
+  $('#u-body').innerHTML=`<div class="card"><div class="u-tools"><select id="mx-role" aria-label="${esc(T('Role','Rôle'))}" onchange="if(mxLeave()){MX.role=this.value;mxLoad();drawMatrix();}else this.value=MX.role;">${UROLES.map(x=>`<option value="${esc(x.key)}" ${x.key===r.key?'selected':''}>${esc(roleLabel(x.key,x.name))}</option>`).join('')}</select>
+     <span class="small muted">${esc(pl(T(`${r.users} user(s) concerned`,`${r.users} utilisateur(s) concerné(s)`)))}</span><input type="search" class="grow" placeholder="${esc(T('Search a module','Rechercher un module'))}" aria-label="${esc(T('Search a module','Rechercher un module'))}" value="${esc(MX.q)}" oninput="MX.q=this.value.trim();drawMx()" autocomplete="off">
+     <label class="u-ck"><input type="checkbox" ${MX.only?'checked':''} onchange="MX.only=this.checked;drawMx()"><span class="small">${T('Granted permissions only','Permissions accordées uniquement')}</span></label></div>
+     ${lock?`<p class="small muted" style="margin:10px 0 0;">${esc(lock)}</p>`:''}<p class="small muted" style="margin:10px 0 0;">${r.needsProvider?T('This role sees and exports only the data of the provider of each account. No permission can lift this limit.','Ce rôle ne voit et n’exporte que les données du prestataire de chaque compte. Aucune permission ne peut lever cette limite.'):T('This role sees the meals of all providers, on the screens granted below.','Ce rôle voit les repas de tous les prestataires, sur les écrans accordés ci-dessous.')}</p></div>
+   <div id="mx-list"></div><div class="card u-mxfoot"><span class="small" id="mx-n"></span><span class="grow"></span><button class="secondary" id="mx-undo" onclick="MX.list=MX.base.slice();drawMx()">${T('Cancel','Annuler')}</button>${lock?'':`<button id="mx-save" onclick="saveMatrix()">${T('Save permissions','Enregistrer les permissions')}</button>`}</div>`;
+  drawMx();
+}
+const mxBox=(k,lock)=>{ const p=UPERMS.find(x=>x.key===k), on=MX.list.includes(k), can=!lock&&mxCan(k), why=p&&!p.providerOk&&uRole(MX.role).needsProvider?accError('PROVIDER_LIMIT'):!can&&!lock?accError('ROLE_ABOVE'):permText(k);
+  return `<input type="checkbox" data-p="${k}" ${on?'checked':''} ${can?'':'disabled'} title="${esc(why)}" aria-label="${esc(permText(k))}" onchange="mxSet('${k}',this.checked)">`; };
+let mxOpen=false;
+function drawMx(){
+  const box=$('#mx-list'); if(!box) return; const r=uRole(MX.role), lock=!!mxLock(r), q=logNorm(MX.q), on=k=>MX.list.includes(k), left=(box.querySelector('.tablewrap')||{}).scrollLeft||0;
+  const mods=PM.map(([g,l])=>[g,l.filter(([id,x])=>logNorm(pmName(id)).includes(q)&&(!MX.only||PM_COLS.some(c=>{ const k=pmKey(id,c[0],x); return k&&on(k); })))]).filter(x=>x[1].length);
+  const more=PM_MORE.map(([en,fr,l])=>[T(en,fr),l.filter(k=>(!MX.only||on(k))&&logNorm(permText(k)+' '+T(en,fr)).includes(q))]).filter(x=>x[1].length);
+  box.innerHTML=`<div class="card">${mods.length?`<div class="tablewrap u-mx"><table><thead><tr><th>Module</th>${PM_COLS.map(c=>`<th>${esc(T(c[1],c[2]))}</th>`).join('')}</tr></thead><tbody>${mods.map(([g,l])=>`<tr class="u-g"><td colspan="6">${esc(trl(g))}</td></tr>`+l.map(([id,x])=>`<tr><td><span class="u-mod">${pmIcon(id)}<span>${esc(pmName(id))}</span></span></td>${PM_COLS.map(c=>{ const k=pmKey(id,c[0],x); return `<td>${!k||(MX.only&&!on(k))?'<span class="muted" aria-hidden="true">—</span>':mxBox(k,lock)}</td>`; }).join('')}</tr>`).join('')).join('')}</tbody></table></div>`:emptyBox(T('No module matches.','Aucun module ne correspond.'))}</div>
+   ${more.length?`<details class="card" ${mxOpen||q||MX.only?'open':''} ontoggle="mxOpen=this.open"><summary><b>${T('Specific permissions','Permissions spécifiques')}</b></summary><div class="u-more">${more.map(([t,l])=>`<div><h4>${esc(t)}</h4>${l.map(k=>`<label class="u-ck">${mxBox(k,lock)}<span class="small">${esc(permText(k))}</span></label>`).join('')}</div>`).join('')}</div></details>`:''}`;
+  const tw=box.querySelector('.tablewrap'); if(tw) tw.scrollLeft=left;
+  const d=mxDirty(); $('#mx-n').innerHTML=`${esc(pl(T(`${MX.list.length} permission(s) granted out of ${UPERMS.length}`,`${MX.list.length} permission(s) accordée(s) sur ${UPERMS.length}`))).replace(/^\d+/,'<b>$&</b>')} · ${esc(pl(T(`${r.users} user(s) concerned`,`${r.users} utilisateur(s) concerné(s)`)))}`;
+  $('#mx-undo').disabled=!d; if($('#mx-save')) $('#mx-save').disabled=!d;
+}
+function mxSet(k,on){ MX.list=CC.togglePerm(MX.list,k,on).filter(x=>MX.base.includes(x)||mxCan(x)); drawMx(); const b=$(`#mx-list [data-p="${k}"]`); if(b) b.focus({preventScroll:true}); }
+function saveMatrix(){
+  const r=uRole(MX.role), add=MX.list.filter(k=>!MX.base.includes(k)), rem=MX.base.filter(k=>!MX.list.includes(k)), who=(ACCOUNTS||[]).filter(a=>a.role===r.key&&['OPEN','SUSPENDED'].includes(a.stored));
+  const list=(t,l,cls)=>l.length?`<p class="small" style="margin:8px 0 2px;"><b class="${cls}">${esc(t)} (${l.length})</b></p><ul class="u-perms small">${permList(l)}</ul>`:'';
+  uAsk(T('Change the permissions of this role?','Modifier les permissions de ce rôle ?'),`<p><b>${esc(roleLabel(r.key,r.name))}</b></p>${list(T('Added','Ajoutées'),add,'t-ok')}${list(T('Removed','Retirées'),rem,'t-danger')}
+    <p class="small" style="overflow-wrap:anywhere;"><b>${esc(pl(T(`${r.users} user(s) concerned`,`${r.users} utilisateur(s) concerné(s)`)))}</b>${who.length?' : '+esc(who.map(accName).join(', ')):''}</p><p class="small muted">${T('The server applies it at once, also to the devices already signed in; their screens follow within a minute.','Le serveur l’applique aussitôt, y compris aux appareils déjà connectés ; leurs écrans suivent en moins d’une minute.')}</p>`,
+    T('Save permissions','Enregistrer les permissions'),'',()=>{ const g={p_key:r.key,p_perms:MX.list.slice(),p_expected:MX.base.slice()}; uCall('save_role_permissions',g,r.name).then(async x=>{ if(!x) return; if(x.err){ toast('❌ '+accError(x.err)); if(/CONFLICT/.test(x.err)){ closeModal(); MX.role=''; renderAccounts(); } return; } MX.base=MX.list.slice(); closeModal(); toast(T('Permissions saved.','Permissions enregistrées.')); await renderAccounts(); }); });
+}
+/* ---------- 4. sessions and devices ---------- */
+const DEV={computer:['Computer','Ordinateur'],phone:['Phone','Téléphone'],tablet:['Tablet','Tablette']};
+const devText=s=>{ const d=CC.parseAgent(s.agent); return {type:DEV[d.type]?T(...DEV[d.type]):T('Unknown device','Appareil inconnu'),more:[d.os,d.browser].filter(Boolean).join(' · ')||T('not reported','non communiqué')}; };
+function drawSessions(){
+  if(!USESS) return; const now=new Date(), users=[...new Map(USESS.map(s=>[s.userId,s])).values()].sort((a,b)=>accName(a).localeCompare(accName(b))), live=USESS.filter(s=>CC.sessionActive(s.lastSeen,now)).length;
+  if(SF.user&&!users.some(u=>u.userId===SF.user)) SF.user='';
+  const list=USESS.filter(s=>(!SF.user||s.userId===SF.user)&&(!SF.state||(SF.state==='on')===CC.sessionActive(s.lastSeen,now))), one=SF.user&&SF.user!==SESSION.userId;
+  const above=s=>s.role==='HR_ADMIN'&&SESSION.role!=='HR_ADMIN';
+  $('#u-body').innerHTML=`<div class="card"><div class="u-tools"><select class="grow" aria-label="${esc(T('User','Utilisateur'))}" onchange="SF.user=this.value;drawSessions()"><option value="">${T('All users','Tous les utilisateurs')}</option>${users.map(u=>`<option value="${esc(u.userId)}" ${u.userId===SF.user?'selected':''}>${esc(accName(u))}</option>`).join('')}</select>
+     <select aria-label="${esc(T('State','État'))}" onchange="SF.state=this.value;drawSessions()"><option value="">${T('All devices','Tous les appareils')}</option><option value="on" ${SF.state==='on'?'selected':''}>${T('Active','Actifs')}</option><option value="off" ${SF.state==='off'?'selected':''}>${T('Signed in but idle','Connectés mais inactifs')}</option></select>
+     ${one&&!above(users.find(u=>u.userId===SF.user))?`<button class="danger" onclick="endUserSessions('${jsa(SF.user)}')">${T('Sign out all these devices','Déconnecter tous ces appareils')}</button>`:''}<button class="secondary" onclick="renderAccounts()">${T('Refresh','Actualiser')}</button></div>
+     <p class="small muted" style="margin:10px 0 0;">${esc(pl(T(`${USESS.length} signed-in device(s), of which ${live} active within the last hour.`,`${USESS.length} appareil(s) connecté(s), dont ${live} actif(s) dans la dernière heure.`)))} ${T('Active = the application was open on the device within the last hour. An idle device stays signed in until it is signed out.','Actif = l’application était ouverte sur l’appareil dans la dernière heure. Un appareil inactif reste connecté tant qu’on ne le déconnecte pas.')}</p></div>
+   <div class="card"><ul class="ulist u-sess">${list.map(s=>{ const d=devText(s), on=CC.sessionActive(s.lastSeen,now); return `<li><div class="who"><span class="ava" aria-hidden="true">${esc(initialsOf({fullName:accName(s)}))}</span><span><b>${esc(accName(s))}</b><br><span class="small muted">${esc(s.email)}<br>${esc(roleLabel(s.role,s.roleName))}</span></span></div>
+       <div class="u-r"><b>${esc(d.type)}</b><br><span class="small muted">${esc(d.more)}</span></div>
+       <div class="u-s"><span class="badge ${on?'ok':'neutral'}">${on?T('Active','Actif'):T('Idle','Inactif')}</span><br><span class="small muted">${esc(T('Signed in on ','Connecté le ')+accWhen(s.createdAt))}<br>${esc(T('Last activity: ','Dernière activité : ')+accWhen(s.lastSeen))}</span></div>
+       ${s.current?`<span class="badge neutral" style="justify-self:end;">${T('This device','Cet appareil')}</span>`:above(s)?'<span></span>':`<button class="small secondary" onclick="endSession('${jsa(s.id)}')" aria-label="${esc(T('Sign out ','Déconnecter ')+accName(s)+' – '+d.type)}">${T('Sign out','Déconnecter')}</button>`}</li>`; }).join('')||`<li style="display:block;">${emptyBox(T('No session matches.','Aucune session ne correspond.'))}</li>`}</ul></div>`;
+}
+function endSession(id){ const s=USESS.find(x=>x.id===id); if(!s) return; const d=devText(s);
+  uAsk(T('Sign out this device?','Déconnecter cet appareil ?'),uPerson(s)+`<p class="small">${esc(d.type+' · '+d.more)}<br><span class="muted">${esc(T('Signed in on ','Connecté le ')+accWhen(s.createdAt))}</span></p><p class="small muted">${T('The access stays open: this person can sign in again with the password.','L’accès reste ouvert : cette personne pourra se reconnecter avec son mot de passe.')}</p>`,T('Sign out','Déconnecter'),'',()=>uDo('sign_out_session',{p_session:id},T('Device signed out.','Appareil déconnecté.'),s.email)); }
+function endUserSessions(id){ const s=USESS.find(x=>x.userId===id); if(!s) return;
+  uAsk(T('Sign this user out of all devices?','Déconnecter cet utilisateur de tous ses appareils ?'),uPerson(s),T('Sign out everywhere','Déconnecter partout'),'',()=>uDo('sign_out_account',{p_user:id},T('Signed out everywhere.','Déconnecté partout.'),s.email)); }
+/* ---------- 5. history: the access part of the audit log, which nobody can change ---------- */
+const HA={LOGIN:['Sign-in','Connexion'],LOGOUT:['Sign-out','Déconnexion'],USER_CREATED:['Account created','Création du compte'],USER_ACCESS_GRANTED:['Access opened','Ouverture de l’accès'],USER_ACCESS_RENEWED:['Access renewed','Renouvellement de l’accès'],USER_ACCESS_REACTIVATED:['Access reactivated','Réactivation de l’accès'],
+  USER_ROLE_CHANGED:['Role changed','Changement de rôle'],USER_ROLE_REMOVED:['Role removed','Retrait du rôle'],USER_PROVIDER_CHANGED:['Provider changed','Changement de prestataire'],USER_VALIDITY_CHANGED:['Duration changed','Changement de durée'],USER_PERMISSIONS_CHANGED:['Permissions changed','Changement de permissions'],
+  USER_ACCESS_SUSPENDED:['Access suspended','Suspension de l’accès'],USER_ACCESS_REVOKED:['Access revoked','Révocation de l’accès'],USER_ACCESS_EXPIRED:['Automatic expiry','Expiration automatique'],USER_SIGNED_OUT:['Signed out everywhere','Déconnexion forcée'],USER_DEVICE_SIGNED_OUT:['Device signed out','Appareil déconnecté'],
+  ROLE_CREATED:['Role created','Création d’un rôle'],ROLE_UPDATED:['Role renamed or described','Modification d’un rôle'],ROLE_ENABLED:['Role activated','Rôle réactivé'],ROLE_DISABLED:['Role deactivated','Rôle désactivé'],ROLE_DELETED:['Role deleted','Suppression d’un rôle'],ROLE_PERMISSIONS_CHANGED:['Permissions of a role','Permissions d’un rôle'],ACCESS_CHANGE_FAILED:['Refused operation','Opération refusée']};
+const HK=Object.keys(HA), histName=a=>HA[a]?T(...HA[a]):a, histTone=a=>/REVOKED|FAILED|DELETED|REMOVED/.test(a)?'no':/SUSPENDED|CHANGED|DISABLED|UPDATED|SIGNED_OUT/.test(a)?'warn':/EXPIRED/.test(a)?'dark':/GRANTED|REACTIVATED|RENEWED|CREATED|ENABLED/.test(a)?'ok':'neutral';
+let histMore=false;
+async function loadHistory(more){
+  const keep=more&&UHIST||[], day=(v,d)=>new Date(new Date(v+'T00:00:00+01:00').getTime()+d*864e5).toISOString();
+  try{ let q=SB.from('audit_log').select('*').in('action',HF.action?[HF.action]:HK); if(HF.from) q=q.gte('created_at',day(HF.from,0)); if(HF.to) q=q.lt('created_at',day(HF.to,1));
+    const {data,error}=await q.order('id',{ascending:false}).range(keep.length,keep.length+199); if(error) throw error; histMore=data.length===200; UHIST=keep.concat(data); }catch(e){ if(!more) UHIST=null; toast(T('The history could not be read — check the connection.','L’historique n’a pas pu être lu — vérifiez la connexion.')); }
+}
+function histValue(v){
+  if(!v||typeof v!=='object') return v==null?'':String(v);
+  const l=[], st=v.status&&ACC_STATUS[v.status], perms=(t,a)=>{ if(Array.isArray(a)&&a.length) l.push(t+' '+a.map(permText).join(', ')); };
+  if(st) l.push(T(st[1],st[2])); if(v.role&&v.status!=='NONE') l.push(roleLabel(v.role,v.roleName)); if(v.provider) l.push(String(v.provider));
+  if(v.validFrom) l.push(T('from ','du ')+accWhen(v.validFrom)); if(v.validUntil) l.push(T('until ','jusqu’au ')+accWhen(v.validUntil));
+  if(!st&&!v.role&&v.name) l.push(String(v.name)); if(v.description) l.push(String(v.description)); if(v.active!==undefined&&!st) l.push(v.active?T('active','actif'):T('deactivated','désactivé'));
+  perms('+',v.added); perms('−',v.removed); perms(T('Permissions:','Permissions :'),v.permissions); if(v.devices!==undefined) l.push(pl(v.devices+' '+T('device(s)','appareil(s)'))); if(v.agent) l.push(Object.values(devText(v)).join(' · ')); if(v.replacedBy) l.push(T('replaced by ','remplacé par ')+v.replacedBy); if(v.error) l.push(accError(String(v.error)));
+  return l.join(' · ');
+}
+const histRows=()=>{ const t=HF.q.split(/\s+/).map(logNorm).filter(Boolean); return (UHIST||[]).map(a=>{ const n=a.new_value||{}, log=/^LOG(IN|OUT)$/.test(a.action); return {when:accWhen(a.created_at),by:a.user_email||'',who:log?a.user_email||'':a.entity==='role'?a.entity_id:n.name&&n.name!==a.entity_id?n.name+' ('+a.entity_id+')':a.entity_id||'',action:a.action,old:histValue(a.old_value),now:log?'':histValue(/EXPIRED/.test(a.action)?{...n,status:'EXPIRED'}:n),why:[reasonText(n.reason),n.note].filter(Boolean).join(' — '),ok:a.action!=='ACCESS_CHANGE_FAILED'}; }).filter(r=>{ const h=logNorm([r.when,r.by,r.who,histName(r.action),r.old,r.now,r.why].join(' ')); return t.every(x=>h.includes(x)); }); };
+function drawHistory(){
+  $('#u-body').innerHTML=`<div class="card"><div class="u-tools"><input type="search" class="grow" placeholder="${esc(T('Search user / action / reason','Rechercher utilisateur / action / motif'))}" aria-label="${esc(T('Search','Rechercher'))}" value="${esc(HF.q)}" oninput="HF.q=this.value.trim();drawHistRows()" autocomplete="off">
+     <select aria-label="Action" onchange="HF.action=this.value;histReload()"><option value="">${T('All actions','Toutes les actions')}</option>${HK.map(k=>`<option value="${k}" ${k===HF.action?'selected':''}>${esc(histName(k))}</option>`).join('')}</select>
+     <span class="nw"><span class="small">${T('From','Du')}</span><input type="date" aria-label="${T('From','Du')}" value="${HF.from}" max="${todayISO()}" onchange="HF.from=this.value;histReload()"></span><span class="nw"><span class="small">${T('To','Au')}</span><input type="date" aria-label="${T('To','Au')}" value="${HF.to}" max="${todayISO()}" onchange="HF.to=this.value;histReload()"></span>
+     <button class="secondary" onclick="HF={q:'',action:'',from:'',to:''};histReload()">${T('Reset','Réinitialiser')}</button>${has('audit.export')?`<button class="secondary has-ic" onclick="exportHistory()">${dxIcon('down','bic')}<span>${T('Export','Exporter')}</span></button>`:''}</div></div><div id="hi-list"></div>`;
+  drawHistRows();
+}
+async function histReload(more){ await loadHistory(more===true); if(UT==='history'&&CURRENT==='users') more===true?drawHistRows():drawHistory(); }
+function drawHistRows(){
+  const box=$('#hi-list'); if(!box) return; const rows=histRows();
+  box.innerHTML=`<div class="card">${rows.length?`<div class="tablewrap u-hist"><table><thead><tr><th>Date</th><th>${T('Administrator','Administrateur')}</th><th>${T('User or role','Utilisateur ou rôle')}</th><th>Action</th><th>${T('Before','Ancienne valeur')}</th><th>${T('After','Nouvelle valeur')}</th><th>${T('Reason and comment','Motif et commentaire')}</th><th>${T('Result','Résultat')}</th></tr></thead>
+     <tbody>${rows.map(r=>`<tr><td class="small">${esc(r.when)}</td><td>${esc(r.by)}</td><td>${esc(r.who)}</td><td><span class="badge ${histTone(r.action)}">${esc(histName(r.action))}</span></td><td class="small muted">${esc(r.old)}</td><td class="small">${esc(r.now)}</td><td class="small">${esc(r.why)}</td><td class="small">${r.ok?T('Done','Réussi'):`<b class="t-danger">${T('Refused','Refusé')}</b>`}</td></tr>`).join('')}</tbody></table></div>`:emptyBox(UHIST&&UHIST.length?T('No event matches this search.','Aucun événement ne correspond à cette recherche.'):T('No event for these filters.','Aucun événement pour ces filtres.'))}${histMore?`<div class="row" style="justify-content:center;margin-top:12px;"><button class="small secondary" onclick="histReload(true)">${T('Show older events','Afficher les événements plus anciens')}</button></div>`:''}</div>`;
+}
+async function exportHistory(){
+  if(!has('audit.export')) return; if(!window.ExcelJS){ toast('Excel library still loading…'); return; }
+  while(histMore&&UHIST&&UHIST.length<5000){ const n=UHIST.length; await loadHistory(true); if(UHIST.length===n) break; }
+  const rows=histRows(), wb=await reportBook(), title=T('Access history','Historique des accès'), ws=reportSheet(wb,title,title,HF.from||HF.to?rangeText(HF.from||HF.to,HF.to||todayISO()):frDate(todayISO()),['Date',T('Administrator','Administrateur'),T('User or role','Utilisateur ou rôle'),'Action',T('Before','Ancienne valeur'),T('After','Nouvelle valeur'),T('Reason and comment','Motif et commentaire'),T('Result','Résultat')],[18,26,38,28,40,40,34,12]);
+  rows.forEach(r=>xlRow(ws,[r.when,r.by,r.who,histName(r.action),r.old,r.now,r.why,r.ok?T('Done','Réussi'):T('Refused','Refusé')])); xlFilter(ws,8); xlGenerated(ws); await xlsxDownload(wb,`NTB_Canteen_Access_History_${todayISO()}.xlsx`); if(UT==='history') drawHistRows();
 }
 async function addUser(){ const u=$('#us-user').value.trim(); if(!u)return; if(state.users.find(x=>x.username===u)){toast('Username exists');return;}
   const rec={id:uid(),username:u,name:$('#us-name').value.trim()||u,role:$('#us-role').value,passHash:await sha256(($('#us-pass').value||'changeme')+'::ntbc')};

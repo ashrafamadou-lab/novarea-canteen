@@ -658,6 +658,57 @@
     return picked;
   }
 
+  // ---------- users: permissions, account state, devices ----------
+  // One line per permission: key, letters of the original roles that hold it (A admin, S canteen, F finance, P provider), 1 = allowed for a provider role.
+  // The server decides (table app_permissions); this list draws the screens and covers a device that has not yet received its own list.
+  var PERMISSIONS = [
+    ['dashboard.view','AF'],['dashboard.export','A'],['scanner.view','ASP',1],['meals.scan','ASP',1],['meals.manual','ASP',1],['meals.confirm','A'],['meals.cancel','A'],
+    ['journal.view','ASFP',1],['journal.export','ASFP',1],['journal.amounts','F'],['special.view','ASFP',1],['special.export','ASFP',1],
+    ['coupons.view','ASP',1],['coupons.check','ASP',1],['coupons.create','A'],['monthly.view','ASP',1],['monthly.export','ASP',1],
+    ['payments.view','AFP',1],['payments.create','F'],['payments.cancel','F'],['payments.export','AFP',1],['statement.view','FP',1],['statement.export','FP',1],
+    ['employees.view','AF'],['employees.edit','A'],['employees.eligibility','A'],['employees.export','A'],['badges.view','A'],['badges.create','A'],['badges.revoke','A'],['badges.print','A'],
+    ['imports.view','A'],['imports.create','A'],['reports.view','A'],['reports.export','A'],['settings.view','ASFP',1],['settings.edit','A'],['prices.edit','A'],['settings.backup','A'],
+    ['users.view','A'],['users.create','A'],['users.edit','A'],['users.open','A'],['users.suspend','A'],['users.revoke','A'],['users.sessions','A'],['users.custom','A'],['users.export','A'],
+    ['roles.view','A'],['roles.create','A'],['roles.edit','A'],['roles.delete','A'],['audit.view','A'],['audit.export','A'],['tests.view','A']
+  ];
+  var ROLE_LETTER = { HR_ADMIN: 'A', SCANNER: 'S', FINANCE_VIEWER: 'F', PROVIDER_VIEWER: 'P' };
+  function rolePerms(role) {
+    var l = ROLE_LETTER[role];
+    return l ? PERMISSIONS.filter(function (p) { return p[1].indexOf(l) >= 0; }).map(function (p) { return p[0]; }) : [];
+  }
+  // the permission without which another one is of no use (the screen that carries the button)
+  function permNeeds(perm) {
+    var own = { 'meals.scan': 'scanner.view', 'meals.manual': 'scanner.view', 'meals.confirm': 'dashboard.view', 'meals.cancel': 'dashboard.view',
+      'employees.export': 'reports.view', 'prices.edit': 'settings.view', 'users.sessions': null };
+    if (own[perm] !== undefined) return own[perm];
+    var v = perm.split('.')[0] + '.view';
+    return v === perm ? null : v;
+  }
+  // ticking a permission brings the one it needs; unticking a screen removes what depends on it
+  function togglePerm(list, perm, on) {
+    var set = list.filter(function (p) { return p !== perm; });
+    if (on) { set.push(perm); var n = permNeeds(perm); if (n && set.indexOf(n) < 0) set.push(n); }
+    else set = set.filter(function (p) { return permNeeds(p) !== perm; });
+    return set;
+  }
+  function effectivePerms(rolePermissions, added, removed) {
+    return rolePermissions.filter(function (p) { return removed.indexOf(p) < 0; }).concat(added.filter(function (p) { return rolePermissions.indexOf(p) < 0; }));
+  }
+  // every account is counted once: with access, suspended, or without access
+  function accountGroup(status) { return status === 'OPEN' ? 'with' : status === 'SUSPENDED' ? 'suspended' : 'without'; }
+  function daysLeft(until, now) { return until ? Math.ceil((new Date(until) - now) / 864e5) : null; }
+  function expiresSoon(until, now) { var d = until ? new Date(until) - now : -1; return d > 0 && d <= 7 * 864e5; }
+  // what the browser says about itself; unknown stays unknown
+  function parseAgent(ua) {
+    ua = String(ua || '');
+    var os = /iPad|iPhone|iPod/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'ChromeOS' : /Mac OS X|Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+    var br = /Edg(e|A|iOS)?\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
+    var type = /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? 'tablet' : /Mobi|iPhone|iPod/.test(ua) ? 'phone' : /Windows|Macintosh|Linux|CrOS/.test(ua) ? 'computer' : '';
+    return { type: type, os: os, browser: br };
+  }
+  // an open application renews its session about every hour
+  function sessionActive(lastSeen, now) { return now - new Date(lastSeen) <= 65 * 60000; }
+
   var api = {
     CATEGORY: CATEGORY, ACCESS: ACCESS, STATUS: STATUS,
     SCAN_METHOD: SCAN_METHOD, MEAL_STATUS: MEAL_STATUS, REASON_TEXT: REASON_TEXT,
@@ -690,7 +741,9 @@
     monthReport: monthReport,
     pickDays: pickDays,
     genQrToken: genQrToken,
-    tokenReference: tokenReference
+    tokenReference: tokenReference,
+    PERMISSIONS: PERMISSIONS, rolePerms: rolePerms, permNeeds: permNeeds, togglePerm: togglePerm, effectivePerms: effectivePerms,
+    accountGroup: accountGroup, daysLeft: daysLeft, expiresSoon: expiresSoon, parseAgent: parseAgent, sessionActive: sessionActive
   };
 
   root.CanteenCore = api;

@@ -283,6 +283,25 @@
 
     eq('Journal: catch-up listed under its event', JSON.stringify(C.catchupLabels(svc2)), '{"Catch-up":"Night"}');
 
+    // ---- permissions ----
+    eq('Roles: canteen agent rights', C.rolePerms('SCANNER').length, 12);
+    ok('Roles: only finance records payments', C.rolePerms('FINANCE_VIEWER').indexOf('payments.create') >= 0 && C.rolePerms('HR_ADMIN').indexOf('payments.create') < 0);
+    eq('Roles: an unknown role has no right', C.rolePerms('X').length, 0);
+    ok('Roles: provider rights are all allowed for a provider', C.rolePerms('PROVIDER_VIEWER').every(function (k) { return C.PERMISSIONS.some(function (p) { return p[0] === k && p[2]; }); }));
+    eq('Matrix: a right brings its screen', C.togglePerm([], 'coupons.create', true).sort().join(), 'coupons.create,coupons.view');
+    eq('Matrix: removing the screen removes its rights', C.togglePerm(['scanner.view', 'meals.scan', 'journal.view'], 'scanner.view', false).join(), 'journal.view');
+    ok('Matrix: every needed right exists', C.PERMISSIONS.every(function (p) { var n = C.permNeeds(p[0]); return !n || C.PERMISSIONS.some(function (q) { return q[0] === n; }); }));
+    ok('Matrix: the four roles hold the screen of each right', ['HR_ADMIN', 'SCANNER', 'FINANCE_VIEWER', 'PROVIDER_VIEWER'].every(function (r) { var l = C.rolePerms(r); return l.every(function (k) { var n = C.permNeeds(k); return !n || l.indexOf(n) >= 0; }); }));
+    eq('Account: added and removed rights', C.effectivePerms(['a', 'b'], ['c', 'a'], ['b']).join(), 'a,c');
+    eq('Account: each state counted once', ['OPEN', 'SUSPENDED', 'NONE', 'REVOKED', 'EXPIRED', 'INVITED', 'SCHEDULED'].map(C.accountGroup).join(), 'with,suspended,without,without,without,without,without');
+    var n0 = new Date('2026-12-30T10:00:00Z');
+    ok('Expiry: warned within 7 days only', C.expiresSoon('2027-01-06T09:00:00Z', n0) && !C.expiresSoon('2027-01-06T11:00:00Z', n0) && !C.expiresSoon('2026-12-30T09:00:00Z', n0) && !C.expiresSoon(null, n0));
+    var ag = C.parseAgent('Mozilla/5.0 (Linux; Android 14; SM-A15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36');
+    eq('Device: Android phone', [ag.type, ag.os, ag.browser].join(), 'phone,Android,Chrome');
+    ag = C.parseAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0');
+    eq('Device: Windows computer', [ag.type, ag.os, ag.browser].join(), 'computer,Windows,Edge');
+    eq('Device: nothing invented', JSON.stringify(C.parseAgent('')), '{"type":"","os":"","browser":""}');
+
     // ---- QR token shape ----
     var tok = C.genQrToken();
     ok('QR token has NTB-CAN prefix & 5 groups', /^NTB-CAN-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(tok));
