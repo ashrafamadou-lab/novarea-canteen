@@ -658,6 +658,27 @@
     return picked;
   }
 
+  // Period of an export: put in order, kept between min and max, at most limit days.
+  function checkPeriod(a, b, o) {
+    var day = /^\d{4}-\d{2}-\d{2}$/;
+    if (!day.test(a || '') || !day.test(b || '')) return { error: 'MISSING' };
+    var from = a <= b ? a : b, to = a <= b ? b : a;
+    if (o && o.min && from < o.min) from = o.min;
+    if (o && o.max && to > o.max) to = o.max;
+    if (from > to) return { error: 'OUTSIDE' };
+    var days = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1;
+    return o && o.limit && days > o.limit ? { error: 'TOO_LONG' } : { from: from, to: to, days: days };
+  }
+  // 'YYYY-MM' of every month touched by the period
+  function monthsBetween(from, to) {
+    var out = [], y = Number(from.slice(0, 4)), m = Number(from.slice(5, 7)), last = to.slice(0, 7);
+    for (;;) {
+      var k = y + '-' + (m < 10 ? '0' : '') + m;
+      if (k > last) return out;
+      out.push(k); if (++m > 12) { m = 1; y++; }
+    }
+  }
+
   // ---------- users: permissions, account state, devices ----------
   // One line per permission: key, letters of the original roles that hold it (A admin, S canteen, F finance, P provider), 1 = allowed for a provider role.
   // The server decides (table app_permissions); this list draws the screens and covers a device that has not yet received its own list.
@@ -740,6 +761,8 @@
     parseCouponRows: parseCouponRows,
     monthReport: monthReport,
     pickDays: pickDays,
+    checkPeriod: checkPeriod,
+    monthsBetween: monthsBetween,
     genQrToken: genQrToken,
     tokenReference: tokenReference,
     PERMISSIONS: PERMISSIONS, rolePerms: rolePerms, permNeeds: permNeeds, togglePerm: togglePerm, effectivePerms: effectivePerms,

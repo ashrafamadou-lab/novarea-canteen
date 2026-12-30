@@ -283,6 +283,17 @@
 
     eq('Journal: catch-up listed under its event', JSON.stringify(C.catchupLabels(svc2)), '{"Catch-up":"Night"}');
 
+    // ---- period of an export ----
+    var per = function (a, b, o) { var p = C.checkPeriod(a, b, o); return p.error || [p.from, p.to, p.days].join(); };
+    eq('Export: a single day', per('2026-12-30', '2026-12-30', { max: '2026-12-30' }), '2026-12-30,2026-12-30,1');
+    eq('Export: dates given in reverse order', per('2026-12-30', '2026-11-26'), '2026-11-26,2026-12-30,35');
+    eq('Export: days to come are left out', per('2026-12-29', '2027-01-15', { max: '2026-12-30' }), '2026-12-29,2026-12-30,2');
+    eq('Export: kept inside the month', per('2026-11-20', '2026-12-05', { min: '2026-12-01', max: '2026-12-30' }), '2026-12-01,2026-12-05,5');
+    eq('Export: a date is missing', per('', '2026-12-30'), 'MISSING');
+    eq('Export: outside the allowed days', per('2026-10-01', '2026-10-05', { min: '2026-12-01' }), 'OUTSIDE');
+    eq('Export: too long', per('2026-01-01', '2026-12-30', { limit: 92 }) + per('2026-01-01', '2026-04-02', { limit: 92 }), 'TOO_LONG2026-01-01,2026-04-02,92');
+    eq('Export: months of a period', C.monthsBetween('2026-11-26', '2027-01-02').join(), '2026-11,2026-12,2027-01');
+
     // ---- permissions ----
     eq('Roles: canteen agent rights', C.rolePerms('SCANNER').length, 12);
     ok('Roles: only finance records payments', C.rolePerms('FINANCE_VIEWER').indexOf('payments.create') >= 0 && C.rolePerms('HR_ADMIN').indexOf('payments.create') < 0);
