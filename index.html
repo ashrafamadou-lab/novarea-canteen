@@ -428,6 +428,9 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
 /* ---------- Modal ---------- */
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(20,35,25,.45);backdrop-filter:blur(3px);z-index:100;align-items:center;justify-content:center;padding:16px;}
 .modal-bg.on{display:flex;}
+/* while a pop-up is open the page behind stays still: no scroll, and the room of its scrollbar is kept so nothing shifts */
+.modal-bg{touch-action:pinch-zoom;overscroll-behavior:contain;} #modal{overscroll-behavior:contain;outline:0;}
+@media screen{body.modal-open{overflow:hidden;padding-right:var(--bar,0px);} body.modal-open::before{right:calc(-120px + var(--bar,0px));} body.modal-open #app::before{margin-left:calc(var(--bar,0px) * -.56);} body.modal-open #app::after{margin-right:var(--bar,0px);}}
 .modal{width:min(45rem,100%);max-height:88vh;max-height:88dvh;overflow:auto;padding:22px;}
 .modal.wide{width:min(60rem,100%);}
 /* ---------- Scanner ---------- */
@@ -595,7 +598,7 @@ details.card>summary{list-style:none;position:relative;padding-right:28px;} deta
   </div>
 </div>
 
-<div class="modal-bg" id="modal-bg"><div class="modal glass" id="modal"></div></div>
+<div class="modal-bg" id="modal-bg"><div class="modal glass" id="modal" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="print-area"></div>
 <div class="toast" id="toast"></div>
 
@@ -1246,7 +1249,7 @@ setInterval(checkAccess,60000);
 window.addEventListener('online',checkAccess);
 document.addEventListener('visibilitychange',checkAccess);
 async function logout(){
-  leaving=true; closeNav(); setAcct(false);
+  leaving=true; closeNav(); setAcct(false); closeModal();
   await audit('LOGOUT','session',SESSION?.userId);
   if(CLOUD && SB){ try{ if(_mealChannel){ SB.removeChannel(_mealChannel); _mealChannel=null; } }catch(e){} try{ await SB.auth.signOut(); }catch(e){} }
   stopScanner();
@@ -4353,8 +4356,16 @@ async function cloudLoadAll(){
 }
 
 /* ---------- modal + install ---------- */
-function openModal(html,cls){ $('#modal').className='modal glass'+(cls?' '+cls:''); $('#modal').innerHTML=html; $('#modal-bg').classList.add('on'); translateDOM($('#modal')); }
-function closeModal(){ $('#modal-bg').classList.remove('on'); }
+function openModal(html,cls){ $('#modal').className='modal glass'+(cls?' '+cls:''); $('#modal').innerHTML=html; holdPage(true); $('#modal-bg').classList.add('on'); translateDOM($('#modal')); $('#modal').focus({preventScroll:true}); }
+function closeModal(){ $('#modal-bg').classList.remove('on'); holdPage(false); }
+// pop-up: the page behind is out of reach (no scroll, no tap, no focus), then found again exactly where it was
+let modalFrom=null;
+function holdPage(on){
+  const b=document.body; if(b.classList.contains('modal-open')===on) return;
+  if(on){ modalFrom=document.activeElement; b.style.setProperty('--bar',Math.max(0,innerWidth-document.documentElement.clientWidth)+'px'); }
+  b.classList.toggle('modal-open',on); $('#app').inert=on; $('#login').inert=on;
+  if(!on){ const f=modalFrom; modalFrom=null; if(f&&f!==b&&f.isConnected) f.focus({preventScroll:true}); }
+}
 $('#modal-bg').addEventListener('click',e=>{ if(e.target.id==='modal-bg')closeModal(); });
 async function doInstall(){
   if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches){ toast('App already installed.'); return; }
