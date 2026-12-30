@@ -258,6 +258,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--green);}
 .who{display:flex;align-items:center;gap:10px;min-width:0;} .who>span:last-child{min-width:0;overflow-wrap:anywhere;}
 .ava{width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:var(--slate-bg);color:var(--slate);font-size:max(10.5px,.75rem);font-weight:800;} .ava img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;}
 .feed{list-style:none;margin:0;padding:0;} .feed li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--dash-line);} .feed li:first-child{border-top:0;} .feed .who{flex:1;} .feed time{color:var(--muted);font-size:.85rem;white-space:nowrap;}
+/* accounts */
+.ulist{list-style:none;margin:0;padding:0;} .ulist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:13px 0;border-top:1px solid var(--dash-line);} .ulist li:first-child{border-top:0;}
+.ulist .who,.ulist .u-r,.ulist .u-s{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;} .ulist .u-s{grid-column:1;} .ulist .off .ava,.ulist .off .u-r{opacity:.55;}
+@media(min-width:901px){.ulist li{grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1fr) 6.5rem;} .ulist .who,.ulist .u-r,.ulist .u-s{grid-column:auto;} .ulist button{justify-self:end;}}
 /* tables: only on screen, the printed documents keep their own style */
 .section .tablewrap,.modal .tablewrap{border-radius:12px;}
 .section tbody tr:nth-child(even):not(.tot) td,.modal tbody tr:nth-child(even):not(.tot) td{background:var(--dash-bg);}
@@ -988,7 +992,8 @@ async function boot(){
   // password reset link: ask for the new password before opening the app
   if(CLOUD && SB){
     if(AUTH_HASH.get('type')==='recovery') setRecovery(true);
-    SB.auth.onAuthStateChange(ev=>{ if(ev==='PASSWORD_RECOVERY' && !SESSION){ setRecovery(true); showRecovery(); } });
+    SB.auth.onAuthStateChange(ev=>{ if(ev==='PASSWORD_RECOVERY' && !SESSION){ setRecovery(true); showRecovery(); }
+      if(ev==='SIGNED_OUT' && SESSION && !leaving) setTimeout(()=>endAccess('signedout'),0); });   // closed by HR, or in another tab
   }
   // restore session
   if(CLOUD && SB && (inRecovery() || AUTH_HASH.get('error_description'))){
@@ -1008,6 +1013,7 @@ async function boot(){
       if(session && session.user){
         let prof=null;
         try{ const r=await SB.from('profiles').select('*').eq('id',session.user.id).single(); prof=r.data; }catch(e){}
+        if(prof && prof.is_active===false){ await endAccess('revoked'); return; }
         let cached=null; try{ cached=JSON.parse(localStorage.getItem('ntbc_session')||'null'); }catch(e){}
         SESSION={ userId:session.user.id, email:session.user.email,
           providerId:prof?prof.provider_id:(cached&&cached.providerId),
@@ -1022,6 +1028,8 @@ async function boot(){
     if(raw){ try{ SESSION=JSON.parse(raw); enterApp(); }catch(e){} }
   }
   if(!SESSION) showLogin();   // no session restored -> reveal the login form (splash hides)
+  let ended=null; try{ ended=sessionStorage.getItem('ntbc_ended'); sessionStorage.removeItem('ntbc_ended'); }catch(e){}
+  if(ended && !SESSION) loginMsg(endedText(ended));
   // service worker
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('service-worker.js').catch(()=>{}); }
   // install prompt
@@ -1145,6 +1153,7 @@ async function doLogin(){
       const {data,error}=await SB.auth.signInWithPassword({email:u,password:p});
       if(error) throw error;
       const {data:prof}=await SB.from('profiles').select('*').eq('id',data.user.id).single();
+      if(prof && prof.is_active===false){ try{ await SB.auth.signOut({scope:'local'}); }catch(e){} loginMsg(endedText('revoked')); return; }
       SESSION={ userId:data.user.id, email:data.user.email, providerId:prof?.provider_id, name:prof?.full_name||u, role:prof?.role||'SCANNER', sessionId:uid() };
       localStorage.setItem('ntbc_session',JSON.stringify({userId:SESSION.userId,name:SESSION.name,role:SESSION.role,providerId:SESSION.providerId}));
       await audit('LOGIN','session',SESSION.userId);
@@ -1161,15 +1170,44 @@ async function doLogin(){
   await audit('LOGIN','session',user.id);
   enterApp();
 }
+/* ---------- access withdrawn or changed by HR while the app is open ----------
+   The server already refuses every request of a revoked account; this closes the screen and erases what the device holds. */
+let leaving=false, accessBusy=false;
+const endedText=why=>why==='revoked'?T('This account has no access. Ask HR.','Ce compte n’a pas d’accès. Adressez-vous aux RH.'):T('You have been signed out. Sign in again.','Vous avez été déconnecté. Connectez-vous à nouveau.');
+async function endAccess(why){
+  if(leaving) return; leaving=true;
+  try{ sessionStorage.setItem('ntbc_ended',why); }catch(e){}
+  try{ await Promise.race([SB.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,4000))]); }catch(e){}
+  try{ Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).concat('ntbc_session',OFFLINE_CACHE.map(KEY)).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  location.reload();   // also clears what is in memory and on screen; meals still waiting to be sent stay on the device
+}
+async function checkAccess(){
+  if(!CLOUD||!SB||!SESSION||accessBusy||leaving||document.hidden||!navigator.onLine) return;
+  accessBusy=true;
+  try{
+    const me=SESSION.userId, {data,error}=await SB.rpc('my_access');
+    if(error||!data||!SESSION||SESSION.userId!==me) return;      // no clear answer: change nothing
+    if(!data.active) await endAccess('revoked');
+    else if(!data.session) await endAccess('signedout');
+    else if(data.role!==SESSION.role||String(data.providerId??'')!==String(SESSION.providerId??'')){
+      SESSION.role=data.role; SESSION.providerId=data.providerId;
+      localStorage.setItem('ntbc_session',JSON.stringify({userId:SESSION.userId,name:SESSION.name,role:SESSION.role,providerId:SESSION.providerId}));
+      stopScanner(); closeModal(); toast(T('Your role has been changed by HR.','Votre rôle a été modifié par les RH.')); enterApp();
+    }
+  }catch(e){} finally{ accessBusy=false; }
+}
+setInterval(checkAccess,60000);
+window.addEventListener('online',checkAccess);
+document.addEventListener('visibilitychange',checkAccess);
 async function logout(){
-  closeNav(); setAcct(false);
+  leaving=true; closeNav(); setAcct(false);
   await audit('LOGOUT','session',SESSION?.userId);
   if(CLOUD && SB){ try{ if(_mealChannel){ SB.removeChannel(_mealChannel); _mealChannel=null; } }catch(e){} try{ await SB.auth.signOut(); }catch(e){} }
   stopScanner();
   SESSION=null; localStorage.removeItem('ntbc_session'); sessionStorage.removeItem('ntbc_session');
   if(CLOUD) OFFLINE_CACHE.forEach(c=>localStorage.removeItem(KEY(c)));
   $('#app').classList.remove('on'); $('#login').style.display='flex';
-  $('#li-pass').value='';
+  $('#li-pass').value=''; leaving=false;
 }
 /* an account saved without a name carries its e-mail as name: show the part before the @, the full address stays one step away */
 function showAccount(){
@@ -1196,7 +1234,7 @@ function enterApp(){
   const target = (last && can(SESSION.role,last)) ? last : (first?first.id:'dashboard');
   showSection(target);
   updateConn();
-  if(CLOUD) cloudLoadAll();
+  if(CLOUD){ cloudLoadAll(); checkAccess(); }
 }
 const NAV_ICONS={
   dashboard:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
@@ -1493,7 +1531,7 @@ async function validateAndRecord(employeeId, method){
   if(CLOUD){
     const error=await insertMeal(rec);
     if(error && isDuplicateError(error)){ showScanResult('no','MEAL ALREADY RECORDED',name,''); beep(false); return; }
-    if(error && !isNetworkError(error)){ showScanResult('no','MEAL NOT RECORDED',name,String(error.message||error)); beep(false); return; }
+    if(error && !isNetworkError(error)){ showScanResult('no','MEAL NOT RECORDED',name,String(error.message||error)); beep(false); checkAccess(); return; }
     if(error){ queued=true; rec.syncStatus='PENDING'; setPendingMeals(pendingMeals().concat(rec)); }
     state.meals.push(rec);
   } else { state.meals.push(rec); saveLocal('meals'); }
@@ -3491,7 +3529,7 @@ async function addProvider(){ const name=$('#pv-name').value.trim(); if(!name)re
    USERS (local mode management)
    =================================================================== */
 function renderUsers(){
-  if(CLOUD){ $('#s-users').innerHTML=`${pageHead('users','Users')}<div class="card"><p>In cloud mode, create users in the <b>Supabase dashboard</b> (Authentication → Users), then activate them and set their role in the <code>profiles</code> table (a new account stays inactive until then):</p><pre style="background:rgba(0,0,0,.05);padding:10px;border-radius:8px;overflow:auto;">update public.profiles set role='HR_ADMIN', is_active=true where email='person@novarea.com';</pre></div>`; return; }
+  if(CLOUD){ renderAccounts(); return; }
   $('#s-users').innerHTML=`
    ${pageHead('users','Users')}
    <div class="card"><h3>Add user</h3><div class="row">
@@ -3502,6 +3540,76 @@ function renderUsers(){
    <div class="card"><div class="tablewrap"><table><thead><tr><th>Username</th><th>Name</th><th>Role</th><th></th></tr></thead>
      <tbody>${state.users.map(u=>`<tr><td>${esc(u.username)}</td><td><div class="who"><span class="ava" aria-hidden="true">${esc(initialsOf({fullName:u.name}))}</span><span>${esc(u.name)}</span></div></td><td>${ROLES[u.role]}</td>
        <td><button class="small secondary" onclick="resetPass('${jsa(u.id)}')">Reset password</button> ${u.username!=='admin'?`<button class="small danger" onclick="delUser('${jsa(u.id)}')">Delete</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+/* accounts of the online app: who has access, with which role, and the means to change or withdraw it */
+let ACCOUNTS=[], accBusy=false, accRequest=0;
+const ROLE_HELP={HR_ADMIN:['Sees and changes everything, including user access.','Voit et modifie tout, y compris les accès des utilisateurs.'],
+  SCANNER:['Scans badges and coupons, sees the meal log and reports.','Scanne les badges et les coupons, voit le journal des repas et les rapports.'],
+  FINANCE_VIEWER:['Reads amounts and reports, records payments to providers.','Consulte les montants et les rapports, enregistre les paiements aux prestataires.'],
+  PROVIDER_VIEWER:['Scans and sees only the meals of its own provider.','Scanne et voit seulement les repas de son propre prestataire.']};
+const roleHelp=r=>ROLE_HELP[r]?T(...ROLE_HELP[r]):'';
+const accWhen=t=>t?new Date(t).toLocaleString(LANG==='fr'?'fr-FR':'en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Porto-Novo'}):'';
+const accSeen=a=>a.lastSeen?T('Last activity: ','Dernière activité : ')+accWhen(a.lastSeen):T('Never signed in','Jamais connecté');
+const accDevices=a=>!a.devices?T('Not signed in on any device','Connecté sur aucun appareil'):a.devices===1?T('Signed in on 1 device','Connecté sur 1 appareil'):T(`Signed in on ${a.devices} devices`,`Connecté sur ${a.devices} appareils`);
+const accBadge=a=>a.active?`<span class="badge ok">${T('Access open','Accès ouvert')}</span>`:`<span class="badge no">${T('No access','Sans accès')}</span>`;
+async function renderAccounts(){
+  const mine=++accRequest, sec=$('#s-users');
+  sec.innerHTML=pageHead('users','Users')+'<div id="acc-body"><p class="loading muted small">Loading…</p></div>'; translateDOM(sec);
+  let data=null; try{ const r=await SB.rpc('list_accounts'); if(!r.error) data=r.data; }catch(e){}
+  const box=$('#acc-body'); if(!box||mine!==accRequest) return;
+  if(!data){ box.innerHTML=`<div class="card"><p class="flag" style="margin-top:0;">${T('The list could not be loaded — check the connection.','La liste n’a pas pu être chargée — vérifiez la connexion.')}</p><button class="secondary" onclick="renderAccounts()">Try again</button></div>`; translateDOM(box); return; }
+  ACCOUNTS=data;
+  const open=data.filter(a=>a.active).length;
+  box.innerHTML=`<div class="kgrid c3">${kpi(open,T('Accounts with access','Comptes avec accès'),'check')}${kpi(data.length-open,T('Accounts without access','Comptes sans accès'),'cross')}${kpi(data.reduce((n,a)=>n+a.devices,0),T('Signed-in devices','Appareils connectés'),'people')}</div>
+   <div class="card" style="margin-top:12px;"><ul class="ulist">${data.map(a=>{ const me=a.id===SESSION.userId, name=a.name||a.email;
+     return `<li class="${a.active?'':'off'}"><div class="who"><span class="ava" aria-hidden="true">${esc(initialsOf({fullName:name}))}</span><span><b>${esc(name)}</b><br><span class="small muted">${esc(a.email)}</span></span></div>
+       <div class="u-r">${esc(trl(ROLES[a.role]||a.role))}${a.provider?`<br><span class="small muted">${esc(a.provider)}</span>`:''}</div>
+       <div class="u-s">${accBadge(a)}<br><span class="small muted">${esc(accSeen(a))}<br>${esc(accDevices(a))}</span></div>
+       ${me?`<span class="badge neutral" style="justify-self:end;">${T('You','Vous')}</span>`:`<button class="small secondary" onclick="accountForm('${jsa(a.id)}')" aria-label="${esc(T('Manage ','Gérer ')+name)}">${T('Manage','Gérer')}</button>`}</li>`; }).join('')}</ul></div>
+   <p class="small muted">${T('A new account is created in Supabase (Authentication → Users). It then appears here without access until you open it.','Un nouveau compte se crée dans Supabase (Authentication → Users). Il apparaît ensuite ici, sans accès tant que vous ne l’ouvrez pas.')}</p>`;
+  translateDOM(box);
+}
+function accountForm(id){
+  const a=ACCOUNTS.find(x=>x.id===id); if(!a||a.id===SESSION.userId) return;
+  const provs=state.providers.filter(p=>p.status==='ACTIVE'||String(p.id)===String(a.providerId));
+  openModal(`<h3 style="overflow-wrap:anywhere;">${esc(a.name||a.email)}</h3>
+    <p class="small muted" style="overflow-wrap:anywhere;">${esc(a.email)}</p><p>${accBadge(a)}</p>
+    <p class="small muted">${esc(accSeen(a))}<br>${esc(accDevices(a))}</p>
+    <label for="ac-role">Role</label><select id="ac-role" onchange="accountRole()">${Object.keys(ROLES).map(r=>`<option value="${r}" ${r===a.role?'selected':''}>${esc(trl(ROLES[r]))}</option>`).join('')}</select>
+    <p id="ac-help" class="small muted" style="margin:6px 0 0;"></p>
+    <div id="ac-pv"><label for="ac-prov">Provider</label><select id="ac-prov"><option value="">${T('Choose…','Choisir…')}</option>${provs.map(p=>`<option value="${esc(p.id)}" ${String(p.id)===String(a.providerId)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="row" style="margin-top:16px;">
+      ${a.active?`<button class="ac-b" onclick="saveAccount('${jsa(id)}',true)">${T('Save the role','Enregistrer le rôle')}</button>
+        ${a.devices?`<button class="secondary ac-b" onclick="signOutAccount('${jsa(id)}')">${T('Sign out everywhere','Déconnecter partout')}</button>`:''}
+        <button class="danger ac-b" onclick="saveAccount('${jsa(id)}',false)">${T('Revoke access','Révoquer l’accès')}</button>`
+      :`<button class="ac-b" onclick="saveAccount('${jsa(id)}',true)">${T('Open access','Ouvrir l’accès')}</button>`}
+      <button class="secondary" onclick="closeModal()">Close</button></div>`);
+  accountRole();
+}
+function accountRole(){ const r=$('#ac-role').value; $('#ac-help').textContent=roleHelp(r); $('#ac-pv').hidden=r!=='PROVIDER_VIEWER'; }
+const accError=m=>/OWN_ACCOUNT/.test(m)?T('You cannot change your own access.','Vous ne pouvez pas modifier votre propre accès.'):/NOT_ALLOWED/.test(m)?T('Not permitted for your role.','Votre rôle ne le permet pas.'):/PROVIDER_REQUIRED/.test(m)?T('Choose the provider.','Choisissez le prestataire.'):T('Nothing was changed: ','Rien n’a été modifié : ')+m;
+async function accountCall(fn,args,done){
+  if(accBusy) return; accBusy=true; $$('.ac-b').forEach(b=>b.disabled=true);
+  let err=null; try{ const r=await SB.rpc(fn,args); if(r.error) err=r.error.message||'?'; }catch(e){ err=String(e&&e.message||e); }
+  accBusy=false; $$('.ac-b').forEach(b=>b.disabled=false);
+  if(err){ toast('❌ '+accError(err)); return; }
+  closeModal(); toast(done); if(CURRENT==='users') renderAccounts();
+}
+function saveAccount(id,active){
+  const a=ACCOUNTS.find(x=>x.id===id); if(!a) return;
+  const name=a.name||a.email, role=active?$('#ac-role').value:a.role, prov=active?$('#ac-prov').value:(a.providerId==null?'':String(a.providerId));
+  if(active&&role==='PROVIDER_VIEWER'&&!prov){ toast(accError('PROVIDER_REQUIRED')); return; }
+  if(active&&a.active&&role===a.role&&(role!=='PROVIDER_VIEWER'||prov===String(a.providerId??''))){ closeModal(); return; }
+  const label=trl(ROLES[role]), ask=!active?T(`Revoke the access of ${name}?\n\nThis person is signed out of all devices and no longer sees any data. You can open the access again later.`,`Révoquer l’accès de ${name} ?\n\nCette personne est déconnectée de tous ses appareils et ne voit plus aucune donnée. Vous pourrez rouvrir l’accès plus tard.`)
+    :T(`Give ${name} this role: ${label}?`,`Donner à ${name} ce rôle : ${label} ?`)+'\n\n'+roleHelp(role);
+  if(!confirm(ask)) return;
+  accountCall('set_account_access',{p_user:id,p_active:active,p_role:role,p_provider:role==='PROVIDER_VIEWER'&&prov?Number(prov):null},
+    !active?T('Access revoked.','Accès révoqué.'):a.active?T('Role changed.','Rôle modifié.'):T('Access opened.','Accès ouvert.'));
+}
+function signOutAccount(id){
+  const a=ACCOUNTS.find(x=>x.id===id); if(!a) return; const name=a.name||a.email;
+  if(!confirm(T(`Sign ${name} out of all devices?\n\nThe access stays open: this person can sign in again with the password.`,`Déconnecter ${name} de tous ses appareils ?\n\nL’accès reste ouvert : cette personne pourra se reconnecter avec son mot de passe.`))) return;
+  accountCall('sign_out_account',{p_user:id},T('Signed out everywhere.','Déconnecté partout.'));
 }
 async function addUser(){ const u=$('#us-user').value.trim(); if(!u)return; if(state.users.find(x=>x.username===u)){toast('Username exists');return;}
   const rec={id:uid(),username:u,name:$('#us-name').value.trim()||u,role:$('#us-role').value,passHash:await sha256(($('#us-pass').value||'changeme')+'::ntbc')};
@@ -3537,7 +3645,7 @@ async function renderAudit(){
 }
 let AUD={q:'',action:''}, AUD_ROWS=[];
 // colour by kind of event: refused or removed, changed, added or confirmed
-const auditTone=a=>/DENIED|CANCEL|REFUSED|DELETE|REVOKE|FAIL/.test(a)?'no':/CREATE|CONFIRM|ISSUE|ADD|RECORD|IMPORT/.test(a)?'ok':/UPDATE|CHANGE|TOGGLE|OVERRIDE|RESET/.test(a)?'warn':'neutral';
+const auditTone=a=>/DENIED|CANCEL|REFUSED|DELETE|REVOKE|FAIL/.test(a)?'no':/CREATE|GRANT|CONFIRM|ISSUE|ADD|RECORD|IMPORT/.test(a)?'ok':/UPDATE|CHANGE|TOGGLE|OVERRIDE|RESET/.test(a)?'warn':'neutral';
 function drawAudit(){
   const box=$('#au-list'); if(!box) return;
   const tokens=AUD.q.split(/\s+/).map(logNorm).filter(Boolean);
