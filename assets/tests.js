@@ -225,6 +225,10 @@
     eq('Pending meal is not in the Finance totals', C.journalSummary(wait).total.served, 0);
     ok('Pending meal blocks a second one', !C.canServeMeal(wait, '9', '2026-12-23', 'night').allowed);
 
+    // ---- End of the usual service ----
+    ok('Service: open before 2 p.m., over from 2 p.m.', !C.serviceOver('2026-12-30', '2026-12-30', 13) && C.serviceOver('2026-12-30', '2026-12-30', 14));
+    ok('Service: a past day is over at any hour', C.serviceOver('2026-12-29', '2026-12-30', 8) && !C.serviceOver('2026-12-31', '2026-12-30', 20));
+
     // ---- Special meals are reported apart from the usual lunch ----
     var svcs = [{ id: 'lunch', label: 'Lunch', onlyDate: null }, { id: 'night', label: 'Night', onlyDate: '2026-12-23', providerId: 4 }];
     var mix = [

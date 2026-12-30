@@ -209,7 +209,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--green);}
 .dx-pt{position:absolute;width:12px;height:12px;margin:0 0 -6px -6px;border-radius:50%;background:var(--dash-card);border:2px solid var(--green);} .dx-pt.sel{background:var(--green);}
 .dx-pt em{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-style:normal;font-size:max(10.5px,.75rem);font-weight:700;white-space:nowrap;color:var(--ink);}
 .dx-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:10px;}
-#app .dx-day{min-width:0;padding:7px 0;border-radius:9px;background:none;box-shadow:none;color:var(--ink);font-size:.95rem;font-weight:700;line-height:1.3;text-align:center;} #app .dx-day small{display:block;font-size:max(10.5px,.68rem);font-weight:600;color:var(--muted);overflow:hidden;}
+#app .dx-day{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;min-width:0;padding:7px 0;border-radius:9px;background:none;box-shadow:none;color:var(--ink);font-size:.95rem;font-weight:700;line-height:1.3;text-align:center;} #app .dx-day small{display:block;max-width:100%;font-size:max(10.5px,.68rem);font-weight:600;color:var(--muted);overflow:hidden;}
+.dx-sp{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:2px;font-size:max(10.5px,.68rem);font-weight:700;color:var(--special-ink);} .dx-sp .dx-ic,.dx-spn .dx-ic{width:.7rem;height:.7rem;flex:none;fill:currentColor;}
+.dx-spn{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:max(10.5px,.75rem);color:var(--special-ink);}
 #app .dx-day:hover:not(:disabled){background:var(--dash-bg);} #app .dx-day.sel{background:var(--green-bg);color:var(--green-dark);} #app .dx-day.sel small{color:var(--green-dark);}
 .dx-wk{flex:none;display:flex;gap:4px;} #app .dx-wk button{width:32px;height:32px;padding:0;border-radius:50%;background:var(--dash-bg);color:var(--ink);box-shadow:none;font-size:1.1rem;line-height:1;}
 /* participation ring: two shares of the eligible employees, always written beside it */
@@ -2734,6 +2736,9 @@ const dxDate=(iso,o)=>new Date(iso+'T12:00:00Z').toLocaleDateString(dxLoc(),{tim
 const dxPeriod=(a,b)=>a===b?frDate(a):frDate(a)+' – '+frDate(b);
 const dashCover=()=>CLOUD?dxAdd(todayISO(),-59):'2000-01-01';   // the device keeps about 60 days of meals
 function dashDay(){ const t=todayISO(), lo=dashCover(); const d=DB_DAY&&DB_DAY<t?DB_DAY:t; return d<lo?lo:d; }
+// the figures of the day change wording when the service closes, even if no badge is scanned meanwhile
+let DASH_OVER=null;
+setInterval(()=>{ if(CURRENT==='dashboard'&&DASH_OVER!==null&&DASH_OVER!==CC.serviceOver(dashDay(),todayISO(),new Date().getHours())) renderDashboard(); },60000);
 function setDashDay(v,focusId){ DB_DAY=(v&&v<todayISO())?v:null; renderDashboard(); if(focusId) $('#'+focusId)?.focus(); }
 function dashOpenLog(day){
   if(seesAmounts()){ FJ.from=day; FJ.to=day; } else LOG_DAY=day<todayISO()?day:null;
@@ -2857,6 +2862,10 @@ function dashHtml(){
   const left=eligible.length-eligServed, others=servedIds.size-eligServed;
   const rate=CC.utilizationRate(eligible.length,eligServed);
   const noEligible=!eligible.length;
+  // the usual service is over (past day, or today after closing time): the people left did not eat; a day without any usual meal has no one "left"
+  const over=CC.serviceOver(day,today,new Date().getHours()); DASH_OVER=over;
+  const noUsual=!todays.length&&(over||CC.servicesForDay(state.services,day).every(s=>s.onlyDate));
+  const leftL=over?T('Did not eat','N’ont pas mangé'):T('Left to serve','Restant à servir'), noUsualL=T('No usual meal recorded on this day','Aucun repas habituel enregistré ce jour');
   const ctxText=noEligible?T('No eligible employee','Aucun employé éligible'):T(`${dxNum(eligible.length)} eligible employees`,`${dxNum(eligible.length)} employés éligibles`);
   const sumRange=(a,b)=>CC.billableSum(meals.filter(m=>m.mealDate>=a&&m.mealDate<=b));
   const wkFrom=dxAdd(day,-6), moFrom=day.slice(0,8)+'01';
@@ -2865,21 +2874,21 @@ function dashHtml(){
   /* three main cards; the participation has its own ring */
   const nElig=dxNum(eligible.length);
   const subMeals=[
-    noEligible?T('No eligible employee','Aucun employé éligible'):T(`Out of ${nElig} eligible employees`,`Sur ${nElig} employés éligibles`),
+    noEligible?T('No eligible employee','Aucun employé éligible'):noUsual?noUsualL:T(`Out of ${nElig} eligible employees`,`Sur ${nElig} employés éligibles`),
     others>0?T(`${dxNum(others)} person(s) served are not on today's eligible list`,`${dxNum(others)} personne(s) servie(s) hors liste des éligibles`):'',
     todays.length>servedIds.size?T(`${dxNum(todays.length)} meals for ${dxNum(servedIds.size)} people`,`${dxNum(todays.length)} repas pour ${dxNum(servedIds.size)} personnes`):'',
     specialToday.length?T(`Special meals are counted apart (${dxNum(specialToday.length)})`,`Repas spéciaux comptés à part (${dxNum(specialToday.length)})`):''
   ].filter(Boolean).map(esc).join('<br>');
   const cards=`<div class="dx-cards">
     ${dxCard('meals',T('Meals served','Repas servis'),liveNum('dash|'+day,todays.length),subMeals)}
-    ${dxCard('people',T('Left to serve','Restant à servir'),noEligible?'—':dxNum(left),esc(noEligible?T('No eligible employee','Aucun employé éligible'):T('eligible employees not served yet','employés éligibles pas encore servis')))}
+    ${dxCard('people',leftL,noEligible||noUsual?'—':dxNum(left),esc(noEligible?T('No eligible employee','Aucun employé éligible'):noUsual?noUsualL:over?T('eligible employees without a meal','employés éligibles sans repas'):T('eligible employees not served yet','employés éligibles pas encore servis')))}
     ${dxCard('money',T('Billable for the day','Facturable du jour'),`<span class="dx-mv">${esc(fmtMoney(billDay))}</span>`,esc(T('Usual meals only','Repas habituels uniquement')+' · '+frDate(day)))}
   </div>`;
 
   const C=2*Math.PI*44, both=rate>0&&rate<100, arc=(part,from,cls)=>{ const len=both?Math.max(.1,C*part-13):C; return `<circle class="${cls}" cx="50" cy="50" r="44" stroke-dasharray="${len.toFixed(2)} ${(C-len+.01).toFixed(2)}" stroke-dashoffset="${(-(C*from+(both?6.5:0))).toFixed(2)}"/>`; };
-  const f=Math.min(1,rate/100), ring=noEligible?emptyBox(esc(T('No eligible employee','Aucun employé éligible'))):`<div class="dx-ring"><div class="r"><svg viewBox="0 0 100 100" aria-hidden="true">${rate<100?arc(1-f,f,''):''}${rate>0?arc(f,0,'on'):''}</svg>
+  const f=Math.min(1,rate/100), ring=noEligible||noUsual?emptyBox(esc(noEligible?T('No eligible employee','Aucun employé éligible'):noUsualL)):`<div class="dx-ring"><div class="r"><svg viewBox="0 0 100 100" aria-hidden="true">${rate<100?arc(1-f,f,''):''}${rate>0?arc(f,0,'on'):''}</svg>
       <div class="c"><b>${dxPct(rate)}</b><span>${esc(T('of eligible employees','des employés éligibles'))}</span></div></div>
-     <ul class="dx-leg"><li><i class="on"></i><span>${esc(T('Served','Servis'))}</span><b>${dxNum(eligServed)}</b></li><li><i></i><span>${esc(T('Left to serve','Restant à servir'))}</span><b>${dxNum(left)}</b></li></ul></div>`;
+     <ul class="dx-leg"><li><i class="on"></i><span>${esc(T('Served','Servis'))}</span><b>${dxNum(eligServed)}</b></li><li><i></i><span>${esc(leftL)}</span><b>${dxNum(left)}</b></li></ul></div>`;
 
   /* special meals + approvals + test cancellation: unchanged features */
   const special=specialToday.length?`<div class="card"><h3>${esc(T('Special meals','Repas spéciaux'))}</h3><p class="small muted" style="margin:0 0 8px;">${esc(T('Reported apart from the usual meals above.','Comptés à part des repas habituels ci-dessus.'))}</p><div class="kgrid">${[...new Set(specialToday.map(m=>evId(m.mealServiceId)))].map(id=>{
@@ -2903,7 +2912,8 @@ function dashHtml(){
 
   /* seven days: the last ones up to today, or up to the chosen day when it is older; each day can be opened */
   const wkEnd=day>=dxAdd(today,-6)?today:day;
-  const series=[]; for(let i=6;i>=0;i--){ const d=dxAdd(wkEnd,-i); series.push({d,v:d<cover?null:meals.filter(m=>m.mealDate===d).length}); }
+  const series=[]; for(let i=6;i>=0;i--){ const d=dxAdd(wkEnd,-i); series.push({d,v:d<cover?null:meals.filter(m=>m.mealDate===d).length,s:d<cover?0:allValid.filter(m=>m.mealDate===d&&isSpecialSvc(m.mealServiceId)).length}); }
+  const spTip=p=>p.s?T(` + ${p.s} special meal(s)`,` + ${p.s} repas ${p.s>1?'spéciaux':'spécial'}`):'';
   const known=series.filter(p=>p.v!=null), maxS=Math.max(1,...known.map(p=>p.v));
   const X=i=>(i+.5)/7*100, Y=v=>8+v/maxS*80;
   let path=''; series.forEach((p,i)=>{ if(p.v==null) return; path+=(path&&series[i-1]&&series[i-1].v!=null?' L':' M')+X(i).toFixed(2)+' '+(100-Y(p.v)).toFixed(2); });
@@ -2912,9 +2922,9 @@ function dashHtml(){
     ?`<path d="${path.trim()} L${X(last).toFixed(2)} 100 L${X(first).toFixed(2)} 100 Z" class="dx-area"/>`:'';
   const trend=known.length?`<div class="dx-trend"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${area}<path d="${path.trim()}" class="dx-line" vector-effect="non-scaling-stroke"/></svg>
       ${series.map((p,i)=>{ if(p.v==null) return '';
-        const tip=cap(dxDate(p.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+T(`: ${p.v} meal(s)`,` : ${p.v} repas`);
+        const tip=cap(dxDate(p.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+T(`: ${p.v} meal(s)`,` : ${p.v} repas`)+spTip(p);
         return `<span class="dx-pt${p.d===day?' sel':''}" style="left:${X(i)}%;bottom:${Y(p.v)}%" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}"><em>${dxNum(p.v)}</em></span>`; }).join('')}</div>
-     <div class="dx-days">${series.map(p=>`<button type="button" class="dx-day${p.d===day?' sel':''}" id="dx-d-${p.d}" aria-pressed="${p.d===day}" title="${esc(cap(dxDate(p.d,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})))}" onclick="setDashDay('${p.d}','dx-d-${p.d}')"${p.v==null?' disabled':''}><small>${esc(cap(dxDate(p.d,{weekday:'short',timeZone:'UTC'})).replace('.',''))}</small>${p.d.slice(8)}</button>`).join('')}</div>`
+     <div class="dx-days">${series.map(p=>`<button type="button" class="dx-day${p.d===day?' sel':''}" id="dx-d-${p.d}" aria-pressed="${p.d===day}" title="${esc(cap(dxDate(p.d,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}))+spTip(p))}" onclick="setDashDay('${p.d}','dx-d-${p.d}')"${p.v==null?' disabled':''}><small>${esc(cap(dxDate(p.d,{weekday:'short',timeZone:'UTC'})).replace('.',''))}</small>${p.d.slice(8)}${p.s?`<span class="dx-sp">${dxIcon('star')}${dxNum(p.s)}</span>`:''}</button>`).join('')}</div>${series.some(p=>p.s)?`<p class="dx-spn">${dxIcon('star')}<span>${esc(T('Special meals, counted apart','Repas spéciaux, comptés à part'))}</span></p>`:''}`
     :empty(T('Data not available for this period.','Données indisponibles pour cette période.'));
 
   /* latest passages */

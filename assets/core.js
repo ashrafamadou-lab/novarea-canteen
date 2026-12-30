@@ -88,6 +88,12 @@
     return [usual].concat(specials);
   }
 
+  /** The usual lunch is over from 2 p.m. (the latest passages are recorded before that), and on every past day. */
+  var SERVICE_END_HOUR = 14;
+  function serviceOver(day, today, hour) {
+    return day < today || (day === today && hour >= SERVICE_END_HOUR);
+  }
+
   /** A meal open to all serves every active employee; other meals follow the usual rule. */
   function computeServiceEligibility(emp, service) {
     if (!service || !service.openToAll) return computeEligibility(emp);
@@ -736,6 +742,7 @@
     computeEligibility: computeEligibility,
     canServeMeal: canServeMeal,
     servicesForDay: servicesForDay,
+    serviceOver: serviceOver,
     statementTotals: statementTotals,
     paymentBalances: paymentBalances,
     journalSummary: journalSummary,
